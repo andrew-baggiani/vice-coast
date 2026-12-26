@@ -1,0 +1,15 @@
+<!DOCTYPE html><body style="margin:0"><script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module">
+import {THREE,U} from '/js/core.js';import {buildAuto,CARS} from '/js/automodels.js';import {Hero} from '/js/chars.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene();s.background=new THREE.Color(.45,.62,.75);const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.ShaderMaterial({side:1,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float y=normalize(p).y;gl_FragColor=vec4(y>0.?mix(vec3(.9,.85,.8),vec3(.25,.5,.9),pow(y,.5)):vec3(.35,.3,.25),1.);}'})));
+s.environment=new THREE.PMREMGenerator(r).fromScene(es).texture;s.environmentIntensity=.8;U.uFogD.value=0;U.uSunDir.value.set(.5,.7,.6).normalize();U.uSunCol.value.set(3,2.7,2.2);
+const l=new THREE.DirectionalLight(0xffeedd,3.2);l.position.set(3,5,4);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.normalBias=.01;Object.assign(l.shadow.camera,{left:-4,right:4,top:4,bottom:-2});s.add(l);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xb8a68a}));g.receiveShadow=true;s.add(g);
+const cam=new THREE.PerspectiveCamera(28,innerWidth/innerHeight,.05,100);const M=new URLSearchParams(location.search).get('m')||'hero';window.H=[];
+
+Object.assign(l.shadow.camera,{left:-12,right:12,top:9,bottom:-9});l.shadow.camera.updateProjectionMatrix();
+const ks=Object.keys(CARS);const back=M=='back';ks.forEach((k,i)=>{const c=buildAuto(k,null,{lod:M=='lod'});c.obj.position.set(((i%4)-1.5)*4.6,0,i<4?0:-7);c.obj.rotation.y=back?Math.PI*.8:.75;if(CARS[k].boat)c.obj.position.y=.4;c.mat.userData.u.uLamp.value.set(.3,back?1:0,0,0);s.add(c.obj);
+if(['marlin','wasp','calypso','barracuda'].includes(k)){const h=new Hero();h.a.sit=1;h.a.ride=CARS[k].moto?1:0;for(let q=0;q<30;q++)h.update(1/60);const S=CARS[k].seat;h.obj.position.set(S[0],S[1]-.80,S[2]);c.body.add(h.obj)}});
+cam.position.set(0,5,17);cam.lookAt(0,.4,-2);if(M=='close'){cam.position.set(-3.6,1.7,6);cam.lookAt(-6.6,.6,0)}if(M=='bike'){cam.position.set(4,1.6,-1);cam.lookAt(2.3,.7,-7)}
+r.render(s,cam);console.log('tris',r.info.render.triangles);window.done=1;
+</script>

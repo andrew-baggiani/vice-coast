@@ -1,0 +1,5 @@
+node_modules/
+*.png
+__pycache__/
+cars.log
+people.json

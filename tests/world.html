@@ -1,0 +1,8 @@
+<!DOCTYPE html><body style="margin:0;overflow:hidden"><canvas id=c style="width:100vw;height:100vh;display:block"></canvas><script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module">
+import {THREE,U} from '/js/core.js';import {City,groundH} from '/js/world.js';import {Nature} from '/js/nature.js';import {Renderer,WX} from '/js/render.js';import {Hero} from '/js/chars.js';import {buildAuto} from '/js/automodels.js';
+const Q={shadow:2048,shR:75,dpr:1,out:1,msaa:4,refl:.5,reflEvery:1,reflFar:500,env:9e9,lm:1024};const S=new THREE.Scene();let t0=performance.now();const R=new Renderer(document.getElementById('c'),S,Q);const C=new City(S,Q);const N=new Nature(S,C,Q);console.log('build ms',performance.now()-t0|0);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.15,1600);
+const h=new Hero(),a=buildAuto('marlin');S.add(h.obj,a.obj);
+window.shot=(px,py,pz,tx,ty,tz,time,wx='clear',wet=0,hx,hz,hr)=>{const x=hx??px+(tx-px)*.1,z=hz??pz+(tz-pz)*.1;h.obj.position.set(x,groundH(x,z,1),z);h.obj.rotation.y=hr??2.6;h.a.v=0;for(let i=0;i<20;i++)h.update(1/60);a.obj.position.set(x+3.4,groundH(x+3.4,z-5,1),z-5);a.obj.rotation.y=(hr??2.6)+.4;a.mat.userData.u.uLamp.value.x=U.uNight.value;
+R.time=time;R.wx=WX[wx];for(let i=0;i<8;i++){R.envT=9;R.envAt=time;R.update(2,h.obj.position,cam)}U.uWet.value=wet;R.envT=-1;cam.position.set(px,py,pz);cam.lookAt(tx,ty,tz);cam.updateMatrixWorld();R.dirtyRefl=1;R.update(.016,h.obj.position,cam);N.ft=0;N.update(.016,cam.position);R.render(cam);R.r.getContext().finish();console.log(JSON.stringify(R.stats))};
+window.done=1;</script>

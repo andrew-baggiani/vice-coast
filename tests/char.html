@@ -1,0 +1,14 @@
+<!DOCTYPE html><body style="margin:0"><script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module">
+import {THREE,U} from '/js/core.js';import {Hero,Person} from '/js/chars.js';import {rng} from '/js/core.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene();s.background=new THREE.Color(.45,.62,.75);const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.ShaderMaterial({side:1,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float y=normalize(p).y;gl_FragColor=vec4(y>0.?mix(vec3(.9,.85,.8),vec3(.25,.5,.9),pow(y,.5)):vec3(.35,.3,.25),1.);}'})));
+s.environment=new THREE.PMREMGenerator(r).fromScene(es).texture;s.environmentIntensity=.8;U.uFogD.value=0;U.uSunDir.value.set(.5,.7,.6).normalize();U.uSunCol.value.set(3,2.7,2.2);
+const l=new THREE.DirectionalLight(0xffeedd,3.2);l.position.set(3,5,4);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.normalBias=.01;Object.assign(l.shadow.camera,{left:-4,right:4,top:4,bottom:-2});s.add(l);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xb8a68a}));g.receiveShadow=true;s.add(g);
+const cam=new THREE.PerspectiveCamera(28,innerWidth/innerHeight,.05,100);const M=new URLSearchParams(location.search).get('m')||'hero';window.H=[];
+const tick=(o,n=60)=>{for(let i=0;i<n;i++)o.update(1/60)};
+if(M=='npc'){for(let i=0;i<8;i++){const p=new Person(rng(i*7+3),{kit:i});p.obj.position.x=(i-3.5)*.95;p.a.v=i%2?1.4:0;tick(p,40+i*7);s.add(p.obj)}cam.position.set(0,1.5,7.6);cam.lookAt(0,.95,0)}
+else if(M=='face'){const mk=(k,x,ry)=>{const h=new Hero();h.obj.position.x=x;h.obj.rotation.y=ry;if(k)h.express(k,1,9);h.blink=9;tick(h);s.add(h.obj)};mk(null,-.95,.0);mk('smile',-.32,.5);mk('shout',.32,-.3);mk('grit',.95,-1.2);cam.position.set(0,1.62,2.9);cam.lookAt(0,1.58,0)}
+else{const mk=(x,ry,f,n)=>{const h=new Hero();h.obj.position.x=x;h.obj.rotation.y=ry;f&&f(h.a,h);tick(h,n);s.add(h.obj)};mk(-3,.3);mk(-1.9,Math.PI*.8);mk(-.8,.9,a=>a.v=1.6,75);mk(.4,1.2,a=>a.v=6.2,70);mk(1.6,.6,a=>{a.air=1;a.vy=3});mk(2.6,.5,a=>a.crouch=1);mk(3.6,.8,a=>{a.sit=1});cam.position.set(0,1.5,7.6);cam.lookAt(0,.95,0)}
+r.render(s,cam);console.log('tris',r.info.render.triangles);window.done=1;
+</script>
