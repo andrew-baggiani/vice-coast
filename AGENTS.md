@@ -8,10 +8,13 @@ Read this, then `HANDOFF.md` (formats) and `TASKS.md` (who has what). They are t
 3. Work on a branch: `astra/<task>` or `claude/<task>`.
 
 ## Ending a session (this is what lets the other agent continue)
-1. `npm test` must print PASS for all nine missions. `npm run shots` writes eight frames; look at them.
+1. `npm test` must print PASS for every mission, and `npm run roads` must pass. `npm run shots` writes eight frames; look at them.
 2. Set the task to `done` or `paused`. If paused, write the exact next step.
 3. Add a log entry at the top of the log: date, agent, what changed, what is unfinished, anything surprising.
 4. Commit everything, generated files included.
+
+## Merging without a shared remote
+Until there is a GitHub repo, work travels as zips that contain the full git history. Unpack the other agent's zip beside yours and run `git pull ../their-folder main` (or their branch name).
 
 ## Default ownership
 | Area | Owner | Files |

@@ -36,4 +36,4 @@ Hero 45k (now 86k, a good first optimisation), townsperson 9k (now about 13k), v
 City blocks: x -315..315, z -360..360, one road every 90. Beach x 335..392. Causeway along z = -90 from x 322 to 646. Island centre (700, -90). Swamp x -640..-326. Sea level y = -1. `RX(i)` and `RZ(j)` in `world.js` give road lines.
 
 ## Adding a mission
-Append an object to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at:[x,z], pay, blurb, async run(M){...} }`. `M` offers `goto, say, talk, cine, race, car, ped, mark, clock, wait, fail`. Then add its id to `tools/bot.mjs`.
+Append an object to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at:[x,z], pay, blurb, async run(M){...} }`. `M` offers `goto, say, talk, cine, race, tail, guard, ride, car, ped, mark, clock, wait, fail`. Set `need: 'otherId'` to lock it behind another mission. Then add its id to `tools/bot.mjs` and `tools/drive.mjs`, and run `npm run roads` to check the marker is reachable.

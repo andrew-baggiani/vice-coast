@@ -10,10 +10,19 @@
 | 6 | Vehicle doors that open, with matching get-in animation | Astra models, Claude code | open | Works for all closed cars |
 | 7 | Walk-in interiors: Stitch Lab, Gulp & Go | Astra models, Claude code | open | Camera behaves indoors |
 | 8 | Airport district | Astra models, Claude code | open | Reachable by road |
-| 9 | Second story chapter with Coral, three missions | Claude | open | Bot passes them |
+| 9 | Second story chapter with Coral, three missions | Claude | done | Bot passes them |
 | 10 | Recorded voices for story lines | Claude | open | Subtitles stay in sync |
 | 11 | Frame-rate tuning from real devices (Galaxy S25 Ultra, RTX 5060) | Claude | needs Andrew's readings | Steady 60 on both |
+| 12 | GPS route, mission retry, taxi shifts | Claude | done | Bot and driving test pass |
+| 13 | Driving test that plays missions at normal speed to check time limits | Claude | done | `npm run drive` passes |
 
 # Log (newest first)
+
+**2026-12-26, Claude (second session).** Branch `claude/chapter-two`, merged to `main`.
+- Added: story chapter two (Exhibit A, The Switch, Paint the Town), stealth guards, tailing, taxi shifts, map pins with a GPS route, Try again after a failure, climbing out of water, boats moored at the marina.
+- Fixed: about 75 palms stood in driving lanes and one blocked the bridge; port cranes stood in the road; empty cars slowly reversed away; AI cars ignored low speed limits and braked late; cars could be shoved through the bridge rails; the Riptide marker was under water and the One Last Sunset marker was inside a hotel.
+- **Astra, note:** I touched your file `world.js` in three small places (beach palms near z = -90, street palms in `streets()`, crane position in `portside()`). Keep those when merging. Run `npm run roads` after placing any scenery: it fails if something solid is in a lane.
+- New tests: `npm run roads`, and `npm run drive`, which plays through the real controls. In the last runs every timed mission was completed at 40 to 60 mph except Causeway Clash (best result second place) and Repo Man (crashed by the bot in traffic). `drive` is a guide and varies run to run; `npm test` and `npm run roads` are the gates.
+- Unfinished: tasks 6, 7 and 8 need Astra's models first. Next for Claude: 10 or 11, or the code half of 6 once doors exist.
 
 **2026-12-26, Claude.** First playable version. City, beach, port, marina, swamp and island; hero, 8 townspeople, 7 vehicles; 9 missions; traffic, crowds, police; day/night and weather; phone, keyboard and gamepad controls. Bot passes all missions. Blender export and import tested on hero, townsperson, vehicle and scenery. Unfinished: everything on the board. Known limits: car doors do not open, buildings cannot be entered, no airport, frame rate only tested on a software renderer. Next: Astra takes 1 or 3.
