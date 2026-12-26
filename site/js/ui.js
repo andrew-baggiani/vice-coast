@@ -1,6 +1,6 @@
 // HUD, minimap, menus, touch controls, keyboard, gamepad.
 import { THREE, U, clamp, lerp } from './core.js';
-import { G, on, emit } from './state.js'; import { groundH, RX, RZ, NX, NZ, terrain, swampPath, ISLE, SEA } from './world.js'; import { MISSIONS } from './missions.js'; import { routeTo } from './ai.js'; import { CARS } from './automodels.js'; import { HERO_LOOK } from './chars.js'; import { Audio } from './audio.js'; import { WX } from './render.js'; import { GUNS as GN } from './combat.js';
+import { G, on, emit } from './state.js'; import { groundH, RX, RZ, NX, NZ, terrain, swampPath, ISLE, SEA } from './world.js'; import { MISSIONS } from './missions.js'; import { routeTo } from './ai.js'; import { CARS } from './automodels.js'; import { HERO_LOOK } from './humans.js'; import { Audio } from './audio.js'; import { WX } from './render.js'; import { GUNS as GN } from './combat.js';
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const MAPN = 512, X0 = -660, Z0 = -520, SPAN = 1500;
 export class UI {
