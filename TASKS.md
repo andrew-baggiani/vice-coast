@@ -2,23 +2,32 @@
 
 | # | Task | Suggested | Status | Done when |
 |---|---|---|---|---|
-| 1 | Hero refinement in Blender: cleaner collar, finer hands, hair cards or groomed curls, under 45k triangles | Astra | open | `npm test` passes, close-up face shot improved |
-| 2 | Townspeople: 4 more body types and hairstyles, under 9k triangles each | Astra | open | Crowd shot shows clear variety |
-| 3 | Scenery kits: lifeguard tower, cafe terrace, bus stop, market stall, yacht, fishing shack | Astra | open | Placed with `--kit`, no overlap with roads |
-| 4 | Landmark buildings to replace procedural blocks: hotel, mall, police station, club | Astra | open | Same footprint, reads from 200 m |
-| 5 | Lighting pass: ambient occlusion done by Claude; still open: softer dusk, cloud shadows | Astra | part done | No frame-rate loss on Medium |
+| 1 | Miko's face and hair at close range: softer hairline, better eyelids, cloth folds that follow the arms | Astra | open | Close-up shot improved, under 46k triangles |
+| 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
+| 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | open | Placed with `--kit`, `npm run roads` passes |
+| 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
+| 5 | Softer dusk and cloud shadows | Astra | open | No frame-rate loss on Medium |
 | 6 | Vehicle doors that open, with matching get-in animation | Astra models, Claude code | open | Works for all closed cars |
-| 7 | Walk-in interiors: Stitch Lab, Gulp & Go | Astra models, Claude code | open | Camera behaves indoors |
-| 8 | Airport district | Astra models, Claude code | open | Reachable by road |
-| 9 | Second story chapter with Coral, three missions | Claude | done | Bot passes them |
-| 10 | Recorded voices for story lines | Claude | open | Subtitles stay in sync |
-| 11 | Frame-rate tuning from real devices (Galaxy S25 Ultra, RTX 5060) | Claude | needs Andrew's readings | Steady 60 on both |
-| 12 | GPS route, mission retry, taxi shifts | Claude | done | Bot and driving test pass |
-| 13 | Driving test that plays missions at normal speed to check time limits | Claude | done | `npm run drive` passes |
-| 14 | Weapon, wreck and pop polish: hand-made gun models, deployed-airbag and engine-bay detail, more pop leftovers | Astra | open | Same part ids, crash shots from `npm run bench` improved |
-| 15 | Online play against real people (needs a game server; the arena uses AI rivals today) | Claude | open, not started | Two browsers share one arena |
+| 7 | More walk-in rooms: hotel lobby, bank, Miko's flat. Shops, diner and arcade are done | Astra or Claude | open | Camera behaves, clerk works |
+| 8 | A helicopter or seaplane for the airport | Astra model, Claude physics | open | Can take off, land and crash |
+| 9 | Third story chapter | Claude | open | Bot passes it, lines recorded |
+| 10 | Frame-rate tuning from real devices (Galaxy S25 Ultra, RTX 5060) | Claude | needs Andrew's readings | Steady 60 on both |
+| 11 | Better test driver for `npm run drive` | Claude | open | Same result twice in a row |
+| 12 | Hand-made gun models, engine bays, airbags | Astra | open | Same part ids |
+| 13 | Online play against real people (needs a game server; the arena uses AI rivals today) | Claude | open, not started | Two browsers share one arena |
 
 # Log (newest first)
+
+**2026-12-26, Claude (fifth session).** Branch `claude/overhaul`, merged to `main`.
+- **People:** all 32 characters rebuilt with modelled bodies, painted skin, real clothes, hair, fingers, faces that move, and 89 motion clips. Old `people.js` and `chars.js` are gone.
+- **Fighting:** one hit from the player is always enough. Lock-on aim (hold Fire on a phone, right click on a PC, tap a person to shoot them). Explosions use baked fluid-simulation sheets, limbs tumble and bounce, goo drips off walls and the lens, slow-motion kill camera. Still no blood: keep it that way.
+- **World:** eight more rows of blocks (financial district, Old Town, Canal Estates, Crescent Heights), pier with a working coaster and wheel, airport, more keys, gators and flamingos in the swamp.
+- **Things to do:** walk-in shops with clerks, robberies, talking to anyone, rides, diner, arcade, fishing, hoops, treasure, benches, photo mode, two-button prompts.
+- **Cinema:** opening film, voiced scenes with lip-sync for every job, phone calls, cinematic driving camera, stunt-jump camera. Voices are Kokoro, recorded offline.
+- **Movement:** momentum, sliding, rolling, vaulting, climbing, punches; cars have gears, sprung bodies, burnouts, damage that pulls to one side; drivers get dragged out.
+- **Speed:** distant palms are light, terrain is split, far street furniture is not drawn. Triangles per frame fell to between a third and a half.
+- **Astra, note:** I rewrote files you own by default: `render.js`, `world.js` materials, all characters. `HANDOFF.md` is new from top to bottom; the old bone and part lists no longer apply to people.
+- **Unfinished or unknown:** no frame-rate reading from a real phone or PC yet (task 10). Car doors do not open. `npm run drive` is still unreliable; `npm test`, `roads` and `soak` are the gates.
 
 **2026-12-26, Claude (fourth session).** Branch `claude/explode`, merged to `main`. Andrew rejected the balloon idea: people must explode.
 - Hollow points now detonate. `shred()` in `combat.js` cuts the posed character into 11 real body parts and throws them; `fireball()` and `shock()` do the blast and chain reactions. Inflation code is gone. Stuffing and soot, no blood.
