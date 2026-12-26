@@ -53,6 +53,11 @@ def atlas(ms, S, dens):
         if m.nor is not None: n = samp(m.nor); N[y:y + h, x:x + w, 0] = n[..., 0]; N[y:y + h, x:x + w, 1] = 1 - n[..., 1] # stored for v running down the image
         if c.shape[2] == 4: N[y:y + h, x:x + w, 2] = c[..., 3]
         uv = m.UV[f]; newuv[mi][f] = np.stack([(x + pad + (uv[..., 0] - b[0]) / du) / S, (y + pad + (b[3] - uv[..., 1]) / dv) / S], -1)
+    # keep only texels that some triangle uses; everything else becomes a bleed of its neighbours, then a flat colour
+    M = np.zeros((S, S), np.uint8)
+    for u in newuv:
+        for t in np.round(u * S * 16 - 8).astype(np.int32): cv2.fillConvexPoly(M, t, 1, cv2.LINE_8, 4)
+    M = cv2.dilate(M, np.ones((2 * pad + 1,) * 2, np.uint8)); A = paint.grow(A, M.astype(bool), 8); far = cv2.dilate(M, np.ones((17, 17), np.uint8)) == 0; A[far] = A[~far].mean(0); N[M == 0, :2] = .5
     return A, N, newuv, best[0]
 def ao(V, N, T, occ, rays=72, dist=5.):
     s = rs.EmbreeScene(); TriangleMesh(s, V[occ].astype(np.float32)); r = np.random.default_rng(1); hit = np.zeros(len(V)); 
