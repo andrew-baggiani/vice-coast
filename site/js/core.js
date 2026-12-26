@@ -35,7 +35,7 @@ export const U = {
   uNoise: { value: noiseTex() }, uLM: { value: blk }, uRefl: { value: blk }, uReflOn: { value: 0 }, uReflM: { value: new THREE.Matrix4() },
   uGround: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk },
   uRoom: { value: new THREE.Vector4(1e5, 1e5, 1, 1) }, uRoomC: { value: new THREE.Color(1, .93, .82) }, // the shop you are near: centre x, z, half width, half depth, and its light
-  uGap: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uHall: { value: [0, 1].map(() => new THREE.Vector4()) }, uHallY: { value: new THREE.Vector2() }, uRoomH: { value: 3.95 }, // door openings and see-through ground floors near the player
+  uGap: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uHall: { value: [0, 1].map(() => new THREE.Vector4()) }, uHallY: { value: new THREE.Vector2() }, uGapY: { value: new THREE.Vector3(.2, .2, .2) }, uRoomH: { value: 3.95 }, // door openings and see-through ground floors near the player
   uFS: { value: blk }, uFSM: { value: new THREE.Matrix4() }, uFSN: { value: new THREE.Vector4(0, 0, 1, 0) } // wide shadow map: texture, matrix, near-map window in its uv space (w = on)
 };
 import { avgGLSL } from './textures.js';
@@ -52,7 +52,7 @@ float farSh(vec3 p){if(uFSN.w<.5)return 1.;vec3 c=(uFSM*vec4(p+uSunDir*.9,1.)).x
 float hash1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 worldUV(vec2 p){return (p-vec2(${WORLD.x0.toFixed(1)},${WORLD.z0.toFixed(1)}))/${WORLD.size.toFixed(1)};}
 float inRoom(vec3 p){vec2 d=abs(p.xz-uRoom.xy);return step(d.x,abs(uRoom.z))*step(d.y,uRoom.w)*step(p.y,uRoomH+.28)*step(-.5,p.y);}
-vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.58+.12*n.y);if(near_<.5)return c;vec2 q=p.xz-uRoom.xy,e=abs(uRoom.zw);bool sw=uRoom.z<0.;if(sw){q=q.yx;e=e.yx;}float a=(fract((q.x+e.x-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-e.y*.42;vec3 L=vec3(-a,uRoomH-p.y,-b*sign(q.y+1e-4));if(sw)L=L.zyx;float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*3.6/(d2+1.6);}
+vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.58+.12*n.y);if(near_<.5)return c;vec2 q=p.xz-uRoom.xy,e=abs(uRoom.zw);bool sw=uRoom.z<0.;if(sw){q=q.yx;e=e.yx;}float a=(fract((q.x+e.x-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-e.y*.42;vec3 L=vec3(-a,min(uRoomH-p.y,3.4),-b*sign(q.y+1e-4));if(sw)L=L.zyx;float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*3.6/(d2+1.6);}
 vec3 lampLight(vec3 p){vec3 l=texture2D(uLM,worldUV(p.xz)).rgb;l*=l*.4+.6;return l*uNight*exp(-max(p.y,0.)*.16)*3.1;}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);d/=max(L,1e-3);
  float hm=exp(-max(min(wp.y,cameraPosition.y),0.)/90.);float f=1.-exp(-pow(L*uFogD,1.35)*hm);
@@ -75,7 +75,7 @@ export function mat(o = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${f.normal || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${f.emissive || ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n{float fs_=farSh(vWP);reflectedLight.directDiffuse*=fs_;reflectedLight.directSpecular*=fs_;}${lamp ? 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampLight(vWP)*' + (+lamp).toFixed(2) + ';' : ''}
-        {float nr_=inRoom(vWP),ir_=max(gIn,nr_);if(ir_>.5){vec3 wn_=inverseTransformDirection(normal,viewMatrix);reflectedLight.indirectDiffuse=diffuseColor.rgb*roomLight(vWP,wn_,nr_);reflectedLight.indirectSpecular*=.45;}}
+        {float nr_=inRoom(vWP),ir_=max(gIn,nr_);if(ir_>.5){vec3 wn_=inverseTransformDirection(normal,viewMatrix);reflectedLight.indirectDiffuse=diffuseColor.rgb*roomLight(vWP,wn_,nr_);reflectedLight.indirectSpecular*=mix(.14,.45,max(metalnessFactor,step(roughnessFactor,.5)));}}
         ${ao ? 'reflectedLight.indirectDiffuse*=vAO;reflectedLight.indirectSpecular*=vAO*vAO;reflectedLight.directDiffuse*=mix(1.,vAO,.55);' : ''}
         ${rim ? `{float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);reflectedLight.indirectDiffuse+=(uAmb*1.1+lampLight(vWP)*1.2+uSunCol*.05)*fr*${(+rim).toFixed(2)}*(.25+diffuseColor.rgb);}` : ''}${f.lights || ''}`)
       .replace('#include <opaque_fragment>', `${f.out || ''}\n#include <opaque_fragment>`)
