@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 1 | Miko's face and hair at close range: softer hairline, better eyelids, cloth folds that follow the arms | Astra | open | Close-up shot improved, under 46k triangles |
 | 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
-| 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | doing | Placed with `--kit`, `npm run roads` passes |
+| 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | done | Placed with `--kit`, `npm run roads` passes |
 | 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
 | 5 | Softer dusk and cloud shadows | Astra | open | No frame-rate loss on Medium |
 | 6 | Vehicle doors that open, with matching get-in animation | Astra models, Claude code | open | Works for all closed cars |
@@ -17,6 +17,11 @@
 | 13 | Online play against real people (needs a game server; the arena uses AI rivals today) | Claude | open, not started | Two browsers share one arena |
 
 # Log (newest first)
+
+**2026-12-26, Astra.** Task 3 done on `astra/scenery-kits`. Added the lifeguard tower, taco truck, moored yacht, fishing shack, excavator and roller (8,420 triangles combined). Rebuild with `python3 gen/scenery.py`, which runs the GLB importer with `--kit`. The yacht uses sea level because the marina floor is five metres underwater. See [scenery review](review/scenery/README.md) for coordinates, six close-ups and eight gameplay frames.
+- Initial desktop soaks reported non-finite traffic audio. Reproduced a player coordinate failure when aim was released during a roll. Fixed it separately in `3af86a1` and added `node tools/roll.mjs`.
+- All 14 missions, roads, the focused roll test and the final desktop soak passed. The browser helper printed a startup timeout on some software-rendered runs, but the checks completed. Reviewed all eight shots. The GLBs and packed kit rebuild byte for byte.
+- All six props are static. Physical device performance remains unmeasured (task 10). No merge to main.
 
 **2026-12-26, Claude (fifth session).** Branch `claude/overhaul`, merged to `main`.
 - **People:** all 32 characters rebuilt with modelled bodies, painted skin, real clothes, hair, fingers, faces that move, and 89 motion clips. Old `people.js` and `chars.js` are gone.
