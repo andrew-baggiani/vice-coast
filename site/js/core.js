@@ -33,10 +33,17 @@ export const U = {
   uFogCol: { value: new THREE.Color(.6, .7, .8) }, uFogSun: { value: new THREE.Color(1, .8, .6) }, uFogD: { value: .0016 },
   uAmb: { value: new THREE.Color(.4, .5, .6) },
   uNoise: { value: noiseTex() }, uLM: { value: blk }, uRefl: { value: blk }, uReflOn: { value: 0 }, uReflM: { value: new THREE.Matrix4() },
-  uGround: { value: blk }
+  uGround: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk }
 };
+import { avgGLSL } from './textures.js';
+export const GL_MAT = () => avgGLSL + `
+// layer colour relative to its mean, with a second scale mixed in so repeats do not show
+vec3 tAlb(float L,vec2 u){float m=smoothstep(.35,.65,texture2D(uNoise,u*.043).a);vec3 a=texture(uTA,vec3(u,L)).rgb,b=texture(uTA,vec3(u.yx*.61+.37,L)).rgb;return mix(a,b,m*.75)/TAVG[int(L+.5)];}
+vec3 tNor(float L,vec2 u){vec3 n=texture(uTN,vec3(u,L)).xyz;return vec3(n.xy*2.-1.,n.z);}
+vec3 wNor(vec3 vn,vec3 t,float s,bool top,vec3 T){vec3 w=inverseTransformDirection(vn,viewMatrix);return normalize((viewMatrix*vec4(w+(T*t.x+(top?vec3(0.,0.,-1.):vec3(0.,1.,0.))*t.y)*s,0.)).xyz);}
+`;
 export const GL_COMMON = `
-uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround; uniform mat4 uReflM;
+uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround; uniform mat4 uReflM;uniform highp sampler2DArray uTA,uTN;uniform sampler2D uShop;
 varying vec3 vWP;
 float hash1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 worldUV(vec2 p){return (p-vec2(${WORLD.x0.toFixed(1)},${WORLD.z0.toFixed(1)}))/${WORLD.size.toFixed(1)};}

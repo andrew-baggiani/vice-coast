@@ -4,9 +4,9 @@ import A from './people.js';
 const V3 = THREE.Vector3, Q = THREE.Quaternion, X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
 const B = Object.fromEntries(A.bones.map((b, i) => [b, i]));
 // kinds: 0 plain, 1 skin, 2 printed shirt, 3 hair, 4 eye/gloss, 5 denim/fabric
-const charMat = () => mat({
-  key: 'char', vertexColors: true, ao: true, rim: .55, roughness: 1, metalness: 1, envMapIntensity: 1,
-  v: { head: 'attribute vec3 aPM;varying vec3 vPM;varying vec3 vBP;', begin: 'vPM=aPM;vBP=position;' },
+export const charMat = () => mat({
+  key: 'char', uniforms: { uInf: { value: 0 } }, vertexColors: true, ao: true, rim: .55, roughness: 1, metalness: 1, envMapIntensity: 1,
+  v: { head: 'attribute vec3 aPM;varying vec3 vPM;varying vec3 vBP;uniform float uInf;', begin: `vPM=aPM;vBP=position;if(uInf>.001){float tw=smoothstep(.60,.92,position.y)*(1.-smoothstep(1.37,1.47,position.y))*(1.-smoothstep(.30,.40,abs(position.x)));vec3 c=vec3(0.,1.12,.02);vec3 dd=transformed-c;float wob=.02*uInf*sin(uTime*23.+position.y*9.);transformed=mix(transformed,c+normalize(dd+1e-4)*(.24+.40*uInf+wob),tw*min(1.,uInf*1.25));transformed+=normal*uInf*(.050+wob)*(1.-tw)*(1.-smoothstep(1.44,1.52,position.y)*.65);}` },
   f: {
     head: GL_BUMP + `varying vec3 vPM;varying vec3 vBP;
 float petal(vec2 p,float r){float a=atan(p.y,p.x),d=length(p);return smoothstep(.06,-.02,d-r*(.62+.38*abs(cos(a*2.5))));}
@@ -39,7 +39,7 @@ export function makeRig(joints) {
   }
   return R;
 }
-export const newAnim = () => ({ ph: Math.random(), v: 0, run: 0, air: 0, crouch: 0, sit: 0, swim: 0, lean: 0, roll: 0, look: 0, lookP: 0, land: 0, vy: 0, wave: 0, talk: 0, tumble: 0, cheer: 0, ride: 0, t: Math.random() * 9, hem: 0, hemV: 0, pv: 0, step: 0, idle: Math.random() * 9, steer: 0, flee: 0, lastFoot: 0 });
+export const newAnim = () => ({ ph: Math.random(), v: 0, run: 0, air: 0, crouch: 0, sit: 0, swim: 0, lean: 0, roll: 0, look: 0, lookP: 0, land: 0, vy: 0, wave: 0, talk: 0, tumble: 0, cheer: 0, ride: 0, t: Math.random() * 9, hem: 0, hemV: 0, pv: 0, step: 0, idle: Math.random() * 9, steer: 0, flee: 0, aim: 0, aimP: 0, strafe: 0, dir: 1, kick: 0, one: 0, lastFoot: 0 });
 const q1 = new Q(), q2 = new Q(), q3 = new Q(), eu = new THREE.Euler(), rot = (b, x, y = 0, z = 0) => b.quaternion.setFromEuler(eu.set(x, y, z, 'YXZ'));
 function arm(R, s, swing, bend, abd = 0, twist = 0) {
   const o = R.q0[s], sg = s == 'L' ? 1 : -1;
@@ -52,9 +52,10 @@ function leg(R, s, ty, tz, tx, pitch, hy, hp) { // target ankle offset from hip 
   const th = base - a, z = Math.atan2(tx, -ty) * 1;
   rot(R.bones[B['thigh' + s]], th - hp, 0, z); rot(R.bones[B['shin' + s]], k); rot(R.bones[B['foot' + s]], -(th + k) + pitch, 0, -z);
 }
+const gr0 = a => (1 - a.sit) * (1 - a.swim) * (1 - a.tumble);
 export function animate(R, a, dt) {
   a.t += dt; const b = R.bones, v = a.v, run = a.run = damp(a.run, sstep(2.6, 5.2, v), 9, dt), mv = sstep(.05, .9, v), t = a.t;
-  const L = .5 + .16 * v, T = 2 * L / Math.max(v, .6), duty = lerp(.60, .28, run); a.ph = (a.ph + dt / T * mv) % 1;
+  const L = .5 + .16 * v, T = 2 * L / Math.max(v, .6), duty = lerp(.60, .28, run); a.ph = (a.ph + dt / T * mv * a.dir + 1) % 1; a.kick = damp(a.kick, 0, 16, dt); const am = a.aim, sf = a.strafe * gr0(a);
   const amp = Math.min(v * duty * T / 2, .47) * mv, lift = lerp(.085, .25, run) * mv, air = a.air, sit = a.sit, cr = a.crouch, sw = a.swim, tm = a.tumble, gr = (1 - air) * (1 - sit) * (1 - sw) * (1 - tm);
   a.land = damp(a.land, 0, 7, dt); const idle = 1 - mv, br = Math.sin(t * 1.7), wS = Math.sin(t * .55 + a.idle) * idle;
   const bob = Math.cos(a.ph * 4 * Math.PI) * lerp(.018, -.036, run) * mv, drop = lerp(.028, .075, run) * mv + cr * .30 + a.land * .26 + .012 * idle;
@@ -64,9 +65,9 @@ export function animate(R, a, dt) {
   // whole-body states
   const sp = Math.sin(t * 3.1);
   const flail = Math.sin(t * 13), fl2 = Math.cos(t * 11);
-  rot(b[0], hp + sw * (1.32 + .06 * sp) + a.ride * .18, hyaw * gr, -hroll * gr + wS * -.035 * gr - a.roll * gr);
-  rot(b[1], a.lean * .5 + cr * .25 * gr + run * .04 * gr - sit * .10 + a.ride * .18, -hyaw * .8 * gr, hroll * .7 * gr + wS * .03);
-  rot(b[2], a.lean * .5 + cr * .10 * gr + br * .012 + a.land * .15 - sit * .05 - sw * .15 + a.ride * .15 + a.cheer * -.12, -hyaw * 1.35 * gr + a.steer * -.10 * sit, hroll * .5 * gr + wS * .02 + Math.sin(t * 9) * .05 * a.cheer);
+  rot(b[0], hp + sw * (1.32 + .06 * sp) + a.ride * .18, hyaw * gr + sf, -hroll * gr + wS * -.035 * gr - a.roll * gr);
+  rot(b[1], a.lean * .5 + cr * .25 * gr + run * .04 * gr - sit * .10 + a.ride * .18, -hyaw * .8 * gr - sf * .5, hroll * .7 * gr + wS * .03);
+  rot(b[2], a.lean * .5 + cr * .10 * gr + br * .012 + a.land * .15 - sit * .05 - sw * .15 + a.ride * .15 + a.cheer * -.12, -hyaw * 1.35 * gr * (1 - am) - sf * .5 + a.steer * -.10 * sit - am * .22 - a.kick * .10, hroll * .5 * gr + wS * .02 + Math.sin(t * 9) * .05 * a.cheer);
   const lk = a.look, lp = a.lookP - (hp + a.lean + cr * .35 * gr) * .75 - sw * 1.0 - a.ride * .45 - a.land * .3;
   rot(b[3], lp * .4, lk * .35 + hyaw * .4 * gr, 0); rot(b[4], lp * .6 + a.talk * Math.sin(t * 5.3) * .05, lk * .6 + a.talk * Math.sin(t * 2.1) * .12, wS * -.05 + a.talk * Math.sin(t * 3.3) * .05 - a.steer * .06 * sit);
   for (const s of ['L', 'R']) {
@@ -96,6 +97,7 @@ export function animate(R, a, dt) {
     if (a.cheer > .01) { swg = lerp(swg, .5, a.cheer); ab = lerp(ab, 2.6 + Math.sin(t * 9 + sg) * .15, a.cheer); bd = lerp(bd, .5, a.cheer); }
     if (a.flee > .01) { swg = lerp(swg, .6, a.flee); ab = lerp(ab, 2.5 + Math.sin(t * 14 + sg) * .3, a.flee); bd = lerp(bd, .6, a.flee); }
     if (tm > .01) { swg = lerp(swg, 1 + flail, tm); ab = lerp(ab, 1.3 + fl2 * .7, tm); bd = lerp(bd, .6, tm); }
+    if (am > .01) { const u = 1.53 - a.aimP * .95 - (hp + a.lean) * 1 + a.kick * .55; if (s == 'R') { swg = lerp(swg, u, am); bd = lerp(bd, .10 + a.kick * .5, am); ab = lerp(ab, -.02, am); tw = lerp(tw, -.10, am); } else if (!a.one) { swg = lerp(swg, u - .10, am); bd = lerp(bd, .42 + a.kick * .4, am); ab = lerp(ab, -.02, am); tw = lerp(tw, -.62, am); } }
     arm(R, s, swg, bd, ab, tw); rot(b[B['hand' + s]], sit * -.25, 0, 0);
   }
   // jacket spring
@@ -117,7 +119,7 @@ function eyeTex(col) {
 export class Hero {
   constructor() {
     const h = A.hero; this.R = makeRig(h.joints); this.a = newAnim(); this.obj = this.R.group; this.geos = []; this.look = { ...HERO_LOOK };
-    const sk = o => { const g = unpack(o); this.geos.push(g); return g; }, m = charMaterial(), heroMesh = g => { const s = new THREE.SkinnedMesh(g, m); s.castShadow = s.receiveShadow = true; s.frustumCulled = false; this.obj.add(s); s.bind(this.R.sk, new THREE.Matrix4()); return s; };
+    const sk = o => { const g = unpack(o); this.geos.push(g); return g; }, m = this.mat = charMat(), heroMesh = g => { const s = new THREE.SkinnedMesh(g, m); s.castShadow = s.receiveShadow = true; s.frustumCulled = false; this.obj.add(s); s.bind(this.R.sk, new THREE.Matrix4()); return s; };
     const bg = sk(h.body), hg = sk(h.head); paint(bg, heroPal(this.look)); paint(hg, heroPal(this.look)); heroMesh(bg); heroMesh(hg);
     const hb = this.R.bones[B.head], j = h.joints[B.head]; const [hc, hs, hd] = h.headX; this.head = new THREE.Group(); this.head.scale.setScalar(hs); this.head.position.set(-j[0], hc * (1 - hs) + hd - j[1], -j[2]); hb.add(this.head);
     const fg = sk(h.face); paint(fg, heroPal(this.look)); fg.morphTargetsRelative = true; fg.morphAttributes.position = ['smile', 'shout', 'grit'].map(k => { const s = decI16(h.faceM[k]); return new THREE.BufferAttribute(Float32Array.from(s, x => x / 200000), 3); });
@@ -148,8 +150,9 @@ const TOPS = ['#f4a19a', '#5cc2b4', '#f5d565', '#ffffff', '#3b6fb6', '#e4572e', 
 export function npcPal(r, o = {}) { const sk = o.skin || pick(r, SKIN); return { 0: [sk, .56, 0, 1], 1: [o.top || pick(r, TOPS), .85, 0, o.kind ?? (r() < .3 ? 2 : 5)], 3: [o.bot || pick(r, BOT), .88, 0, 5], 4: [pick(r, SHOE), .6, 0, 0], 5: ['#ece8e0', .7, 0, 0], 6: [o.hair || pick(r, HAIRC), .65, 0, 3], 8: ['#f7f3ee', .15, 0, 4], 9: ['#080606', .1, 0, 4], 10: ['#a8564c', .5, 0, 0], 11: ['#3a0f12', .5, 0, 0], 12: ['#fbf8f0', .3, 0, 0], 13: [o.hat || pick(r, ['#e4c98f', '#d8443c', '#25304a', '#f4f1ea']), .85, 0, 5], 14: [pick(r, ['#5a3418', '#2f5d3a', '#2a5b86', '#3a2414']), .1, 0, 4] }; }
 export class Person {
   constructor(r = Math.random, o = {}) {
-    const K = npcKits(), k = K[o.kit ?? Math.floor(r() * K.length)]; this.R = makeRig(k.j); this.a = newAnim(); this.obj = this.R.group; const g = paint(shareGeo(k.g), npcPal(r, o));
-    const m = this.mesh = new THREE.SkinnedMesh(g, charMaterial()); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.obj.add(m); m.bind(this.R.sk, new THREE.Matrix4()); const s = .93 + r() * .13; this.obj.scale.set(s * (.96 + r() * .1), s, s);
+    const K = npcKits(), k = K[o.kit ?? Math.floor(r() * K.length)]; this.R = makeRig(k.j); this.a = newAnim(); this.obj = this.R.group; const pal = npcPal(r, o), g = paint(shareGeo(k.g), pal);
+    this.pal = pal; const m = this.mesh = new THREE.SkinnedMesh(g, charMaterial()); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.obj.add(m); m.bind(this.R.sk, new THREE.Matrix4()); const s = .93 + r() * .13; this.obj.scale.set(s * (.96 + r() * .1), s, s);
   }
   update(dt) { animate(this.R, this.a, dt); }
+  puff(k) { if (this.mesh.material === charMaterial()) this.mesh.material = charMat(); this.mesh.material.userData.u.uInf.value = k; }
 }

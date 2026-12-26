@@ -1,0 +1,11 @@
+Photo-scanned materials by ambientCG (https://ambientcg.com), CC0 1.0 public domain.
+t0: Asphalt010
+t1: Concrete023
+t2: PavingStones017
+t3: PaintedPlaster017
+t4: Bricks025
+t5: Planks020
+t6: Grass004
+t7: Ground016
+t8: RoofingTiles014A
+t9: Ground015
