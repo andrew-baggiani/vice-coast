@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Cartoon Crime Paradise: Vice Coast</title>
-<meta name="claude:search" content="An open-world 3D driving and exploration game set in Vice Coast, a tropical neon city. Play as Miko, a cartoon courier: walk, drive cars, a motorcycle and a boat, take jobs, race, dodge police and explore a beach, downtown, port, swamp and island with day, night and weather. Similar genre to big open-world crime games.">
+<meta name="claude:search" content="An open-world 3D driving and exploration game set in Vice Coast, a tropical neon city. Play as Miko, a cartoon courier: walk, drive cars, a motorcycle and a boat, take jobs, race, shoot cartoon hollow points that inflate and pop rivals, dodge police and explore a beach, downtown, port, swamp and island with day, night and weather. Cars crumple realistically; people pop like balloons.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Righteous&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
@@ -14,8 +14,9 @@
   <div id="obj" hidden></div><div id="timer" hidden></div><div id="toast" role="status"></div><div id="bust" hidden>Getting busted</div>
   <button id="prompt" hidden><kbd>E</kbd><b></b><span></span></button>
   <div id="dial"><strong id="spd">0</strong><small>mph</small><em id="gear"></em><span id="cname"></span></div>
+  <div id="ret" hidden><i></i><i></i><i></i><i></i></div><div id="gun" hidden></div><div id="board" hidden></div><div id="feed"></div>
   <div id="stick"><i></i></div>
-  <div id="pad"><button data-h="gas" class="drive g">Gas</button><button data-h="brake" class="drive b">Brake</button><button data-h="hand" class="drive h">Drift</button><button data-a="car" class="drive x">Exit</button><button data-a="view" class="drive v">View</button><button data-a="horn" class="drive o">Horn</button><button data-a="radio" class="drive r">Radio</button><button data-h="jump" class="foot j">Jump</button><button data-h="sprint" class="foot s">Run</button><button data-a="crouch" class="foot c">Duck</button><button data-a="use" class="foot u">Use</button></div>
+  <div id="pad"><button data-h="gas" class="drive g">Gas</button><button data-h="brake" class="drive b">Brake</button><button data-h="hand" class="drive h">Drift</button><button data-a="car" class="drive x">Exit</button><button data-a="view" class="drive v">View</button><button data-a="horn" class="drive o">Horn</button><button data-a="radio" class="drive r">Radio</button><button data-h="jump" class="foot j">Jump</button><button data-h="sprint" class="foot s">Run</button><button data-a="crouch" class="foot c">Duck</button><button data-a="use" class="foot u">Use</button><button data-h="fire" class="foot f">Fire</button><button data-a="swap" class="foot w">Swap</button><button data-h="fire2" class="drive f2" hidden>Fire</button></div>
 </div>
 <div id="bubs"></div><div id="bars"><i></i><i></i></div><div id="sub" hidden></div><div id="big"></div><div id="res" hidden></div><div id="fade"></div><div id="fps" hidden></div>
 <section id="panel" hidden aria-label="Menu"><header><nav id="tabs"></nav><button id="resume">Resume</button></header><div id="pbody"></div></section>
