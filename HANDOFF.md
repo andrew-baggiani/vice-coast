@@ -39,7 +39,7 @@ City blocks: x -315..315, z -360..360, one road every 90. Beach x 335..392. Caus
 Append an object to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at:[x,z], pay, blurb, async run(M){...} }`. `M` offers `goto, say, talk, cine, race, tail, guard, ride, car, ped, mark, clock, wait, fail`. Set `need: 'otherId'` to lock it behind another mission. Then add its id to `tools/bot.mjs` and `tools/drive.mjs`, and run `npm run roads` to check the marker is reachable.
 
 ## Combat, crashes and textures
-- Damage people with `target.bullet(amount, dx, dy, dz, by, weapon)`; 1.0 means full, then `balloon()` and `pop()`. `new Foe(x, z, { team, gun, skill })` makes an armed AI.
+- Damage people with `target.bullet(amount, dx, dy, dz, by, weapon)`; 1.0 means they explode. `target.blowUp(by, delay)` does it directly. `new Foe(x, z, { team, gun, skill })` makes an armed AI.
 - Weapon parts: 0 body colour, 1 grip, 2 chrome, 3 glow tank, 4 trim, 5 muzzle. Barrel along +Z, origin at the grip.
 - `blast(x, y, z, radius, power, by)` hits cars, props and people. `car.explode(by)`, `car.repair()`.
 - Surface layers: 0 asphalt, 1 concrete, 2 paving, 3 plaster, 4 brick, 5 planks, 6 grass, 7 sand, 8 roof tile, 9 dirt. Files `tex/tN` (colour) and `tex/nN` (normal), 512 and 1024.

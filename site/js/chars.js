@@ -5,8 +5,8 @@ const V3 = THREE.Vector3, Q = THREE.Quaternion, X = new V3(1, 0, 0), Y = new V3(
 const B = Object.fromEntries(A.bones.map((b, i) => [b, i]));
 // kinds: 0 plain, 1 skin, 2 printed shirt, 3 hair, 4 eye/gloss, 5 denim/fabric
 export const charMat = () => mat({
-  key: 'char', uniforms: { uInf: { value: 0 } }, vertexColors: true, ao: true, rim: .55, roughness: 1, metalness: 1, envMapIntensity: 1,
-  v: { head: 'attribute vec3 aPM;varying vec3 vPM;varying vec3 vBP;uniform float uInf;', begin: `vPM=aPM;vBP=position;if(uInf>.001){float tw=smoothstep(.60,.92,position.y)*(1.-smoothstep(1.37,1.47,position.y))*(1.-smoothstep(.30,.40,abs(position.x)));vec3 c=vec3(0.,1.12,.02);vec3 dd=transformed-c;float wob=.02*uInf*sin(uTime*23.+position.y*9.);transformed=mix(transformed,c+normalize(dd+1e-4)*(.24+.40*uInf+wob),tw*min(1.,uInf*1.25));transformed+=normal*uInf*(.050+wob)*(1.-tw)*(1.-smoothstep(1.44,1.52,position.y)*.65);}` },
+  key: 'char', vertexColors: true, ao: true, rim: .55, roughness: 1, metalness: 1, envMapIntensity: 1,
+  v: { head: 'attribute vec3 aPM;varying vec3 vPM;varying vec3 vBP;', begin: `vPM=aPM;vBP=position;` },
   f: {
     head: GL_BUMP + `varying vec3 vPM;varying vec3 vBP;
 float petal(vec2 p,float r){float a=atan(p.y,p.x),d=length(p);return smoothstep(.06,-.02,d-r*(.62+.38*abs(cos(a*2.5))));}
@@ -154,5 +154,4 @@ export class Person {
     this.pal = pal; const m = this.mesh = new THREE.SkinnedMesh(g, charMaterial()); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.obj.add(m); m.bind(this.R.sk, new THREE.Matrix4()); const s = .93 + r() * .13; this.obj.scale.set(s * (.96 + r() * .1), s, s);
   }
   update(dt) { animate(this.R, this.a, dt); }
-  puff(k) { if (this.mesh.material === charMaterial()) this.mesh.material = charMat(); this.mesh.material.userData.u.uInf.value = k; }
 }
