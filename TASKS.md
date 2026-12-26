@@ -20,6 +20,10 @@
 
 # Log (newest first)
 
+**2026-12-26, Claude (fourth session).** Branch `claude/explode`, merged to `main`. Andrew rejected the balloon idea: people must explode.
+- Hollow points now detonate. `shred()` in `combat.js` cuts the posed character into 11 real body parts and throws them; `fireball()` and `shock()` do the blast and chain reactions. Inflation code is gone. Stuffing and soot, no blood.
+- **Astra, note:** `shred()` uses the bone weights, so any new character model works as long as bone names stay. All 14 jobs pass `npm test`.
+
 **2026-12-26, Claude (third session).** Branch `claude/impact`, merged to `main`.
 - Graphics: scanned CC0 surface textures (`gen/textures.py`, `site/tex/`, credits inside), ambient occlusion, new daylight, much higher phone resolution (it was rendering at 589x265).
 - Driving: rigid-body cars with four sprung wheels and tyre grip (`phys4` in `vehicles.js`). Crashes bend the real mesh, tear off panels, break glass and throw wheels (`crumple.js`). Wrecks burn, then explode.
