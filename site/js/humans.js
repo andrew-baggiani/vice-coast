@@ -1,7 +1,7 @@
 // People: loads baked characters, their textures and shading, detail levels and faces.
 import { THREE, U, mat, unpack, paint, clamp, lerp, damp, sstep, rng, pick, wrap, GL_BUMP } from './core.js';
 import { BONES, BI, NB, inflate, makeRig, newAnim, animate, loadClips } from './motion.js';
-import INFO from './folk/info.js';
+import INFO from './folk/info.js'; import { lipStep } from './story.js'; import { Audio } from './audio.js';
 export { newAnim, animate, makeRig }; const V3 = THREE.Vector3;
 export const MORPHS = ['blink', 'jaw', 'smile', 'frown', 'browUp', 'browDown', 'oo', 'ee', 'press', 'teeth', 'squint', 'wide', 'sneer'], MI = Object.fromEntries(MORPHS.map((m, i) => [m, i]));
 const PART = ['skin', 'eye', 'mouth', 'brow', 'hair', 'top', 'bottom', 'accent', 'shoes', 'metal', 'hat', 'glass', 'extra', 'under', 'sole'];
@@ -18,9 +18,9 @@ if(kd==0.){float w=texture2D(uNoise,vU*61.).g;diffuseColor.rgb*=.94+.12*w;}`,
     rough: 'roughnessFactor=vS.x;if(kd==1.){float l=dot(diffuseColor.rgb,vec3(.33));roughnessFactor=clamp(.56-.10*texture2D(uNoise,vU*23.).r+(.5-ao_)*.2,.3,.8);}if(kd==2.)roughnessFactor=.62;', metal: 'metalnessFactor=vS.y;',
     normal: `{vec3 p=-vViewPosition;vec3 q0=dFdx(p),q1=dFdy(p);vec2 s0=dFdx(vU),s1=dFdy(vU);vec3 N=normal,a1=cross(q1,N),a0=cross(N,q0),T=a1*s0.x+a0*s1.x,B=a1*s0.y+a0*s1.y;float d=max(dot(T,T),dot(B,B));float sc=d==0.?0.:faceDirection*inversesqrt(d);vec2 t=pn_.xy*2.-1.;if(kd==3.)t*=0.;if(kd==0.)t+=(vec2(texture2D(uNoise,vU*47.).g,texture2D(uNoise,vU.yx*47.+.3).g)-.5)*.10;normal=normalize(T*(t.x*sc)+B*(t.y*sc)+N*sqrt(max(.05,1.-dot(t,t))));hT_=normalize(B+1e-5);}`,
     lights: `reflectedLight.indirectDiffuse*=ao_;reflectedLight.indirectSpecular*=ao_*ao_;reflectedLight.directDiffuse*=mix(1.,ao_,.6);reflectedLight.directSpecular*=ao_;
-if(kd==1.){vec3 L=normalize((viewMatrix*vec4(uSunDir,0.)).xyz);float nl=dot(normal,L);float w=smoothstep(-.40,.10,nl)*smoothstep(.42,.02,nl);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.62,.15,.07)*w*uSunCol*.17*ao_;vec3 Vv=normalize(vViewPosition);float bk=pow(max(dot(Vv,-normalize(L+normal*.45)),0.),4.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.9,.22,.10)*bk*uSunCol*.07;}
+if(kd==1.){vec3 L=normalize((viewMatrix*vec4(uSunDir,0.)).xyz);float nl=dot(normal,L);float w=smoothstep(-.40,.10,nl)*smoothstep(.42,.02,nl);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.62,.15,.07)*w*uSunCol*.11*ao_;vec3 Vv=normalize(vViewPosition);float bk=pow(max(dot(Vv,-normalize(L+normal*.45)),0.),4.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.9,.22,.10)*bk*uSunCol*.04;}
 if(kd==2.){vec3 L=normalize((viewMatrix*vec4(uSunDir,0.)).xyz),Vv=normalize(vViewPosition),Hh=normalize(L+Vv);float sh=(texture2D(uNoise,vU*31.).r-.5)*.35;float th=dot(normalize(hT_+normal*(sh+.12)),Hh),t2=dot(normalize(hT_+normal*(sh-.22)),Hh);float s1=pow(max(1.-th*th,0.),42.),s2=pow(max(1.-t2*t2,0.),12.);float vis=smoothstep(-.25,.5,dot(normal,L));reflectedLight.directSpecular*=.25;reflectedLight.directSpecular+=(vec3(.10)*s1+diffuseColor.rgb*s2*.42)*uSunCol*vis*ao_*.30;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(uAmb+lampLight(vWP))*pow(max(1.-abs(dot(hT_,Vv)),0.),3.)*.35*ao_;}
-if(kd==3.){reflectedLight.indirectDiffuse+=diffuseColor.rgb*uAmb*.35;}`
+if(kd==3.){reflectedLight.indirectDiffuse+=diffuseColor.rgb*uAmb*.35;reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(1.6));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(.35));}`
   }
 });
 // ---- textures: one layer per character
@@ -53,15 +53,15 @@ class Body { // shared by the hero, the cast and the crowd
   face(dt) {
     if (this.lod > 0) return; const a = this.a; if ((this.hold = (this.hold || 0) - dt) < 0) { this.moodT.fill(0); for (const q in this.rest) this.moodT[MI[q]] = this.rest[q]; } const T = this.moodT, F = this.mood, V = this.vis; for (let i = 0; i < 13; i++) F[i] = damp(F[i], T[i], 9, dt);
     this.blink -= dt; if (this.blink < -.17) this.blink = Math.random() < .15 ? .12 : 1.6 + Math.random() * 3.6; const bl = this.blink < 0 ? Math.sin(clamp(-this.blink / .17) * Math.PI) : 0; if ((this.sacT -= dt) < 0) { this.sacT = .4 + Math.random() * 1.9; this.sx = (Math.random() - .5) * .22; this.sy = (Math.random() - .5) * .10; } const gx = clamp(a.look * .45 + this.sx, -.45, .45), gy = clamp(-a.lookP * .2 + this.sy, -.25, .25); this.gx = damp(this.gx, gx, 26, dt); this.gy = damp(this.gy, gy, 26, dt); const e = this.R.eye; e[0] = Math.sin(this.gy / 2); e[1] = Math.sin(this.gx / 2); e[2] = Math.cos(Math.hypot(this.gx, this.gy) / 2);
-    const m = this.mesh.morphTargetInfluences; if (!m) return; this.k.morphs.forEach((k, i) => { let v = F[k]; if (k == 0) v = Math.max(bl, v); m[i] = v; }); if (V) { const at = (k, x) => { const i = this.k.morphs.indexOf(MI[k]); if (i >= 0) m[i] = clamp(m[i] + x, 0, 1.1); }; at('jaw', V.jaw); at('oo', V.oo); at('ee', V.ee); at('press', V.press); at('teeth', V.teeth); } else if (a.talk > .1) { const j = this.k.morphs.indexOf(1); if (j >= 0) m[j] = clamp(m[j] + a.talk * (.12 + .16 * Math.sin(a.t * 17) * Math.sin(a.t * 5.3) + .10 * Math.sin(a.t * 29))); }
+    const m = this.mesh.morphTargetInfluences; if (!m) return; this.k.morphs.forEach((k, i) => { let v = F[k]; if (k == 0) v = Math.max(bl, v); m[i] = v; }); if (V) { const at = (k, x) => { const i = this.k.morphs.indexOf(MI[k]); if (i >= 0) m[i] = clamp(m[i] + x, 0, 1.1); }; at('jaw', V.jaw); at('oo', V.oo); at('ee', V.ee); at('press', V.press); at('teeth', V.teeth); } else if (a.talk > .1 && !a.talk0) { const j = this.k.morphs.indexOf(1); if (j >= 0) m[j] = clamp(m[j] + a.talk * (.12 + .16 * Math.sin(a.t * 17) * Math.sin(a.t * 5.3) + .10 * Math.sin(a.t * 29))); }
   }
-  update(dt) { this.face(dt); animate(this.R, this.a, dt); this.R.carry(); }
+  update(dt) { if (this.lip) { if (lipStep(this.lip, dt, Audio.level?.() ?? 1)) this.vis = this.lip.v; else { this.lip = null; this.vis = null; } } this.face(dt); animate(this.R, this.a, dt); this.R.carry(); }
 }
 // ---- the lead
 let HK; export const HERO_LOOK = { hair: '#3a241b', print: '#ffffff', tee: '#f4f1ea', pants: '#33456b', shoe: '#17a69a', metal: '#f2b636', shades: false };
 const heroDye = L => ({ hair: L.hair, brow: '#1c1210', under: L.tee, bottom: L.pants, shoes: L.shoe, sole: '#f6f2ea', metal: L.metal, extra: '#1b1b20' });
 export class Hero extends Body {
-  constructor() { super(); this.look = { ...HERO_LOOK }; this.setup(HK, dress(HK, heroDye(this.look), 'h0', 0), HK.mat); this.mat = HK.mat; this.rest = { smile: .22, browUp: .10 }; this.head = { visible: true }; this.n = 0; }
+  constructor() { super(); this.look = { ...HERO_LOOK }; this.setup(HK, dress(HK, heroDye(this.look), 'h0', 0), HK.mat); this.mat = HK.mat; this.rest = { smile: .22, browUp: .10 }; this.head = { visible: true }; this.n = 0; this.a.stance = 'look'; this.a.stW = .85; }
   setLook(l) { Object.assign(this.look, l); const id = 'h' + (++this.n), old = this.geos; const s = heroDye(this.look); this.geos = dress(HK, s, id, 0); if (this.look.print && this.look.print != '#ffffff' && this.look.print != '#e8553d') { const c = new THREE.Color(this.look.print), a = this.geos[0].attributes.aC.array; for (let i = 0; i < HK.n; i++) if (HK.part[i] == 5) { a[i * 4] = clamp(c.r * 1.2 + .12) * 65535; a[i * 4 + 1] = clamp(c.g * 1.2 + .12) * 65535; a[i * 4 + 2] = clamp(c.b * 1.2 + .12) * 65535; } } this.mesh.geometry = this.geos[this.lod]; this.mesh.updateMorphTargets(); for (const g of old) { g.dispose(); } }
 }
 // ---- everyone else

@@ -20,6 +20,7 @@ export function terrain(x, z) {
   return h;
 }
 export const inBlock = (x, z) => { const i = Math.floor((x + 315) / P), j = Math.floor((z + 360) / P); if (i < 0 || j < 0 || i >= NX || j >= NZ) return x > 323 && x < 335 && z > -368 && z < 368 && Math.abs(z + 90) > 8.4; const u = x + 315 - i * P, v = z + 360 - j * P; return u > HW && u < P - HW && v > HW && v < P - HW; };
+export const onRoad = (x, z, m = 0) => { if (x < -323 || x > 323 || z < -368 || z > 368) return distSwamp(x, z) < 7 + m; const a = Math.abs((x + 315) / P - Math.round((x + 315) / P)) * P, b = Math.abs((z + 360) / P - Math.round((z + 360) / P)) * P; return a < HW + m || b < HW + m; };
 export const RAMPS = [];
 // ---- colliders in a spatial hash
 const CS = 24, grid = new Map(), key = (i, j) => i * 4096 + j;
