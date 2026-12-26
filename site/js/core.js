@@ -1,7 +1,7 @@
 // Shared plumbing: uniforms, material patching, asset decoding, math helpers.
 import * as THREE from 'three';
 export { THREE };
-export const WORLD = { x0: -700, z0: -800, size: 1600 };
+export const WORLD = { x0: -1100, z0: -1200, size: 2240 };
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const sstep = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -33,7 +33,9 @@ export const U = {
   uFogCol: { value: new THREE.Color(.6, .7, .8) }, uFogSun: { value: new THREE.Color(1, .8, .6) }, uFogD: { value: .0016 },
   uAmb: { value: new THREE.Color(.4, .5, .6) },
   uNoise: { value: noiseTex() }, uLM: { value: blk }, uRefl: { value: blk }, uReflOn: { value: 0 }, uReflM: { value: new THREE.Matrix4() },
-  uGround: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk }
+  uGround: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk },
+  uRoom: { value: new THREE.Vector4(1e5, 1e5, 1, 1) }, uRoomC: { value: new THREE.Color(1, .93, .82) }, // the shop you are near: centre x, z, half width, half depth, and its light
+  uFS: { value: blk }, uFSM: { value: new THREE.Matrix4() }, uFSN: { value: new THREE.Vector4(0, 0, 1, 0) } // wide shadow map: texture, matrix, near-map window in its uv space (w = on)
 };
 import { avgGLSL } from './textures.js';
 export const GL_MAT = () => avgGLSL + `
@@ -44,9 +46,12 @@ vec3 wNor(vec3 vn,vec3 t,float s,bool top,vec3 T){vec3 w=inverseTransformDirecti
 `;
 export const GL_COMMON = `
 uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround; uniform mat4 uReflM;uniform highp sampler2DArray uTA,uTN;uniform sampler2D uShop;
-varying vec3 vWP;
+varying vec3 vWP;uniform vec4 uRoom;uniform vec3 uRoomC;float gIn=0.;uniform highp sampler2D uFS;uniform mat4 uFSM;uniform vec4 uFSN;
+float farSh(vec3 p){if(uFSN.w<.5)return 1.;vec3 c=(uFSM*vec4(p+uSunDir*.9,1.)).xyz*.5+.5;vec2 e=abs(c.xy-.5);if(max(e.x,e.y)>.497||c.z>1.)return 1.;vec2 d=abs(c.xy-uFSN.xy)/uFSN.z;float k=smoothstep(.84,.97,max(d.x,d.y));if(k<=0.)return 1.;float t=1.1/float(textureSize(uFS,0).x);float s=step(c.z,texture2D(uFS,c.xy+vec2(-t,-.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(.4*t,-t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(t,.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(-.4*t,t)).r);return mix(1.,s*.25,k*smoothstep(.497,.46,max(e.x,e.y)));}
 float hash1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 worldUV(vec2 p){return (p-vec2(${WORLD.x0.toFixed(1)},${WORLD.z0.toFixed(1)}))/${WORLD.size.toFixed(1)};}
+float inRoom(vec3 p){vec2 d=abs(p.xz-uRoom.xy);return step(d.x,uRoom.z)*step(d.y,uRoom.w)*step(p.y,4.2)*step(-.5,p.y);}
+vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.58+.12*n.y);if(near_<.5)return c;vec2 q=p.xz-uRoom.xy;float a=(fract((q.x+uRoom.z-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-uRoom.w*.42;vec3 L=vec3(-a,3.95-p.y,-b*sign(q.y+1e-4));float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*3.6/(d2+1.6);}
 vec3 lampLight(vec3 p){vec3 l=texture2D(uLM,worldUV(p.xz)).rgb;l*=l*.4+.6;return l*uNight*exp(-max(p.y,0.)*.16)*3.1;}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);d/=max(L,1e-3);
  float hm=exp(-max(min(wp.y,cameraPosition.y),0.)/90.);float f=1.-exp(-pow(L*uFogD,1.35)*hm);
@@ -68,7 +73,8 @@ export function mat(o = {}) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${f.metal || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${f.normal || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${f.emissive || ''}`)
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${lamp ? 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampLight(vWP)*' + (+lamp).toFixed(2) + ';' : ''}
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n{float fs_=farSh(vWP);reflectedLight.directDiffuse*=fs_;reflectedLight.directSpecular*=fs_;}${lamp ? 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*lampLight(vWP)*' + (+lamp).toFixed(2) + ';' : ''}
+        {float nr_=inRoom(vWP),ir_=max(gIn,nr_);if(ir_>.5){vec3 wn_=inverseTransformDirection(normal,viewMatrix);reflectedLight.indirectDiffuse=diffuseColor.rgb*roomLight(vWP,wn_,nr_);reflectedLight.indirectSpecular*=.45;}}
         ${ao ? 'reflectedLight.indirectDiffuse*=vAO;reflectedLight.indirectSpecular*=vAO*vAO;reflectedLight.directDiffuse*=mix(1.,vAO,.55);' : ''}
         ${rim ? `{float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);reflectedLight.indirectDiffuse+=(uAmb*1.1+lampLight(vWP)*1.2+uSunCol*.05)*fr*${(+rim).toFixed(2)}*(.25+diffuseColor.rgb);}` : ''}${f.lights || ''}`)
       .replace('#include <opaque_fragment>', `${f.out || ''}\n#include <opaque_fragment>`)

@@ -1,0 +1,17 @@
+# Credits
+
+Vice Coast's story, characters, city, vehicles, weapons, effects, sounds and code are original. These free resources went into it:
+
+| What | From | Licence |
+|---|---|---|
+| Base bodies, skins, clothes, hair and lashes the characters are built from | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier) and its community packs (Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront, wdg) | CC0 1.0 |
+| Face shapes for expressions and lip-sync | MakeHuman community pack `faceunits01`, as shipped with NAVER's Anny | Apache 2.0 package |
+| Skeleton and skin weights | MPFB2, MakeHuman community | CC0 1.0 assets |
+| Motion clips | Quaternius, Universal Animation Library 1 and 2 | CC0 1.0 |
+| Ground and wall surfaces | ambientCG (list in `site/tex/CREDITS.txt`) | CC0 1.0 |
+| Voices | Kokoro 82M text to speech, stock voices | Apache 2.0 |
+| 3D engine | three.js 0.180 | MIT |
+| Mesh simplifier (build tool) | meshoptimizer, Arseny Kapoulkine | MIT |
+| Lettering | Outfit, Anton, Bangers, Righteous | SIL Open Font License |
+
+No real person's voice is cloned, and nothing comes from an existing game, film or brand.

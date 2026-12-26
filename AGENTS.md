@@ -8,26 +8,27 @@ Read this, then `HANDOFF.md` (formats) and `TASKS.md` (who has what). They are t
 3. Work on a branch: `astra/<task>` or `claude/<task>`.
 
 ## Ending a session (this is what lets the other agent continue)
-1. `npm test` must print PASS for every mission, and `npm run roads` must pass. `npm run shots` writes eight frames; look at them.
+1. `npm test`, `npm run roads` and `npm run soak` must pass. `npm run shots` writes eight frames; look at them.
 2. Set the task to `done` or `paused`. If paused, write the exact next step.
 3. Add a log entry at the top of the log: date, agent, what changed, what is unfinished, anything surprising.
 4. Commit everything, generated files included.
 
-## Merging without a shared remote
-Until there is a GitHub repo, work travels as zips that contain the full git history. Unpack the other agent's zip beside yours and run `git pull ../their-folder main` (or their branch name).
+## Where the project lives
+https://github.com/andrew-baggiani/vice-coast. `main` is the last version Andrew played; work happens on branches. Never commit keys, tokens or personal details: check whether the repo is public before every push. If an agent has no access, a zip with the full git history does the same job: unpack it beside yours and `git pull ../their-folder main`.
 
 ## Default ownership
 | Area | Owner | Files |
 |---|---|---|
-| Character and vehicle models, scenery kits, textures, materials, lighting, cinematics | Astra | `gen/`, `blender/`, `site/js/kit.js`, `people.js`, `autos.js`, `render.js`, material blocks in `world.js` and `chars.js` |
-| Gameplay, physics, AI, missions, HUD, audio, saving, publishing | Claude | `main.js`, `player.js`, `vehicles.js`, `ai.js`, `missions.js`, `ui.js`, `audio.js`, `state.js`, `css/` |
-| Contracts (bones, part ids, material ids, this file) | Both: change only with a log entry | `core.js`, `HANDOFF.md` |
+| Character and vehicle models, scenery, textures, materials, lighting, posters | Astra | `gen/`, `blender/`, `folk/`, `autos.js`, `kit.js`, `render.js`, `art.js`, `street.js`, `shops.js`, `north.js`, material blocks in `world.js` |
+| Gameplay, physics, AI, jobs, cameras, screen, sound, saving, publishing | Claude | `main.js`, `player.js`, `vehicles.js`, `ai.js`, `combat.js`, `missions.js`, `story.js`, `script.js`, `cam.js`, `fun.js`, `ui.js`, `audio.js`, `state.js`, `css/` |
+| Contracts (bones, part ids, surface ids, this file) | Both: change only with a log entry | `core.js`, `HANDOFF.md` |
 
 Either agent may take any task. Ownership only decides who wins a conflict.
 
 ## Hard rules
-- Original work only. No characters, logos, maps or names from existing games, films or brands.
+- Original work only. No characters, logos, maps or names from existing games, films or brands. New third-party material must be CC0 or similarly free and goes in `CREDITS.md`.
+- People explode into goo and stuffing. No blood, no realistic gore, and nobody inflates.
 - No build step and no minifying in `site/`. Plain ES modules, three.js pinned to 0.180.0 from jsDelivr.
-- Everything must run on a phone. Budgets are in `HANDOFF.md`.
+- Everything must run on a phone. Budgets are in `HANDOFF.md`; stay under them.
 - Everything shipped must work. No dead buttons, no placeholder screens.
 - Keep the save key `vicecoast1` readable. Convert old saves, never drop them.

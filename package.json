@@ -1,1 +1,24 @@
-{"name":"vice-coast","private":true,"type":"module","scripts":{"dev":"node tools/serve.mjs","test":"node tools/bot.mjs","bench":"node tools/bench.mjs","roads":"node tools/roads.mjs","drive":"node tools/drive.mjs","shots":"node tools/shots.mjs","sculpt":"cd gen && python3 people.py && python3 cars.py"},"dependencies":{"three":"0.180.0"},"devDependencies":{"playwright":"^1.50.0"}}
+{
+  "name": "vice-coast",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "test": "node tools/bot.mjs",
+    "bench": "node tools/bench.mjs",
+    "roads": "node tools/roads.mjs",
+    "drive": "node tools/drive.mjs",
+    "soak": "node tools/soak.mjs",
+    "shots": "node tools/shots.mjs",
+    "people": "cd gen/humans && python3 build.py",
+    "cars": "cd gen && python3 cars.py",
+    "voices": "cd gen/voice && python3 make.py",
+    "fx": "cd gen/fx && python3 bake.py"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
