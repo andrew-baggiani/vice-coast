@@ -35,6 +35,7 @@ export const U = {
   uNoise: { value: noiseTex() }, uLM: { value: blk }, uRefl: { value: blk }, uReflOn: { value: 0 }, uReflM: { value: new THREE.Matrix4() },
   uGround: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk },
   uRoom: { value: new THREE.Vector4(1e5, 1e5, 1, 1) }, uRoomC: { value: new THREE.Color(1, .93, .82) }, // the shop you are near: centre x, z, half width, half depth, and its light
+  uGap: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uHall: { value: [0, 1].map(() => new THREE.Vector4()) }, uHallY: { value: new THREE.Vector2() }, uRoomH: { value: 3.95 }, // door openings and see-through ground floors near the player
   uFS: { value: blk }, uFSM: { value: new THREE.Matrix4() }, uFSN: { value: new THREE.Vector4(0, 0, 1, 0) } // wide shadow map: texture, matrix, near-map window in its uv space (w = on)
 };
 import { avgGLSL } from './textures.js';
@@ -46,12 +47,12 @@ vec3 wNor(vec3 vn,vec3 t,float s,bool top,vec3 T){vec3 w=inverseTransformDirecti
 `;
 export const GL_COMMON = `
 uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround; uniform mat4 uReflM;uniform highp sampler2DArray uTA,uTN;uniform sampler2D uShop;
-varying vec3 vWP;uniform vec4 uRoom;uniform vec3 uRoomC;float gIn=0.;uniform highp sampler2D uFS;uniform mat4 uFSM;uniform vec4 uFSN;
+varying vec3 vWP;uniform vec4 uRoom;uniform vec3 uRoomC;uniform float uRoomH;float gIn=0.;uniform highp sampler2D uFS;uniform mat4 uFSM;uniform vec4 uFSN;
 float farSh(vec3 p){if(uFSN.w<.5)return 1.;vec3 c=(uFSM*vec4(p+uSunDir*.9,1.)).xyz*.5+.5;vec2 e=abs(c.xy-.5);if(max(e.x,e.y)>.497||c.z>1.)return 1.;vec2 d=abs(c.xy-uFSN.xy)/uFSN.z;float k=smoothstep(.84,.97,max(d.x,d.y));if(k<=0.)return 1.;float t=1.1/float(textureSize(uFS,0).x);float s=step(c.z,texture2D(uFS,c.xy+vec2(-t,-.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(.4*t,-t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(t,.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(-.4*t,t)).r);return mix(1.,s*.25,k*smoothstep(.497,.46,max(e.x,e.y)));}
 float hash1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 worldUV(vec2 p){return (p-vec2(${WORLD.x0.toFixed(1)},${WORLD.z0.toFixed(1)}))/${WORLD.size.toFixed(1)};}
-float inRoom(vec3 p){vec2 d=abs(p.xz-uRoom.xy);return step(d.x,uRoom.z)*step(d.y,uRoom.w)*step(p.y,4.2)*step(-.5,p.y);}
-vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.58+.12*n.y);if(near_<.5)return c;vec2 q=p.xz-uRoom.xy;float a=(fract((q.x+uRoom.z-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-uRoom.w*.42;vec3 L=vec3(-a,3.95-p.y,-b*sign(q.y+1e-4));float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*3.6/(d2+1.6);}
+float inRoom(vec3 p){vec2 d=abs(p.xz-uRoom.xy);return step(d.x,abs(uRoom.z))*step(d.y,uRoom.w)*step(p.y,uRoomH+.28)*step(-.5,p.y);}
+vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.58+.12*n.y);if(near_<.5)return c;vec2 q=p.xz-uRoom.xy,e=abs(uRoom.zw);bool sw=uRoom.z<0.;if(sw){q=q.yx;e=e.yx;}float a=(fract((q.x+e.x-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-e.y*.42;vec3 L=vec3(-a,uRoomH-p.y,-b*sign(q.y+1e-4));if(sw)L=L.zyx;float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*3.6/(d2+1.6);}
 vec3 lampLight(vec3 p){vec3 l=texture2D(uLM,worldUV(p.xz)).rgb;l*=l*.4+.6;return l*uNight*exp(-max(p.y,0.)*.16)*3.1;}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);d/=max(L,1e-3);
  float hm=exp(-max(min(wp.y,cameraPosition.y),0.)/90.);float f=1.-exp(-pow(L*uFogD,1.35)*hm);
