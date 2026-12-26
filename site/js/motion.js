@@ -47,13 +47,27 @@ export function animate(R, a, dt) {
   if (a.sit > .3 && a.steer) { const s = a.steer * a.sit; pre(BI.upperarm_l, eul(-s * .32, 0, s * .10)); pre(BI.upperarm_r, eul(s * .32, 0, s * .10)); pre(BI.spine_02, eul(0, 0, -s * .06)); }
   { const n = (a.narrow ?? .11) * idle * (1 - cr) * (1 - a.sit) * (1 - a.swim) * (1 - a.air) * (1 - a.tumble) * (1 - a.cheer) * a.still; if (n > .002) { pre(BI.thigh_l, eul(0, 0, -n)); pre(BI.thigh_r, eul(0, 0, n)); pre(BI.foot_l, eul(0, 0, n * .9)); pre(BI.foot_r, eul(0, 0, -n * .9)); pre(BI.spine_01, eul(-.07 * a.still * (1 - am), 0, 0)); pre(BI.neck_01, eul(-.05 * a.still * (1 - am), 0, 0)); } }
   // posture: lean into speed and turns, crouch landing, look around
-  const gr = (1 - a.sit) * (1 - a.swim) * (1 - a.tumble); pre(0, eul(a.lean * .5 * gr, 0, -a.roll * gr)); if (a.lean) pre(BI.spine_02, eul(a.lean * .5, 0, 0)); if (a.ride > .01) { pre(BI.spine_01, eul(.34 * a.ride, 0, 0)); pre(BI.neck_01, eul(-.3 * a.ride, 0, 0)); }
+  const gr = (1 - a.sit) * (1 - a.swim) * (1 - a.tumble); pre(0, eul(a.lean * .5 * gr, 0, -a.roll * gr)); if (a.lean) pre(BI.spine_02, eul(a.lean * .5, 0, 0)); if (a.ride > .01) { pre(BI.spine_01, eul(.30 * a.ride, 0, 0)); pre(BI.spine_02, eul(.24 * a.ride, 0, 0)); pre(BI.neck_01, eul(-.46 * a.ride, 0, 0)); }
   const lk = a.look * (1 - .6 * am), lp = a.lookP * (1 - am); pre(BI.spine_03, eul(0, lk * .18, 0)); pre(BI.neck_01, eul(lp * .4, lk * .32, 0)); pre(BI.head, eul(lp * .5, lk * .42, 0));
   A[N4 + 1] -= a.land * .16 * gr; if (a.land > .02) { const k = a.land * gr; pre(BI.spine_01, eul(.35 * k, 0, 0)); }
   // hands
   let h = a.hands; if (am > .3 || a.gun) h = 'gun'; else if (a.sit > .5 && (a.seat || 'drive') == 'drive') h = 'wheel'; for (const q of a.acts) if (q.w > .5 && q.hand) h = q.hand; const H = HAND[h] || HAND.relax, F = R.fing; const fk = 1 - Math.exp(-12 * dt); if (R.lod < 1) for (let i = 0; i < F.length; i++) F[i] += (H[i] - F[i]) * fk;
-  solve(R, A);
+  solve(R, A); if (a.grip && a.sit > .02) { a.grip(a.sit, (e, x, y, z, w = a.sit) => reach(R, e, x, y, z, w)); solve(R, A); }
 }
+// two-bone reach: turns an arm or a leg so that its hand or foot lands on a point in the rig's own space
+const LIMB = { hl: ['upperarm_l', 'lowerarm_l', 'hand_l', [.55, -1, -.25]], hr: ['upperarm_r', 'lowerarm_r', 'hand_r', [-.55, -1, -.25]], fl: ['thigh_l', 'calf_l', 'foot_l', [.12, 1, .5]], fr: ['thigh_r', 'calf_r', 'foot_r', [-.12, 1, .5]] };
+const cr3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], un3 = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, qm = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]], qi = a => [-a[0], -a[1], -a[2], a[3]], between = (a, b) => { const c = cr3(a, b), w = 1 + dt3(a, b), l = Math.hypot(...c, w) || 1; return [c[0] / l, c[1] / l, c[2] / l, w / l]; }, turn3 = (q, v) => { const t = cr3(q, v).map(e => e * 2), c = cr3(q, t); return [v[0] + q[3] * t[0] + c[0], v[1] + q[3] * t[1] + c[1], v[2] + q[3] * t[2] + c[2]]; };
+function reach(R, e, x, y, z, w) {
+  const [u, l, h, pole] = LIMB[e], U = BI[u], L = BI[l], H = BI[h], P = b => [Pp[b * 3], Pp[b * 3 + 1], Pp[b * 3 + 2]], q = b => [O[b * 4], O[b * 4 + 1], O[b * 4 + 2], O[b * 4 + 3]], s = P(U), k = P(L), t = P(H), up = k.map((v, i) => v - s[i]), lo = t.map((v, i) => v - k[i]), l1 = Math.hypot(...up), l2 = Math.hypot(...lo); const T = [lerp(t[0], x, w) - s[0], lerp(t[1], y, w) - s[1], lerp(t[2], z, w) - s[2]], d = clamp(Math.hypot(...T), .08, (l1 + l2) * .996), n = un3(T), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), g = Math.sqrt(Math.max(l1 * l1 - a * a, 0)), pd = dt3(pole, n), pn = un3(pole.map((v, i) => v - n[i] * pd)), E = n.map((v, i) => v * a + pn[i] * g);
+  const r1 = between(un3(up), un3(E)), lo1 = turn3(r1, lo), r2 = between(un3(lo1), un3(n.map((v, i) => v * d - E[i]))), G1 = qm(r1, q(U)), G2 = qm(r2, qm(r1, q(L))); A.set(qm(qi(q(PAR[U])), G1), U * 4); A.set(qm(qi(G1), G2), L * 4);
+}
+// where a driver sits, and where hands and feet go. hip: height of the hip joint in the car, fig: size of the figure, turn(): angle of the wheel
+export const seatAt = S => [S.seat[0], S.hip - .55 * S.fig, S.seat[2] + (S.hz ?? -.04) + .26 * S.fig];
+export const feetIn = S => (w, go) => { const o = seatAt(S), k = S.fig; for (const [e, q] of [['fl', -.10], ['fr', .10]]) go(e, q, (S.hip - .30 - o[1]) / k, (S.seat[2] + .48 - o[2]) / k); };
+export const wheelGrip = (S, turn) => (w, go) => {
+  const o = seatAt(S), k = S.fig, at = (e, x, y, z) => go(e, (x - o[0]) / k, (y - o[1]) / k, (z - o[2]) / k); if (S.moto) { const r = clamp(turn() * .35, -.4, .4), c = Math.cos(r), s = Math.sin(r); for (const [e, q] of [['hl', 1], ['hr', -1]]) at(e, q * .345 * c, 1.03, .335 - q * .345 * s); at('fl', .20, .40, -.02); at('fr', -.20, .40, -.02); return; }
+  const r = clamp(turn(), -1.5, 1.5), c = Math.cos(.38), s = Math.sin(.38); for (const [e, a] of [['hl', 1.15], ['hr', -1.15]]) { const f = a - r * .8, u = Math.sin(f) * .165, v = Math.cos(f) * .165; at(e, S.seat[0] + u * 1.12, S.hip + .255 + v * c - .035, S.seat[2] + .47 + v * s - .075); } at('fl', S.seat[0] + .14, S.hip - .30, S.seat[2] + .50); at('fr', S.seat[0] - .10, S.hip - .30, S.seat[2] + .54);
+};
 // forward kinematics straight into the matrices the graphics card reads
 const O = new Float32Array(NB * 4), Pp = new Float32Array(NB * 3);
 function solve(R, A) {

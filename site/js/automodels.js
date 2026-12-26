@@ -42,13 +42,13 @@ const blobMat = () => blobMat.m || (blobMat.m = new THREE.ShaderMaterial({ trans
 export const beamMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.uNight }, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float uNight;void main(){float x=(u.x-.5)*2.,y=u.y;float w=.28+.72*y;float a=smoothstep(w,w*.2,abs(x))*smoothstep(0.,.06,y)*pow(1.-y,1.6);gl_FragColor=vec4(vec3(1.,.93,.78)*a*.55*uNight,1.);}' });
 const wheelGeo = (i, rim) => { const k = 'w' + i + rim; if (!cache[k]) { const g = unpack(i < 0 ? D.wheelLod : D.wheels[i]); cache[k] = paint(g, carPal('#111', { rim })); } return cache[k]; };
 export const CARS = {
-  marlin: { name: 'Marlin GTS', cls: 'Supercar', price: 48000, wheel: 1, rim: '#d5d9dd', top: 68, acc: 13.5, grip: 1.18, mass: 1.35, seat: [.38, .40, -.40], open: 1, col: '#18b7b0' },
-  brawler: { name: 'Brawler 454', cls: 'Muscle', price: 26000, wheel: 0, rim: '#e4e4e2', top: 58, acc: 12, grip: .92, mass: 1.6, seat: [.37, .42, -.33], col: '#e2561b', stripe: '#f6efe0' },
-  calypso: { name: 'Calypso', cls: 'Sedan', price: 14000, wheel: 1, rim: '#b9bec4', top: 48, acc: 8, grip: 1.0, mass: 1.45, seat: [.36, .40, .0], col: '#c9d3d6' },
-  gator: { name: 'Gator HD', cls: 'Pickup', price: 21000, wheel: 2, rim: '#3a3c40', top: 46, acc: 8.4, grip: .95, mass: 2.2, seat: [.40, .64, .07], col: '#3f7d57', stripe: '#2c2e30' },
-  manatee: { name: 'Manatee XL', cls: 'SUV', price: 24000, wheel: 2, rim: '#c9ced4', top: 48, acc: 8.2, grip: .97, mass: 2.0, seat: [.38, .54, .12], col: '#efe9dc' },
-  wasp: { name: 'Wasp 900', cls: 'Motorcycle', price: 9500, moto: 1, top: 62, acc: 15, grip: 1.08, mass: .4, seat: [0, .47, -.32], col: '#f2b71c' },
-  barracuda: { name: 'Barracuda 24', cls: 'Boat', price: 32000, boat: 1, top: 30, acc: 7, grip: .4, mass: 1.8, seat: [.45, .44, -.95], col: '#f7f4ec', stripe: '#e0483e' }
+  marlin: { hip: .60, fig: .95, name: 'Marlin GTS', cls: 'Supercar', price: 48000, wheel: 1, rim: '#d5d9dd', top: 68, acc: 13.5, grip: 1.18, mass: 1.35, seat: [.38, .40, -.40], open: 1, col: '#18b7b0' },
+  brawler: { hip: .62, fig: .87, name: 'Brawler 454', cls: 'Muscle', price: 26000, wheel: 0, rim: '#e4e4e2', top: 58, acc: 12, grip: .92, mass: 1.6, seat: [.37, .42, -.33], col: '#e2561b', stripe: '#f6efe0' },
+  calypso: { hip: .64, fig: .92, name: 'Calypso', cls: 'Sedan', price: 14000, wheel: 1, rim: '#b9bec4', top: 48, acc: 8, grip: 1.0, mass: 1.45, seat: [.36, .40, .0], col: '#c9d3d6' },
+  gator: { hip: .85, fig: .95, name: 'Gator HD', cls: 'Pickup', price: 21000, wheel: 2, rim: '#3a3c40', top: 46, acc: 8.4, grip: .95, mass: 2.2, seat: [.40, .64, .07], col: '#3f7d57', stripe: '#2c2e30' },
+  manatee: { hip: .75, fig: .95, name: 'Manatee XL', cls: 'SUV', price: 24000, wheel: 2, rim: '#c9ced4', top: 48, acc: 8.2, grip: .97, mass: 2.0, seat: [.38, .54, .12], col: '#efe9dc' },
+  wasp: { hip: .97, fig: 1, hz: .17, name: 'Wasp 900', cls: 'Motorcycle', price: 9500, moto: 1, top: 62, acc: 15, grip: 1.08, mass: .4, seat: [0, .47, -.32], col: '#f2b71c' },
+  barracuda: { hip: .84, fig: 1, name: 'Barracuda 24', cls: 'Boat', price: 32000, boat: 1, top: 30, acc: 7, grip: .4, mass: 1.8, seat: [.45, .44, -.95], col: '#f7f4ec', stripe: '#e0483e' }
 };
 export function buildAuto(kind, color, o = {}) { // returns {obj, body, wheels[], mat, ...}
   const S = CARS[kind], lod = !!o.lod, c = color || S.col, g = new THREE.Group(), body = new THREE.Group(); g.add(body);
@@ -65,7 +65,7 @@ export function buildAuto(kind, color, o = {}) { // returns {obj, body, wheels[]
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(R.W * 1.32, (R.L[1] - R.L[0]) * 1.14).rotateX(-Math.PI / 2), blobMat()); sh.position.y = .035; sh.renderOrder = 1; g.add(sh); R.blob = sh;
     const bm = new THREE.Mesh(new THREE.PlaneGeometry(9, 17).rotateX(-Math.PI / 2).rotateY(Math.PI), beamMat); bm.position.set(0, .05, R.L[1] + 8.3); bm.visible = false; bm.renderOrder = 2; g.add(bm); R.beam = bm;
   }
-  if (!lod && !S.moto) { const w = new THREE.Group(), dk = new THREE.MeshStandardMaterial({ color: '#17181a', roughness: .55 }); w.add(new THREE.Mesh(new THREE.TorusGeometry(.165, .017, 10, 30), dk)); for (const a of [0, 2.1, 4.2]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.022, .155, .014), dk); s.position.set(-Math.sin(a) * .08, -Math.cos(a) * .08, 0); s.rotation.z = -a; w.add(s); } w.add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .03, 16).rotateX(Math.PI / 2), dk)); const h = new THREE.Group(); h.add(w); h.rotation.x = .38; h.position.set(S.seat[0], S.seat[1] + .40, S.seat[2] + .53); body.add(h); R.sw = w; }
+  if (!lod && !S.moto) { const w = new THREE.Group(), dk = new THREE.MeshStandardMaterial({ color: '#17181a', roughness: .55 }); w.add(new THREE.Mesh(new THREE.TorusGeometry(.165, .017, 10, 30), dk)); for (const a of [0, 2.1, 4.2]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.022, .155, .014), dk); s.position.set(-Math.sin(a) * .08, -Math.cos(a) * .08, 0); s.rotation.z = -a; w.add(s); } w.add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .03, 16).rotateX(Math.PI / 2), dk)); const h = new THREE.Group(); h.add(w); h.rotation.x = .38; h.position.set(S.seat[0], S.hip + .255, S.seat[2] + .47); body.add(h); R.sw = w; }
   R.repaint = (cc, st) => { R.color = cc; paint(bg, carPal(cc, { stripe: st || S.stripe })); };
   return R;
 }
