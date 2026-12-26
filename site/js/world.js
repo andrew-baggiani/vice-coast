@@ -76,10 +76,14 @@ export class City {
   art(n, x, y, z, w, h, ry, o = {}) { this.arts.push({ n, x, y, z, w, h, ry, ...o }); } // a printed panel centred on x, y, z. o: glow (light box), tilt, in (indoors)
   sign(txt, x, y, z, h, ry, col, o = {}) { this.signs.push({ txt, x, y, z, h, ry, col, ...o }); if (!o.dim) this.light(x + Math.sin(ry) * 3, z + Math.cos(ry) * 3, 9 + h * 2, col, .5); }
   roofJunk(x, z, w, d, y) { const r = this.r; this.box(x, y, z, w, .9, .3, '#b9b4aa', 0, { nb: 1 }); for (const s of [-1, 1]) { this.box(x, y, z + s * (d / 2 - .15), w, .9, .3, '#c4beb2', 0); this.box(x + s * (w / 2 - .15), y, z, .3, .9, d, '#c4beb2', 0); } for (let i = 0; i < 3 + r() * 3; i++) { const a = x + (r() - .5) * (w - 4), b = z + (r() - .5) * (d - 4), h = 1 + r() * 1.2; this.box(a, y, b, 1.6 + r() * 2, h, 1.4 + r() * 1.5, pick(r, ['#9aa0a2', '#8a8d8c', '#b4b8b8']), 3); if (r() < .5) this.cyl(a, y + h, b, .5, .25, '#55595b', 3, { n: 10 }); } if (r() < .4) { this.cyl(x + w * .25, y, z - d * .2, .12, 2, '#6b6b68', 3, { n: 6 }); this.cyl(x + w * .25, y + 1.6, z - d * .2, 1.4, 2.4, '#8a6b4c', 4, { n: 14 }); } }
-  palm(x, z, s = 1) { this.inst.palm.push([x, z, s * (.85 + this.r() * .4), this.r() * 6.28]); addCol(x - .2, x + .2, z - .2, z + .2, 7, { thin: 1, nofloor: 1 }); }
-  tree(x, z, s = 1) { this.inst.tree.push([x, z, s * (.8 + this.r() * .5), this.r() * 6.28]); addCol(x - .25, x + .25, z - .25, z + .25, 4, { thin: 1, nofloor: 1 }); }
-  bush(x, z, s = 1) { this.inst.bush.push([x, z, s * (.7 + this.r() * .6), this.r() * 6.28]); }
-  prop(t, x, z, a = 0) { this.props.push({ t, x, z, a, y: groundH(x, z, 1) }); }
+  way(x, z, r = 1.15) { // is this spot in front of a door? Nothing is planted or parked there
+    const D = this.ways ||= new Map(); for (; (this.wayN ||= 0) < this.halls.length; this.wayN++) { const h = this.halls[this.wayN], k = Math.floor(h.door[0] / 8) + ',' + Math.floor(h.door[1] / 8); (D.get(k) || D.set(k, []).get(k)).push(h); }
+    const i = Math.floor(x / 8), j = Math.floor(z / 8); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const h of D.get(a + ',' + b) || []) { const nx = [0, 1, 0, -1][h.q], nz = [1, 0, -1, 0][h.q], u = (x - h.door[0]) * nx + (z - h.door[1]) * nz, v = Math.abs((x - h.door[0]) * nz - (z - h.door[1]) * nx); if (u > -.6 && u < 4.6 && v < r + (h.dw || .6) - .6) return h; } return null;
+  }
+  palm(x, z, s = 1) { const a = s * (.85 + this.r() * .4), b = this.r() * 6.28; if (this.way(x, z)) return; this.inst.palm.push([x, z, a, b]); addCol(x - .2, x + .2, z - .2, z + .2, 7, { thin: 1, nofloor: 1 }); }
+  tree(x, z, s = 1) { const a = s * (.8 + this.r() * .5), b = this.r() * 6.28; if (this.way(x, z)) return; this.inst.tree.push([x, z, a, b]); addCol(x - .25, x + .25, z - .25, z + .25, 4, { thin: 1, nofloor: 1 }); }
+  bush(x, z, s = 1) { const a = s * (.7 + this.r() * .6), b = this.r() * 6.28; if (!this.way(x, z, .9)) this.inst.bush.push([x, z, a, b]); }
+  prop(t, x, z, a = 0) { if (!this.way(x, z)) this.props.push({ t, x, z, a, y: groundH(x, z, 1) }); }
   // ---- building types
   tower(x, z, w, d, h) {
     const r = this.r, gl = pick(r, ['#9fc4cf', '#b8c7c9', '#7fa9b8', '#c9b79a', '#a7b8c4']), fr = pick(r, ['#e9ebea', '#d8d4cb', '#3b4148', '#c9d2d4']), kind = r() < .7 ? 1 : 0, st = kind ? [3.7, 1.7, .95, .93] : [3.5, 3, .72, .62];
