@@ -1,6 +1,6 @@
 // Instanced palms, trees, bushes, grass and knock-over street furniture.
 import { THREE, U, mat, lin, clamp, lerp, rng, WORLD } from './core.js';
-import { groundH, terrain, addCol, near } from './world.js'; import KIT from './kit.js'; import { unpack } from './core.js'; import { G as G_ } from './state.js';
+import { SEA, groundH, terrain, addCol, near } from './world.js'; import KIT from './kit.js'; import { unpack } from './core.js'; import { G as G_ } from './state.js';
 const cv = (w, h, f) => { /* colour bleeds past the cut-out so mips stay clean */ const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const frondTex = () => cv(512, 256, g => { g.scale(2, 2); g.lineCap = 'round'; for (let i = 0; i < 34; i++) { const x = 6 + i * 7.2, l = 62 * Math.pow(Math.sin(Math.min(1, (i + 4) / 37) * 2.75), .7); for (const s of [-1, 1]) { const k = .75 + Math.random() * .4; g.strokeStyle = `rgb(${98 * k | 0},${142 * k | 0},${58 * k | 0})`; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 12, 64 + s * l * .45, x + 30, 64 + s * l); g.stroke(); } } g.strokeStyle = '#8d8a4a'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 64); g.lineTo(252, 64); g.stroke(); });
 const leafTex = () => cv(256, 256, g => { for (let i = 0; i < 95; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 98, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r, k = .55 + Math.random() * .65; g.save(); g.translate(x, y); g.rotate(Math.random() * 6.28); g.fillStyle = `rgb(${72 * k | 0},${108 * k | 0},${40 * k | 0})`; g.beginPath(); g.ellipse(0, 0, 21, 9, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(20,40,10,.35)'; g.beginPath(); g.moveTo(-19, 0); g.lineTo(19, 0); g.stroke(); g.restore(); } });
@@ -14,8 +14,71 @@ ip=instanceMatrix[3].xz;
 float w1=sin(uTime*(1.1+uWind)+ip.x*.13+ip.y*.17),w2=sin(uTime*(3.7+uWind*2.)+ip.x+position.x*1.7+position.z*1.3);float bend=(${(o.b ?? .004).toFixed(4)})*position.y*position.y*(uWind*(1.+.6*w1)+.12*w1);transformed.x+=bend;transformed.z+=bend*.4*w1;transformed+=vec3(w2*.5,w2,cos(uTime*3.1+position.z))*aS*(.03+.11*uWind);` }, f: { head: 'varying float vS;', color: tex ? 'diffuseColor.rgb*=.75+.5*vS;' : 'diffuseColor.rgb*=.75+.5*texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y*2.)*.6).r;', lights: tex ? 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.2,1.1,.4)*uSunCol*.05*pow(max(dot(normalize(vWP-cameraPosition),uSunDir),0.),2.);' : '' } });
 export class Nature {
   constructor(scene, city, Q) { this.scene = scene; this.city = city; this.flora(Q); this.street(); this.kit(); }
-  // Blender-made scenery from js/kit.js (see HANDOFF.md). Each model is instanced at its placements.
-  kit() { for (const [name, k] of Object.entries(KIT)) { const g = unpack(k.m), n = g.attributes.position.count, pt = g.userData.part, c = new Uint16Array(n * 3), m = new Uint8Array(n); for (let i = 0; i < n; i++) { const [hex, id] = k.mats[pt[i]], L = lin(hex); c.set([L.r, L.g, L.b].map(v => Math.min(v, 1) * 65535), i * 3); m[i] = id; } g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); g.setAttribute('aMat', new THREE.BufferAttribute(m, 1)); const im = new THREE.InstancedMesh(g, this.city.solid, k.place.length), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); k.place.forEach(([x, z, a = 0, s = 1], i) => { const y = groundH(x, z, 1, 0); im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, a), new THREE.Vector3(s, s, s))); if (k.solid !== false) { const X = Math.max(Math.abs(k.m.lo[0]), Math.abs(k.m.hi[0])) * s, Z = Math.max(Math.abs(k.m.lo[2]), Math.abs(k.m.hi[2])) * s, C = Math.abs(Math.cos(a)), S = Math.abs(Math.sin(a)), w = X * C + Z * S, d = X * S + Z * C; addCol(x - w, x + w, z - d, z + d, y + k.m.hi[1] * s); } }); im.castShadow = im.receiveShadow = true; im.layers.enable(1); im.computeBoundingSphere(); im.name = 'kit:' + name; this.scene.add(im); } }
+  // Batch each kit by material palette, with collision in model-local metres.
+  kit() {
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const [name, k] of Object.entries(KIT)) {
+      const g = unpack(k.m), parts = g.userData.part;
+      const colors = new Uint16Array(parts.length * 3), surfaces = new Uint8Array(parts.length);
+      const palette = k.mats.map(([hex]) => lin(hex).toArray().map(v => Math.round(v * 65535)));
+      for (let i = 0; i < parts.length; i++) {
+        colors.set(palette[parts[i]], 3 * i);
+        surfaces[i] = k.mats[parts[i]][1];
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3, true));
+      g.setAttribute('aMat', new THREE.BufferAttribute(surfaces, 1));
+      const im = new THREE.InstancedMesh(g, this.city.solid, k.place.length);
+      k.place.forEach(([x, z, yaw = 0, scale = 1], i) => {
+        const y = name === 'yacht' ? SEA : groundH(x, z, 1, 0);
+        const rotation = new THREE.Quaternion().setFromAxisAngle(up, yaw);
+        im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), rotation,
+          new THREE.Vector3().setScalar(scale)));
+        if (k.solid === false) return;
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        const box = (u, v, width, depth, bottom, top, options = {}) => {
+          const cx = x + scale * (u * c + v * s), cz = z + scale * (v * c - u * s);
+          const w = scale * (width * Math.abs(c) + depth * Math.abs(s)) / 2;
+          const d = scale * (width * Math.abs(s) + depth * Math.abs(c)) / 2;
+          addCol(cx - w, cx + w, cz - d, cz + d, y + top * scale, { y0: y + bottom * scale, ...options });
+        };
+        // Keep the approaches to steps, porches and the serving counter open.
+        switch (name) {
+          case 'lifeguard':
+            for (const u of [-1.42, 1.42]) for (const v of [-1.38, 1.38]) box(u, v, .22, .22, -.4, 2.2);
+            box(0, 0, 4.6, 4.5, 2.18, 2.42);
+            box(0, -.48, 3.3, 2.58, 2.42, 4.88);
+            for (let j = 0; j < 10; j++) box(0, 2.29 + .32 * j, 1.49, .32, 0, 2.325 - .23 * j);
+            break;
+          case 'fishshack':
+            box(0, 0, 7.7, 7, -1, 1.155);
+            box(0, -.6, 6.14, 4.6, 1.155, 4.43);
+            for (let j = 0; j < 5; j++) box(-1.43, 3.65 + .34 * j, 1.66, .34, -.4, 1.05 - .21 * j);
+            break;
+          case 'foodtruck': box(0, 0, 2.55, 6.42, 0, 3.16); break;
+          case 'yacht':
+            box(0, -1.7, 4.5, 11.2, -.8, 1.4, { boat: 1 });
+            box(0, 5, 3, 2.2, -.6, 1.64, { boat: 1 });
+            box(0, 6.8, 1.22, 1.4, -.4, 1.85, { boat: 1 });
+            box(0, -.8, 3.6, 6.9, 1.32, 3.42);
+            break;
+          case 'excavator':
+            box(0, 0, 3.1, 4.3, 0, 2.4);
+            box(.38, 4.3, 1.44, 1.48, .1, 1.5);
+            box(.38, 4.1, .9, 1, 1.5, 5.4);
+            break;
+          default: {
+            const { lo, hi } = k.m;
+            box((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, hi[0] - lo[0], hi[2] - lo[2], lo[1], hi[1]);
+          }
+        }
+      });
+      im.castShadow = im.receiveShadow = true;
+      im.layers.enable(1);
+      im.computeBoundingSphere();
+      im.name = 'kit:' + name;
+      this.scene.add(im);
+    }
+  }
   lodPut(list, hi, lo, cell, D) { // near instances use the detailed geometry, the rest a light one; re-sorted as the camera moves
     const by = {}; for (const t of list) { const k = Math.floor(t[0] / cell) + ',' + Math.floor(t[1] / cell); (by[k] ||= []).push(t); } const M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0); this.lods ||= [];
     for (const k in by) { const L = by[k], n = L.length, A = new Float32Array(n * 16), P = L.map((t, i) => { p.set(t[0], groundH(t[0], t[1], 1, 0), t[1]); M.compose(p, q.setFromAxisAngle(up, t[3]), s.setScalar(t[2])).toArray(A, i * 16); return [t[0], t[1]]; }); const mk = ([g, m]) => { const im = new THREE.InstancedMesh(g, m, n); im.instanceMatrix.array.set(A); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; im.layers.enable(1); this.scene.add(im); return im; }; const H = hi.map(mk), l = lo.map(mk), b = H[0].boundingSphere; for (const m of H) { m.count = 0; m.visible = false; } this.lods.push({ x: b.center.x, z: b.center.z, r: b.radius, n, A, P, H, l, D, near: 0 }); }
