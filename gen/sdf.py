@@ -18,7 +18,7 @@ def torus(p,c,R,r,ax=1,sq=None):
 def smin(a,b,k):
     h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k*.25
 def smax(a,b,k):return -smin(-a,-b,k)
-def poly(px,py,pts):
+def _poly(px,py,pts):
     pts=np.array(pts,float);n=len(pts);d=np.full(px.shape,1e9);s=np.ones(px.shape)
     for i in range(n):
         a=pts[i];b=pts[i-1];e=b-a;wx=px-a[0];wy=py-a[1]
@@ -27,6 +27,30 @@ def poly(px,py,pts):
         c1=py>=a[1];c2=py<b[1];c3=e[0]*wy>e[1]*wx
         f=(c1&c2&c3)|(~c1&~c2&~c3);s=np.where(f,-s,s)
     return s*np.sqrt(d)
+try: # the same thing compiled, about forty times quicker
+    import numba
+    @numba.njit(parallel=True,fastmath=True,cache=True)
+    def _fast(px,py,P,sign):
+        n=len(P);o=np.empty(len(px))
+        for k in numba.prange(len(px)):
+            x=px[k];y=py[k];d=1e18;s=1.
+            for i in range(n):
+                if i==0 and not sign:continue
+                ax=P[i,0];ay=P[i,1];bx=P[i-1,0];by=P[i-1,1];ex=bx-ax;ey=by-ay;wx=x-ax;wy=y-ay;t=(wx*ex+wy*ey)/(ex*ex+ey*ey+1e-12);t=0. if t<0. else 1. if t>1. else t;qx=wx-ex*t;qy=wy-ey*t;q=qx*qx+qy*qy
+                if q<d:d=q
+                c1=y>=ay;c2=y<by;c3=ex*wy>ey*wx
+                if (c1 and c2 and c3) or (not c1 and not c2 and not c3):s=-s
+            o[k]=(s if sign else 1.)*np.sqrt(d)
+        return o
+    def poly(px,py,pts):px,py=np.broadcast_arrays(px,py);return _fast(np.ascontiguousarray(px,float).ravel(),np.ascontiguousarray(py,float).ravel(),np.array(pts,float),True).reshape(px.shape)
+    def pline(px,py,pts):px,py=np.broadcast_arrays(px,py);return _fast(np.ascontiguousarray(px,float).ravel(),np.ascontiguousarray(py,float).ravel(),np.array(pts,float),False).reshape(px.shape) # distance to an open line
+except ImportError:
+    poly=_poly
+    def pline(px,py,pts):
+        P=np.array(pts,float);d=np.full(np.shape(px),1e9)
+        for a,b in zip(P[:-1],P[1:]):
+            e=b-a;t=np.clip(((px-a[0])*e[0]+(py-a[1])*e[1])/(e@e+1e-12),0,1);d=np.minimum(d,np.hypot(px-a[0]-e[0]*t,py-a[1]-e[1]*t))
+        return d
 def catmull(pts,n=6,closed=True):
     P=np.array(pts,float);N=len(P);o=[]
     for i in range(N if closed else N-1):

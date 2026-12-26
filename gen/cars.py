@@ -1,13 +1,13 @@
 import numpy as np, json, sys
+from types import SimpleNamespace as NS
 from sdf import *
 # parts: 0 paint 1 glass 2 black trim 3 chrome 4 head lamp 5 tail lamp 6 interior 7 seat 8 grille 9 stripe/second colour 10 plate 11 amber 12 rubber 13 rim 14 disc 15 reverse 16 wood
 def lerpz(z,pts):
     pts=sorted(pts);return np.interp(z,[a for a,_ in pts],[b for _,b in pts])
 def smoothz(z,pts):
     c=catmull(sorted(pts),8,False);c=c[np.argsort(c[:,0])];return np.interp(z,c[:,0],c[:,1])
-def car(o,hq=1):
-    bag=Bag();W=o['W'];wb=o['axles'];wr=o['wr'];prof=catmull(o['body'],7) if o.get('sm',1) else np.array(o['body']);gh=o.get('roof');gp=catmull(gh,6) if gh else None
-    tr=o['track'];res=o.get('res',.018)
+def shape(o): # the solids a body is made of, shared by the mesher below and by carart.py
+    W=o['W'];wb=o['axles'];wr=o['wr'];prof=catmull(o['body'],7) if o.get('sm',1) else np.array(o['body']);gh=o.get('roof');gp=catmull(gh,6) if gh else None;extra=o.get('extra');zc=o.get('cab') # cab: inside of the cabin (z0,z1,floor)
     A=lambda p:np.concatenate([np.abs(p[:,:1]),p[:,1:]],1)
     def halfw(p):
         y,z=p[:,1],p[:,2];w=smoothz(z,o['plan']);yb=o.get('yb',.62)
@@ -16,22 +16,17 @@ def car(o,hq=1):
         w=w-o.get('crease',.010)*np.exp(-((y-o.get('cy',.56))/.045)**2)
         return w
     def solid(p):
-        q=A(p);d=poly(p[:,2],p[:,1],prof);d=smax(d,(q[:,0]-halfw(p))*.92,o.get('k',.09))
-        return d
-    def arches(p):
-        q=A(p);d=np.full(len(p),9.)
-        for zw in wb:d=np.minimum(d,np.maximum(np.hypot(p[:,2]-zw,p[:,1]-wr)-(wr+.055),(tr-.17)-q[:,0]))
-        return d
-    def ghs(p,off=0):
-        q=A(p);d=poly(p[:,2],p[:,1],gp);y=p[:,1]-o['belt'];w=smoothz(p[:,2],o['gplan'])-o.get('tumble',.34)*np.maximum(y,0)-.12*np.maximum(y,0)**2
+        q=A(p);d=poly(p[:,2],p[:,1],prof);d=smax(d,(q[:,0]-halfw(p))*.92,o.get('k',.09));return d
+    def full(p):d=solid(p);return extra(p,A(p),d) if extra else d
+    if gp is not None: # outline of the roof with its underside opened up, so the shell has no floor
+        up=gp[:,1]>o['belt']-.02;k=next(i for i in range(len(gp)) if up[i] and not up[i-1]);U=np.roll(gp,-k,0)[np.roll(up,-k)];gx=np.concatenate([U,[[U[-1,0],U[-1,1]-.6],[U[0,0],U[0,1]-.6]]])
+    def ghs(p,inner=0):
+        q=A(p);d=poly(p[:,2],p[:,1],gx if inner else gp);y=p[:,1]-o['belt'];w=smoothz(p[:,2],o['gplan'])-o.get('tumble',.34)*np.maximum(y,0)-.12*np.maximum(y,0)**2
         return smax(d,(q[:,0]-w)*.94,o.get('gk',.07))
-    zc=o.get('cab')  # interior extents (z0,z1,floor)
     def cavity(p):
         if not zc:return np.full(len(p),9.)
-        q=A(p);return smax(rbox(p,(0,(zc[2]+o['belt']+.3)/2,(zc[0]+zc[1])/2),(W/2-.13,(o['belt']+.3-zc[2])/2,(zc[1]-zc[0])/2),.08),-9*np.ones(len(p)),.01)
-    # windows: polygon inset in side view, and front / rear screens
-    ghc=gp.mean(0) if gp is not None else None
-    def win(p,pad=0):
+        return smax(rbox(p,(0,(zc[2]+o['belt']+.3)/2,(zc[0]+zc[1])/2),(W/2-.13,(o['belt']+.3-zc[2])/2,(zc[1]-zc[0])/2),.08),-9*np.ones(len(p)),.01)
+    def win(p,pad=0): # below zero where there is a window: side view polygon with pillars, front and rear screens
         q=A(p);y,z=p[:,1],p[:,2];ins=poly(z,y,gp)
         w=smoothz(z,o['gplan'])-o.get('tumble',.34)*np.maximum(y-o['belt'],0)-.12*np.maximum(y-o['belt'],0)**2
         side=smax(ins+.052-pad,-(q[:,0]-(w-.10)),.02);side=smax(side,o['belt']+.030-pad-y,.02)
@@ -40,50 +35,45 @@ def car(o,hq=1):
         sc=smax(q[:,0]-(w-.075)-pad,o['belt']+.03-pad-y,.05);sc=smax(sc,y-(o['rooftop']-.055)-pad,.03)
         f=np.maximum(sc,o['zf']-z);r=np.maximum(sc,z-o['zr']) if o.get('zr') is not None else np.full(len(p),9.)
         return np.minimum(np.minimum(side,f),r)
-    extra=o.get('extra')
-    def body(p):
-        d=solid(p)
-        if extra:d=extra(p,A(p),d)
-        d=smax(d,-arches(p),.018);d=smax(d,-cavity(p),.02)
-        if gp is not None:
-            g=ghs(p);shell=np.maximum(g,-(g+.045));shell=smax(shell,-win(p),.012)
-            if o.get('open'):shell=np.maximum(shell,o['open'](p))
-            shell=np.maximum(shell,o['belt']-.05-p[:,1]);d=smin(d,shell,.03)
-        return d
-    L0=min(prof[:,0])-.1;L1=max(prof[:,0])+.1;H=max(prof[:,1].max(),gp[:,1].max() if gp is not None else 0)+.12
-    lo=(-W/2-.12,.05,L0);hi=(W/2+.12,H,L1);T=o.get('tris',11000)*hq
-    occ=lambda p:np.minimum(body(p),p[:,1]+.0)
-    bag.add(mesh(body,lo,hi,res,T,occ=occ,aor=.22,e=.004),0)
-    if gp is not None:
-        def gl(p):return ghs(p)+.012
-        kf=(lambda c:(win(c,.02)<0)&((o['open'](c)<.02) if o.get('open') else True))
-        bag.add(mesh(gl,(lo[0],o['belt']-.08,lo[2]),hi,.026,1500*hq,keep=kf,e=.004),1)
-    # surface appliques: body skin offset, limited to a volume
-    sk=o.get('skin') or solid
-    def app(vol,off,part,b0,b1,r=.012,tr_=900):
-        f=lambda p:smax(np.abs(sk(p)-off*.3)-off*.7-.004,vol(p,A(p)),.004)
-        try:bag.add(mesh(f,b0,b1,r,max(tr_*hq,120),e=.003),part)
-        except RuntimeError:print('empty',o['name'],part)
-    X=W/2+.08
-    for part,vol,(z0,z1),(y0,y1),off in o['apps']:app(vol,off,part,(-X,y0,z0),(X,y1,z1),o.get('ares',.012),1500 if part in(4,5,8) else 900)
+    cut=lambda p,d:np.maximum(np.maximum(d,o['open'](p)) if o.get('open') else d,o['belt']-.05-p[:,1])
+    hull=lambda p:np.minimum(full(p),cut(p,ghs(p))) if gp is not None else full(p) # what you see from outside
+    body=lambda p:smax(full(p),-cavity(p),.02) # no openings for windows or wheels: the shader cuts those along exact outlines
+    def house(p):return cut(p,np.maximum(ghs(p),-(ghs(p,1)+.045))) # roof and pillars, 45 mm thick, a part of their own so only they get windows
+    return NS(A=A,solid=solid,full=full,ghs=ghs,win=win,cavity=cavity,hull=hull,body=body,house=house,prof=prof,gp=gp)
+def march(f,p,dr,n=70,far=6.):
+    """Walk the points p along dr until they touch f. Returns the points and which of them hit."""
+    t=np.zeros(len(p));on=np.ones(len(p),bool)
+    for _ in range(n):
+        k=np.flatnonzero(on)
+        if not len(k):break
+        d=f(p[k]+dr*t[k,None]);t[k]+=np.clip(d,-.05,.6)*.85;on[k]=(np.abs(d)>4e-4)&(t[k]<far)
+    return p+dr*np.minimum(t,far)[:,None],t<far
+def liner(o,sh,hq): # wheel arches from the inside: a dark half pipe with a back wall. Its edge hides just behind the cut in the skin
+    wr,tr=o['wr'],o['track'];n=26 if hq>=1 else 12;r=wr+.061;xi=tr-.17;V_,T_,N_,O_=[],[],[],[];c=0;W=o['W']
+    for zw in o['axles']:
+        a=np.linspace(-.9,np.pi+.9,n*2);y=wr+r*np.sin(a);z=zw+r*np.cos(a);P,ok=march(sh.full,np.stack([np.full(len(a),W/2+.3),y,z],1),np.array([-1.,0,0]),far=W/2-.2);ok&=(P[:,0]>xi+.03)&(y>.12);a,y,z,x=a[ok],y[ok],z[ok],P[ok,0]-.005;m=len(a)
+        nr=np.stack([np.zeros(m),-np.sin(a),-np.cos(a)],1);v=np.concatenate([np.stack([x,y,z],1),np.stack([np.full(m,xi),y,z],1),np.stack([np.full(m,xi),y,z],1),[[xi,wr,zw]]]);nn=np.concatenate([nr,nr,np.tile([1.,0,0],(m+1,1))]);ao=np.concatenate([np.full(m,.6),np.full(m,.22),np.full(m+1,.16)])
+        t=np.array([q for i in range(m-1) for q in((i,i+1,m+i),(i+1,m+i+1,m+i))]+[(2*m+i,2*m+i+1,3*m) for i in range(m-1)])
+        for s in(1,-1):
+            u=v.copy();w=nn.copy();u[:,0]*=s;w[:,0]*=s;f=np.cross(u[t[:,1]]-u[t[:,0]],u[t[:,2]]-u[t[:,0]]);b=(f*w[t[:,0]]).sum(1)<0;tt=np.where(b[:,None],t[:,::-1],t);V_.append(u);T_.append(tt+c);N_.append(w);O_.append(ao);c+=len(u)
+    return np.concatenate(V_),np.concatenate(T_),np.concatenate(N_),np.concatenate(O_)
+def car(o,hq=1):
+    bag=Bag();W=o['W'];sh=shape(o);A=sh.A;res=o.get('res',.018);L0=min(sh.prof[:,0])-.1;L1=max(sh.prof[:,0])+.1;H=max(sh.prof[:,1].max(),sh.gp[:,1].max() if sh.gp is not None else 0)+.12
+    lo=(-W/2-.12,.05,L0);hi=(W/2+.12,H,L1);T=(9000 if hq>=1 else 2700)
+    seen=lambda p:np.minimum(sh.body(p),np.maximum(sh.house(p),-sh.win(p)-.02)) if sh.gp is not None else sh.body(p) # light gets in through the windows
+    bag.add(mesh(sh.body,lo,hi,res,T,occ=seen,aor=.22,e=.004),0)
+    if sh.gp is not None:
+        bag.add(mesh(sh.house,(lo[0],o['belt']-.12,lo[2]),hi,res,3000 if hq>=1 else 1000,occ=seen,aor=.22,e=.004),17)
+        keep=lambda c:(sh.win(c,.06)<0)&((o['open'](c)<.02) if o.get('open') else True)
+        bag.add(mesh(lambda p:sh.ghs(p)+.012,(lo[0],o['belt']-.08,lo[2]),hi,.026,1500 if hq>=1 else 420,keep=keep,e=.004),1)
+    bag.add(liner(o,sh,hq),2)
+    # chrome and trim that stands proud of the body; lamps, grilles, seams and badges are painted on by carart.py
+    X=W/2+.08;sk=o.get('skin') or sh.solid
+    for part,vol,(z0,z1),(y0,y1),off in o['apps']:
+        if part!=3 or hq<1:continue
+        f=lambda p:smax(np.abs(sk(p)-off*.3)-off*.7-.004,vol(p,A(p)),.004);bag.add(mesh(f,(-X,y0,z0),(X,y1,z1),o.get('ares',.012),900,e=.003),part)
     for part,f,b0,b1,r,t in o.get('solids',[]):
-        bag.add(mesh(lambda p:f(p,A(p)),b0,b1,r,max(t*hq,100),occ=lambda p:np.minimum(f(p,A(p)),body(p)),aor=.10,e=.003),part)
-    # panel lines as thin ribbons hugging the side
-    lines=o.get('lines',[])
-    if hq>=1:
-        vs=[];ts=[];ns=[];c=0
-        for ln_,wd in lines:
-            P=catmull(ln_,8,False)
-            for s in(1,-1):
-                q=np.stack([np.full(len(P),W/2+.2),P[:,1],P[:,0]],1)
-                for _ in range(50):q[:,0]-=np.clip(sk(q),-.05,.2)*.8
-                nrm=grad(sk,q,.004);q=q+nrm*.0025;tan=np.gradient(q,axis=0);tan/=ln(tan)[:,None]+1e-9;bt=np.cross(nrm,tan)
-                a=q+bt*wd/2;b=q-bt*wd/2;v=np.concatenate([a,b]);v[:,0]*=s;nn=np.concatenate([nrm,nrm]);nn[:,0]*=s;n=len(q)
-                tt=np.array([t for i in range(n-1) for t in((i,i+1,n+i),(i+1,n+i+1,n+i))])
-                fn=np.cross(v[tt[0,1]]-v[tt[0,0]],v[tt[0,2]]-v[tt[0,0]])
-                if fn@nn[0]<0:tt=tt[:,::-1]
-                vs.append(v);ts.append(tt+c);ns.append(nn);c+=len(v)
-        if vs:v=np.concatenate(vs);bag.add((v,np.concatenate(ts),np.concatenate(ns),np.ones(len(v))),2)
+        bag.add(mesh(lambda p:f(p,A(p)),b0,b1,r,max(t*(1 if hq>=1 else .3),100),occ=lambda p:np.minimum(f(p,A(p)),sh.body(p)),aor=.10,e=.003),part or 18) # 18: painted, but not covered by the detail sheet
     print(o['name'],hq,bag.c,sum(len(t) for t in bag.t),flush=True);return bag
 def seat(x,z,y,part=7,s=1):
     def f(p,q):
@@ -93,7 +83,7 @@ def seat(x,z,y,part=7,s=1):
 def dash(z,y,w):return (6,lambda p,q:smin(rbox(p,(0,y,z),(w,.13,.16),.07),rbox(q,(.36,y+.10,z-.06),(.19,.06,.10),.05),.04),(-w-.1,y-.2,z-.3),(w+.1,y+.25,z+.25),.026,900)
 def mirrors(z,y,x,part=0):return (part,lambda p,q:smin(ell(q,(x+.10,y+.045,z),(.105,.060,.055)),cap(q,(x-.05,y-.03,z+.03),(x+.04,y+.02,z),.018),.03),(-x-.25,y-.08,z-.1),(x+.25,y+.14,z+.12),.013,700)
 def box2(cx,cy,hx,hy,r=.02):return lambda p,q:np.hypot(np.maximum(np.abs(q[:,0]-cx)-hx+r,0),np.maximum(np.abs(p[:,1]-cy)-hy+r,0))-r+np.minimum(np.maximum(np.abs(q[:,0]-cx)-hx+r,np.abs(p[:,1]-cy)-hy+r),0)
-def tub(y,z0,z1,w):return (6,lambda p,q:smax(rbox(p,(0,y+.35,(z0+z1)/2),(w,.40,(z1-z0)/2),.09),-rbox(p,(0,y+.45,(z0+z1)/2),(w-.03,.46,(z1-z0)/2-.03),.07),.02),(-w-.05,y-.1,z0-.05),(w+.05,y+.8,z1+.05),.03,1100)
+def tub(y,z0,z1,w,top):h=(top-y+.05)/2;return (6,lambda p,q:smax(rbox(p,(0,y-.05+h,(z0+z1)/2),(w,h,(z1-z0)/2),.06),-rbox(p,(0,y+.02+h,(z0+z1)/2),(w-.03,h+.03,(z1-z0)/2-.03),.05),.02),(-w-.05,y-.1,z0-.05),(w+.05,top+.05,z1+.05),.026,1100) # cabin lining, up to the window sills
 S={}
 S['marlin']=dict(name='marlin',W=1.98,axles=(1.32,-1.34),wr=.345,track=.86,belt=.90,rooftop=1.24,yb=.60,tuck=.5,shoulder=.75,haunch=.055,crease=.022,cy=.50,k=.10,
  body=[(2.24,.42),(2.20,.55),(1.95,.66),(1.40,.80),(.85,.89),(.55,.915),(0,.90),(-.75,.92),(-1.2,.965),(-1.75,.97),(-2.14,.93),(-2.24,.80),(-2.20,.55),(-2.08,.30),(-1.6,.20),(0,.18),(1.6,.18),(2.1,.22),(2.25,.30)],
@@ -102,7 +92,7 @@ S['marlin']=dict(name='marlin',W=1.98,axles=(1.32,-1.34),wr=.345,track=.86,belt=
  cab=(-1.02,.62,.42),
  apps=[(4,lambda p,q:poly(q[:,0],p[:,1],[(.42,.545),(.84,.62),(.90,.70),(.80,.70),(.44,.60)]),(1.5,2.3),(.45,.78),.010),(8,lambda p,q:box2(0,.36,.52,.075,.05)(p,q),(1.9,2.35),(.24,.48),.012),(8,lambda p,q:poly(q[:,0],p[:,1],[(.58,.27),(.84,.31),(.80,.46),(.64,.40)]),(1.7,2.35),(.2,.5),.012),
   (5,lambda p,q:box2(0,.80,.84,.022,.02)(p,q),(-2.4,-1.8),(.74,.86),.014),(2,lambda p,q:box2(0,.40,.60,.12,.04)(p,q),(-2.4,-1.9),(.25,.55),.012),(10,lambda p,q:box2(0,.60,.17,.055,.01)(p,q),(-2.4,-2.0),(.5,.7),.012),(2,lambda p,q:poly(p[:,2],p[:,1],[(-.62,.50),(-.92,.74),(-.98,.72),(-.90,.46)]),(-1.1,-.5),(.4,.8),.008),(3,lambda p,q:np.maximum(np.abs(p[:,1]-.70)-.012,np.abs(p[:,2]+.42)-.085),(-.6,-.3),(.65,.75),.012),(11,lambda p,q:box2(.86,.60,.05,.018,.01)(p,q),(1.2,2.2),(.55,.65),.012)],
- solids=[seat(.38,-.42,.40),dash(.52,.80,.74),mirrors(.55,.93,.86),tub(.36,-1.0,.62,.80),
+ solids=[seat(.38,-.42,.40),dash(.52,.80,.74),mirrors(.55,.93,.86),tub(.36,-1.0,.62,.80,.93),
   (3,lambda p,q:np.minimum(smax(np.hypot(q[:,0]-.42,p[:,1]-.33)-.058,np.abs(p[:,2]+2.17)-.07,.01),9),(-.5,.25,-2.3),(.5,.42,-2.05),.012,500),
   (0,lambda p,q:smin(ell(q,(.38,.97,-1.18),(.20,.13,.34)),ell(p,(0,.90,-1.2),(.6,.08,.3)),.05),(-.7,.8,-1.6),(.7,1.15,-.8),.02,900),
   (2,lambda p,q:np.minimum(rbox(p,(0,1.10,-2.02),(.80,.016,.13),.014),cap(q,(.5,.92,-1.95),(.5,1.10,-2.0),.022)),(-.85,.85,-2.2),(.85,1.15,-1.85),.013,900)],
@@ -114,7 +104,7 @@ S['brawler']=dict(name='brawler',W=1.96,axles=(1.42,-1.38),wr=.355,track=.85,bel
  roof=[(.92,.90),(.22,1.32),(-.2,1.375),(-.75,1.345),(-1.75,1.0),(-1.7,.90),(-.4,.88)],gplan=[(1,.76),(.3,.78),(-.6,.78),(-1.8,.72)],tumble=.38,zf=.30,zr=-.98,pillars=[(-.42,.03)],prake=-.3,cab=(-1.2,.72,.45),
  apps=[(8,lambda p,q:box2(0,.70,.80,.095,.05)(p,q),(2.1,2.5),(.55,.85),.008),(4,lambda p,q:np.hypot(q[:,0]-.68,p[:,1]-.70)-.078,(2.1,2.5),(.58,.82),.022),(4,lambda p,q:np.hypot(q[:,0]-.48,p[:,1]-.70)-.062,(2.1,2.5),(.58,.82),.022),(5,lambda p,q:np.maximum(box2(.55,.80,.28,.058,.02)(p,q),.012-np.abs((q[:,0]-.27)%.186-.093)),(-2.5,-2.1),(.70,.9),.014),
   (10,lambda p,q:box2(0,.62,.17,.055,.01)(p,q),(-2.5,-2.2),(.5,.7),.014),(9,lambda p,q:np.abs(q[:,0]-.17)-.10,(-2.45,2.45),(.5,1.2),.006),(3,lambda p,q:np.maximum(np.abs(p[:,1]-.79)-.012,np.abs(p[:,2]+.36)-.08),(-.5,-.2),(.7,.85),.016),(11,lambda p,q:np.maximum(np.abs(p[:,1]-.70)-.022,np.abs(p[:,2]-2.12)-.06),(2,2.25),(.6,.8),.012)],
- solids=[(3,lambda p,q:smax(np.abs(rbox(p,(0,.50,0),(.93,.055,2.44),.05)+0)-.02,2.18-np.abs(p[:,2]),.02),(-1,.4,-2.5),(1,.6,2.5),.022,1800),seat(.37,-.35,.42),dash(.58,.86,.72),mirrors(.62,.98,.86,3),tub(.4,-1.18,.70,.78),(3,lambda p,q:smax(np.hypot(q[:,0]-.6,p[:,1]-.32)-.045,np.abs(p[:,2]+2.33)-.09,.01),(-.7,.25,-2.45),(.7,.4,-2.2),.012,400),
+ solids=[(3,lambda p,q:smax(np.abs(rbox(p,(0,.50,0),(.93,.055,2.44),.05)+0)-.02,2.18-np.abs(p[:,2]),.02),(-1,.4,-2.5),(1,.6,2.5),.022,1800),seat(.37,-.35,.42),dash(.58,.86,.72),mirrors(.62,.98,.86,3),tub(.4,-1.18,.70,.80,.97),(3,lambda p,q:smax(np.hypot(q[:,0]-.6,p[:,1]-.32)-.045,np.abs(p[:,2]+2.33)-.09,.01),(-.7,.25,-2.45),(.7,.4,-2.2),.012,400),
   (0,lambda p,q:smin(rbox(p,(0,1.10,-2.18),(.84,.02,.12),.018),smax(rbox(p,(0,1.06,-2.18),(.84,.05,.08),.02),.74-q[:,0],.01),.02),(-.9,.98,-2.35),(.9,1.16,-2.0),.014,700)],
  lines=[([(.70,.93),(.72,.6),(.66,.32)],.013),([(-.66,.93),(-.70,.6),(-.60,.32)],.013),([(.66,.31),(0,.30),(-.60,.31)],.010)])
 S['calypso']=dict(name='calypso',W=1.86,axles=(1.40,-1.38),wr=.335,track=.81,belt=.95,rooftop=1.44,yb=.62,tuck=.35,shoulder=.45,haunch=.022,crease=.014,cy=.70,k=.10,
@@ -123,22 +113,22 @@ S['calypso']=dict(name='calypso',W=1.86,axles=(1.40,-1.38),wr=.335,track=.81,bel
  roof=[(1.25,.90),(.42,1.385),(-.1,1.455),(-.75,1.425),(-1.72,1.03),(-1.7,.9),(-.2,.88)],gplan=[(1.3,.74),(.4,.77),(-.6,.77),(-1.8,.70)],tumble=.32,zf=.52,zr=-1.12,pillars=[(-.30,.030)],cab=(-1.35,.90,.42),
  apps=[(4,lambda p,q:poly(q[:,0],p[:,1],[(.44,.64),(.76,.66),(.88,.76),(.80,.77),(.46,.71)]),(1.6,2.45),(.6,.82),.010),(8,lambda p,q:poly(q[:,0],p[:,1],[(-.1,.50),(.42,.52),(.36,.70),(-.1,.72)]),(2.0,2.45),(.45,.75),.010),(8,lambda p,q:box2(0,.34,.62,.06,.03)(p,q),(2.0,2.45),(.25,.42),.012),
   (5,lambda p,q:poly(q[:,0],p[:,1],[(.36,.88),(.86,.84),(.86,.94),(.40,.95)]),(-2.45,-1.8),(.78,1.0),.010),(15,lambda p,q:box2(.44,.80,.07,.02,.01)(p,q),(-2.45,-2.1),(.75,.85),.010),(10,lambda p,q:box2(0,.78,.17,.055,.01)(p,q),(-2.45,-2.1),(.7,.86),.014),(3,lambda p,q:np.minimum(np.maximum(np.abs(p[:,1]-.80)-.012,np.abs(p[:,2]+.12)-.08),np.maximum(np.abs(p[:,1]-.81)-.012,np.abs(p[:,2]+1.08)-.08)),(-1.3,.1),(.75,.86),.016),(2,lambda p,q:np.abs(p[:,1]-.27)-.05,(-1.0,1.0),(.2,.34),.010),(11,lambda p,q:np.maximum(np.abs(p[:,1]-.70)-.016,np.abs(p[:,2]-2.0)-.05),(1.9,2.1),(.65,.75),.010)],
- solids=[seat(.36,-.02,.40),seat(.36,-.98,.42),dash(.80,.84,.72),mirrors(.78,.99,.84),tub(.38,-1.32,.88,.76)],
+ solids=[seat(.36,-.02,.40),seat(.36,-.98,.42),dash(.80,.84,.72),mirrors(.78,.99,.84),tub(.38,-1.32,.88,.78,.97)],
  lines=[([(.86,.93),(.92,.6),(.84,.32)],.012),([(-.32,.95),(-.34,.6),(-.33,.30)],.012),([(-1.32,.95),(-1.20,.72),(-.98,.45),(-.96,.31)],.012),([(.84,.31),(0,.30),(-.96,.31)],.010)])
-def bed(p,q,d):return smax(d,-rbox(p,(0,1.05,-1.72),(.76,.40,.86),.05),.02)
+def bed(p,q,d):return smax(d,-rbox(p,(0,1.05,-1.69),(.76,.40,.82),.05),.02)
 S['gator']=dict(name='gator',W=2.04,axles=(1.62,-1.62),wr=.42,track=.87,belt=1.18,rooftop=1.80,yb=.80,tuck=.2,shoulder=.25,haunch=.055,crease=.012,cy=.92,k=.07,extra=bed,
  body=[(2.62,.55),(2.66,.95),(2.55,1.10),(1.9,1.17),(1.1,1.20),(0,1.20),(-.8,1.20),(-1.5,1.21),(-2.62,1.21),(-2.66,1.0),(-2.64,.55),(-2.3,.42),(0,.40),(2.3,.42)],
  plan=[(2.68,.88),(2.4,.96),(1.6,.97),(0,.95),(-1.6,.97),(-2.68,.94)],
  roof=[(1.28,1.12),(.62,1.72),(.2,1.81),(-.5,1.80),(-.76,1.70),(-.84,1.12)],gplan=[(1.4,.82),(.4,.84),(-1,.84)],tumble=.24,zf=.70,zr=-.72,pillars=[(-.12,.035)],cab=(-.74,1.0,.62),
- apps=[(8,lambda p,q:box2(0,.90,.60,.15,.04)(p,q),(2.3,2.8),(.7,1.1),.010),(3,lambda p,q:np.minimum(np.abs(box2(0,.90,.61,.16,.05)(p,q))-.02,np.maximum(np.abs(p[:,1]-.90)-.025,q[:,0]-.6)),(2.3,2.8),(.68,1.12),.026),(4,lambda p,q:box2(.78,.93,.12,.11,.03)(p,q),(2.2,2.8),(.75,1.1),.016),(5,lambda p,q:box2(.88,.96,.07,.15,.02)(p,q),(-2.8,-2.4),(.75,1.15),.014),(10,lambda p,q:box2(0,.72,.17,.055,.01)(p,q),(-2.8,-2.4),(.6,.8),.016),(3,lambda p,q:np.minimum(np.maximum(np.abs(p[:,1]-1.0)-.014,np.abs(p[:,2]-.02)-.09),np.maximum(np.abs(p[:,1]-1.0)-.014,np.abs(p[:,2]+.62)-.08)),(-.8,.2),(.95,1.05),.018),(2,lambda p,q:np.minimum(np.abs(np.hypot(p[:,2]-1.62,p[:,1]-.42)-.52)-.045,np.abs(np.hypot(p[:,2]+1.62,p[:,1]-.42)-.52)-.045),(-2.25,2.25),(.40,1.0),.022),(9,lambda p,q:np.abs(p[:,1]-.60)-.05,(-2.7,2.7),(.45,.75),.016)],
- solids=[(3,lambda p,q:smax(rbox(p,(0,.58,0),(.99,.10,2.76),.06),2.50-np.abs(p[:,2]),.02),(-1.1,.45,-2.85),(1.1,.7,2.85),.028,1300),seat(.40,.05,.62),dash(.92,1.08,.78),mirrors(.92,1.24,.92,2),tub(.60,-.72,.98,.80),(2,lambda p,q:np.minimum(cap(q,(.72,1.18,-.98),(.66,1.86,-.94),.035),cap(p,(-.66,1.86,-.94),(.66,1.86,-.94),.035)),(-.8,1.15,-1.1),(.8,1.95,-.85),.018,900),(4,lambda p,q:np.minimum(ell(q,(.22,1.93,-.93),(.085,.07,.05)),ell(q,(.50,1.92,-.93),(.085,.07,.05))),(-.65,1.8,-1),(.65,2.05,-.85),.014,600)],
+ apps=[(8,lambda p,q:box2(0,.90,.60,.15,.04)(p,q),(2.3,2.8),(.7,1.1),.010),(4,lambda p,q:box2(.78,.93,.12,.11,.03)(p,q),(2.2,2.8),(.75,1.1),.016),(5,lambda p,q:box2(.88,.96,.07,.15,.02)(p,q),(-2.8,-2.4),(.75,1.15),.014),(10,lambda p,q:box2(0,.72,.17,.055,.01)(p,q),(-2.8,-2.4),(.6,.8),.016),(3,lambda p,q:np.minimum(np.maximum(np.abs(p[:,1]-1.0)-.014,np.abs(p[:,2]-.02)-.09),np.maximum(np.abs(p[:,1]-1.0)-.014,np.abs(p[:,2]+.62)-.08)),(-.8,.2),(.95,1.05),.018),(2,lambda p,q:np.minimum(np.abs(np.hypot(p[:,2]-1.62,p[:,1]-.42)-.52)-.045,np.abs(np.hypot(p[:,2]+1.62,p[:,1]-.42)-.52)-.045),(-2.25,2.25),(.40,1.0),.022),(9,lambda p,q:np.abs(p[:,1]-.60)-.05,(-2.7,2.7),(.45,.75),.016)],
+ solids=[(3,lambda p,q:smax(rbox(p,(0,.58,0),(.99,.10,2.76),.06),2.50-np.abs(p[:,2]),.02),(-1.1,.45,-2.85),(1.1,.7,2.85),.028,1300),seat(.40,.05,.62),dash(.92,1.08,.78),mirrors(.92,1.24,.92,2),tub(.60,-.72,.98,.84,1.20),(2,lambda p,q:np.minimum(cap(q,(.72,1.18,-.98),(.66,1.86,-.94),.035),cap(p,(-.66,1.86,-.94),(.66,1.86,-.94),.035)),(-.8,1.15,-1.1),(.8,1.95,-.85),.018,900),(4,lambda p,q:np.minimum(ell(q,(.22,1.93,-.93),(.085,.07,.05)),ell(q,(.50,1.92,-.93),(.085,.07,.05))),(-.65,1.8,-1),(.65,2.05,-.85),.014,600)],
  lines=[([(1.04,1.17),(1.08,.8),(1.0,.46)],.014),([(-.12,1.17),(-.12,.8),(-.12,.45)],.014),([(-.82,1.17),(-.82,.8),(-.82,.45)],.016)])
 S['manatee']=dict(name='manatee',W=2.0,axles=(1.46,-1.46),wr=.40,track=.86,belt=1.12,rooftop=1.80,yb=.75,tuck=.22,shoulder=.28,haunch=.035,crease=.012,cy=.84,k=.09,
  body=[(2.38,.50),(2.42,.86),(2.25,1.02),(1.6,1.10),(1.0,1.14),(0,1.14),(-1.6,1.15),(-2.34,1.14),(-2.40,.9),(-2.36,.5),(-2.1,.36),(0,.32),(2.1,.34)],
  plan=[(2.44,.82),(2.1,.93),(1.4,.96),(0,.94),(-1.4,.955),(-2.42,.88)],
  roof=[(1.38,1.05),(.66,1.70),(.1,1.81),(-1.2,1.80),(-2.02,1.70),(-2.34,1.12),(-2.3,1.02)],gplan=[(1.5,.80),(.4,.83),(-1.4,.82),(-2.4,.76)],tumble=.24,zf=.72,zr=-2.05,pillars=[(-.12,.03),(-1.12,.035)],cab=(-2.1,1.0,.50),
  apps=[(8,lambda p,q:box2(0,.80,.46,.12,.05)(p,q),(2.1,2.6),(.6,1.),.010),(4,lambda p,q:poly(q[:,0],p[:,1],[(.52,.82),(.90,.85),(.92,.93),(.52,.91)]),(1.8,2.6),(.75,1.),.012),(5,lambda p,q:np.minimum(box2(.86,1.0,.09,.12,.03)(p,q),box2(0,1.0,.8,.015,.01)(p,q)),(-2.55,-2.0),(.85,1.15),.012),(10,lambda p,q:box2(0,.80,.17,.055,.01)(p,q),(-2.55,-2.1),(.7,.9),.014),(3,lambda p,q:np.minimum(np.maximum(np.abs(p[:,1]-.97)-.013,np.abs(p[:,2]-.04)-.08),np.maximum(np.abs(p[:,1]-.97)-.013,np.abs(p[:,2]+.98)-.08)),(-1.2,.2),(.9,1.),.016),(2,lambda p,q:np.abs(p[:,1]-.40)-.09,(-2.4,2.45),(.3,.5),.010)],
- solids=[seat(.38,.10,.52),seat(.38,-.95,.54),dash(.92,1.0,.76),mirrors(.92,1.18,.90),tub(.48,-2.0,.98,.78),(3,lambda p,q:cap(q,(.66,1.845,.3),(.64,1.835,-1.8),.022),(-.75,1.75,-1.95),(.75,1.95,.45),.016,700)],
+ solids=[seat(.38,.10,.52),seat(.38,-.95,.54),dash(.92,1.0,.76),mirrors(.92,1.18,.90),tub(.48,-2.0,.98,.84,1.14),(3,lambda p,q:cap(q,(.66,1.845,.3),(.64,1.835,-1.8),.022),(-.75,1.75,-1.95),(.75,1.95,.45),.016,700)],
  lines=[([(1.0,1.10),(1.06,.75),(.96,.42)],.013),([(-.12,1.12),(-.12,.75),(-.12,.40)],.013),([(-1.18,1.12),(-1.06,.8),(-.94,.5),(-.93,.40)],.013)])
 def wheel(R,w,style,hq):
     b=Bag();rr=R*.70 if style!=3 else R*.60
@@ -191,8 +181,8 @@ if __name__=='__main__':
     out={}
     for k,o in S.items():
         if o.get('extra') and not o.get('skin'):o.pop('skin',None)
-        b=car(o);out[k]=dict(m=pack(b),axles=o['axles'],wr=o['wr'],track=o['track'],W=o['W'],L=[float(b.out()[0][:,2].min()),float(b.out()[0][:,2].max())],H=float(b.out()[0][:,1].max()))
-        o2=dict(o);o2['res']=.034;o2['ares']=.022;out[k]['lod']=pack(car(o2,.27))
+        b=car(o);out[k]=dict(m=pack(b),axles=o['axles'],wr=o['wr'],track=o['track'],W=o['W'],cab=[*o['cab'],o['W']/2-.12],L=[float(b.out()[0][:,2].min()),float(b.out()[0][:,2].max())],H=float(b.out()[0][:,1].max()))
+        o2=dict(o);o2['res']=.03;out[k]['lod']=pack(car(o2,.27))
     out['wheels']=[pack(wheel(1.0*.35,.25,s,1)) for s in(1,2,3)];out['wheelLod']=pack(wheel(.35,.25,1,.16))
     out['moto']=dict(m=pack(moto()));out['boat']=dict(m=pack(boat()))
-    s=json.dumps(out,separators=(',',':'));open('../site/js/autos.js','w').write('export default '+s);print(len(s)/1e6,'MB')
+    s=json.dumps(out,separators=(',',':'));open(sys.argv[1] if len(sys.argv)>1 else '../site/js/autos.js','w').write('export default '+s);print(len(s)/1e6,'MB')
