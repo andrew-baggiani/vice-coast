@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 1 | Miko's face and hair at close range: softer hairline, better eyelids, cloth folds that follow the arms | Astra | open | Close-up shot improved, under 46k triangles |
 | 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
-| 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | open | Placed with `--kit`, `npm run roads` passes |
+| 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | doing | Placed with `--kit`, `npm run roads` passes |
 | 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
 | 5 | Softer dusk and cloud shadows | Astra | open | No frame-rate loss on Medium |
 | 6 | Vehicle doors that open, with matching get-in animation | Astra models, Claude code | open | Works for all closed cars |
