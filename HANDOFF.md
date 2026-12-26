@@ -7,6 +7,8 @@
 |---|---|
 | `npm test` | A bot plays all 14 jobs. Must print PASS for each. |
 | `npm run roads` | Fails if anything solid stands in a lane or a job marker cannot be reached. |
+| `npm run doors` | Walks in and out of every door (610 of them, about eight minutes). `node tools/doors.mjs 200 garage` checks one kind. |
+| `npm run roll` | A quick check that rolling while aiming does not break the player. |
 | `npm run soak` | Seven minutes of random play in 12 districts. Fails on script errors, NaN or leaks. |
 | `npm run shots`, `npm run bench` | Pictures to look at; handling and crash numbers. |
 | `npm run people` / `cars` / `fx` / `voices` | Rebuild characters, vehicles, explosion sheets, recorded lines. |
@@ -20,13 +22,16 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `core.js` | Shared maths, noise, `mat()`: every lit material goes through it (fog, street light, indoor light, wide shadow) |
 | `world.js` | City builder, roads, collision, surface and facade shaders, signs, terrain |
 | `north.js` | Newer districts, pier, airport, keys, and builder helpers `tube`, `loft`, `ball`, `poly`, `cap`, `band` |
-| `shops.js` | Walk-in rooms: `room(C, x, z, w, d, f, kind, ...)` and the list `ROOMS` |
+| `halls.js` | Every building you can enter. Builds the room when you come near, removes it when you leave, moves the door, keeps cars and people from passing through what is left of the building |
+| `homes.js`, `places.js` | What is in the rooms: homes, offices, hotels, church, clinic and so on; then warehouses, garages, hangars, airport, arena, mall, dealer, police, bank, shacks, lighthouse. Each is one function in `PLANS` |
+| `shops.js` | The older built-in shops, and the furniture helpers all rooms use |
+| `throng.js` | The far crowd: hundreds of walkers, seated people and drivers drawn from baked poses |
 | `art.js`, `street.js` | Drawn posters, packaging and billboards; the street furniture that carries them |
 | `nature.js` | Palms, trees, grass, knock-over props, distance levels |
 | `render.js` | Sky, shadows, reflections, ambient occlusion, bloom, depth of field, grading |
 | `humans.js`, `motion.js`, `clips.js`, `folk/` | Characters: loading and faces; animation layers; motion clips; the models |
 | `boom.js`, `combat.js`, `guns.js` | Explosions and goo; weapons, lock-on aim, AI fighters; gun models |
-| `vehicles.js`, `automodels.js`, `autos.js`, `crumple.js` | Driving physics; car materials; car models; crash damage |
+| `vehicles.js`, `automodels.js`, `autos.js`, `crumple.js` | Driving physics; car materials, painted detail, dials and doors; car models; crash damage |
 | `player.js`, `ai.js`, `beasts.js` | Miko's moves; townspeople, traffic, police; gators and flamingos |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
@@ -41,22 +46,28 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 ## Characters
 Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site/js/folk/*.js` and `site/tex/p/*.webp`. `gen/humans/setup.sh` fetches the sources. A full build takes about seven minutes; `python3 build.py miko,coral` builds two.
 - Who exists and what they wear: `cast.py`. Clothes and prints: `wardrobe.py`. Curls and beards: `hair.py`. Texture atlas and levels of detail: `bake.py`. Motion: `clips.py`.
-- Skeleton: 22 body bones plus fingers, named as in `clips.js` (`pelvis`, `spine_01` ... `hand_l`, `ball_r`). Four levels of detail, up to 46k triangles for Miko and 9.5k for townspeople.
+- Skeleton: 22 body bones plus fingers, named as in `clips.js` (`pelvis`, `spine_01` ... `hand_l`, `ball_r`). Four levels of detail: 48k triangles for Miko, 22 to 24k for story characters, 9.5 to 11.6k for townspeople. Creases are painted per garment by `gen/humans/folds.py`; garments under 4,300 triangles are never simplified up close.
+- Creases, hems and the skin inside sleeves come from `folds.py`, worked out on the body, so every new garment gets them without extra work.
 - Faces: 13 blend shapes used by `express()` and by lip-sync.
+- Hands and feet reach for things with `reach()` in `motion.js`: `wheelGrip(S)` puts hands on a steering wheel, `seatAt(S)` says where a driver sits. Set `hip`, `fig`, `seat` and `dash` in `CARS` for a new car.
 - To replace one with a Blender model you need the same bones and the same packed format. `bake.pack()` is the writer, `humans.js` the reader.
 
 ## Vehicles, guns, scenery
 `gen/cars.py` and `gen/guns.py` sculpt with signed distance fields. `python3 gen/export_glb.py` writes `blender/*.glb`; after editing, `python3 import_glb.py x.glb --car marlin` puts it back. New scenery: `python3 import_glb.py tower.glb --kit lifeguard --at 360,50`.
+- **Cars have two halves.** `cars.py` makes the shape: a smooth body (part 0), roof and pillars (17), painted extras such as mirrors (18), glass, wheel arches and trim. It has no window or wheel openings. `carart.py` paints lamps, grille, seams, badges, plate and the outline of the windows from four sides into `site/tex/cars/<kind>.webp`, and the shader cuts the openings per pixel. So outlines stay sharp on the light traffic models too. Run both after changing a shape: `npm run cars` (two minutes).
+- To restyle a car, edit its function at the bottom of `carart.py`: `lamp`, `tail`, `grille`, `line`, `fill`, `text`. Everything is in metres on the car.
 - Vehicles face +Z, origin on the ground at the centre, mesh `body` plus a light mesh `lod`, wheels separate. `REG` in `crumple.js` cuts panels by position, so keep them roughly where they are.
-- Part ids (material name `pNN_label`): 0 paint, 1 glass, 2 black trim, 3 chrome, 4 headlamp, 5 tail lamp, 6 interior, 7 seat, 8 grille, 9 stripe, 10 plate, 11 indicator, 12 rubber, 13 rim, 14 disc, 15 reverse lamp, 16 wood. Guns: 0 body, 1 grip, 2 chrome, 3 glow, 4 trim, 5 muzzle.
+- Part ids (material name `pNN_label`): 0 paint, 1 glass, 2 black trim, 3 chrome, 4 headlamp, 5 tail lamp, 6 interior, 7 seat, 8 grille, 9 stripe, 10 plate, 11 indicator, 12 rubber, 13 rim, 14 disc, 15 reverse lamp, 16 wood, 17 roof and pillars, 18 painted extras. Guns: 0 body, 1 grip, 2 chrome, 3 glow, 4 trim, 5 muzzle.
 
 ## Recipes
 - **A job:** append to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at: [x, z], pay, blurb, async run(M) {...} }`. `M` offers `goto, say, talk, scene, cine, race, tail, guard, ride, car, ped, mark, clock, wait, fail`. Add its id to `tools/bot.mjs`.
 - **Dialogue:** opening lines go in `INTRO`, closing lines in `OUTRO`, phone calls in `CALL`, all in `script.js`. Then `npm run voices` records what is missing (Kokoro runs offline) and writes `voice/<job>.js` with mouth timing. A line without a recording still shows as a subtitle.
-- **A shop:** call `room()` from a block builder. `fun.js` gives it a clerk, a till and a robbery by its `kind`.
+- **A building you can enter:** when you build it, push a record to `C.halls`: `{ x, z, w, d, y1, H, q, bays, bw, win, door: [x, z], seed, kind, name }`. `q` is the side the door is on: 0 faces +z, 1 +x, 2 -z, 3 -x. `win: [0, 0]` means no windows. `C.wall(..., { door: [side], hall: 'kind' })` does it for you.
+- **A new kind of room:** add its size to `PLAN_W` and `PLAN_D`, its colours to `LOOK`, its door to `DOORS`, and a function to `PLANS` in `places.js`. In there `T.g` is a box, `T.cy` a cylinder, `T.hit` something solid, `R.act` things to do, `R.cast` people, `R.seats` chairs, `R.bay` a parked car. Then add the action to `bigRoom()` in `fun.js` and run `npm run doors`.
+- **A shop on the old plan:** call `room()` from a block builder. `fun.js` gives it a clerk, a till and a robbery by its `kind`.
 - **A poster:** draw it in `art.js`, then `C.art(name, x, y, z, w, h, yaw, { glow, in })`.
 - **Something to do:** `this.use(x, z, reach, title, detail, fn)` in `fun.js`.
 - **Damage a person:** `target.bullet(amount, dx, dy, dz, by, weapon)`; anything from the player is one hit. `blast(x, y, z, radius, power, by)` hits people, cars, props and animals.
 
 ## Budgets, measured 26 December
-Phone preset: 0.6 to 1.1 million triangles and 190 to 490 draw calls a frame, all passes included. High: 0.85 to 1.4 million and 270 to 670. These come from a machine with no graphics card, so real frame rates still have to be read on the phone and the PC (Settings, Show frame rate).
+Phone preset: 0.6 to 1.4 million triangles and 120 to 720 draw calls a frame, all passes included. High: 0.6 to 1.8 million and 180 to 1,000. Closed rooms skip the city outside (`peek()` in `halls.js`). Car sheets take about 110 MB of graphics memory on High and 27 MB on a phone. These come from a machine with no graphics card, so real frame rates still have to be read on the phone and the PC (Settings, Show frame rate).

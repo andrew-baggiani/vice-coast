@@ -16,8 +16,9 @@ Open http://localhost:5173 in Chrome. Any static file server pointed at `site/` 
 
 ## What is in it
 - 13 jobs with voiced scenes, plus an arena against seven AI rivals, taxi shifts, fishing, hoops, arcade cabinets, sunken treasure, stunt jumps, a coaster and a big wheel
-- Shops you can walk into, buy from and rob, people you can talk to, insult or hold up
-- Seven vehicles with sprung wheels, gears, burnouts and bodywork that crumples, plus carjacking
+- 610 doors, and every one of them opens: homes, hotels, offices, warehouses you can drive into, garages with cars in them, a mall, a packed arena, an airport with a sightseeing flight, a police station, and banks with a vault to crack
+- People you can talk to, insult, rob or hold up
+- Seven vehicles with sprung wheels, gears, burnouts, doors that swing and bodywork that crumples, plus carjacking and a driver's seat view with working dials
 - Day, night and weather; saves in the browser
 
 ## Working on it

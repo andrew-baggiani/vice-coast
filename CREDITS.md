@@ -12,6 +12,6 @@ Vice Coast's story, characters, city, vehicles, weapons, effects, sounds and cod
 | Voices | Kokoro 82M text to speech, stock voices | Apache 2.0 |
 | 3D engine | three.js 0.180 | MIT |
 | Mesh simplifier (build tool) | meshoptimizer, Arseny Kapoulkine | MIT |
-| Lettering | Outfit, Anton, Bangers, Righteous | SIL Open Font License |
+| Lettering | Outfit, Anton, Bangers, Righteous; Archivo Black and Inter on cars and signs | SIL Open Font License |
 
 No real person's voice is cloned, and nothing comes from an existing game, film or brand.

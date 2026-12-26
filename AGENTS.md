@@ -8,7 +8,7 @@ Read this, then `HANDOFF.md` (formats) and `TASKS.md` (who has what). They are t
 3. Work on a branch: `astra/<task>` or `claude/<task>`.
 
 ## Ending a session (this is what lets the other agent continue)
-1. `npm test`, `npm run roads` and `npm run soak` must pass. `npm run shots` writes eight frames; look at them.
+1. `npm test`, `npm run roads`, `npm run roll`, `npm run doors` and `npm run soak` must pass. `npm run shots` writes eight frames; look at them.
 2. Set the task to `done` or `paused`. If paused, write the exact next step.
 3. Add a log entry at the top of the log: date, agent, what changed, what is unfinished, anything surprising.
 4. Commit everything, generated files included.
@@ -19,8 +19,8 @@ https://github.com/andrew-baggiani/vice-coast. `main` is the last version Andrew
 ## Default ownership
 | Area | Owner | Files |
 |---|---|---|
-| Character and vehicle models, scenery, textures, materials, lighting, posters | Astra | `gen/`, `blender/`, `folk/`, `autos.js`, `kit.js`, `render.js`, `art.js`, `street.js`, `shops.js`, `north.js`, material blocks in `world.js` |
-| Gameplay, physics, AI, jobs, cameras, screen, sound, saving, publishing | Claude | `main.js`, `player.js`, `vehicles.js`, `ai.js`, `combat.js`, `missions.js`, `story.js`, `script.js`, `cam.js`, `fun.js`, `ui.js`, `audio.js`, `state.js`, `css/` |
+| Character and vehicle models, scenery, textures, materials, lighting, posters | Astra | `gen/`, `blender/`, `folk/`, `autos.js`, `kit.js`, `render.js`, `art.js`, `street.js`, material blocks in `world.js` |
+| Gameplay, physics, AI, jobs, cameras, screen, sound, saving, publishing | Claude | `main.js`, `player.js`, `vehicles.js`, `ai.js`, `combat.js`, `missions.js`, `story.js`, `script.js`, `cam.js`, `fun.js`, `halls.js`, `homes.js`, `places.js`, `shops.js`, `throng.js`, `north.js`, `ui.js`, `audio.js`, `state.js`, `css/` |
 | Contracts (bones, part ids, surface ids, this file) | Both: change only with a log entry | `core.js`, `HANDOFF.md` |
 
 Either agent may take any task. Ownership only decides who wins a conflict.

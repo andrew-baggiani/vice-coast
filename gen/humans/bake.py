@@ -1,5 +1,5 @@
 """Atlas, shading data, detail levels and packing for one finished character."""
-import numpy as np, cv2, json, zlib, base64, os, ctypes, mh, paint, hair
+import numpy as np, cv2, json, zlib, base64, os, ctypes, mh, paint, hair, folds
 CF = float
 from pieces import *
 from wardrobe import PART
@@ -9,8 +9,10 @@ from embreex.mesh_construction import TriangleMesh
 _l = ctypes.CDLL('/tmp/meshopt.so'); _U = ctypes.POINTER(ctypes.c_uint); _F = ctypes.POINTER(ctypes.c_float); _z = ctypes.c_size_t; _c = ctypes.c_float; _v = ctypes.c_void_p # g++ -O3 -shared -fPIC over zeux/meshoptimizer src
 _l.meshopt_simplifyWithAttributes.restype = _z; _l.meshopt_simplifyWithAttributes.argtypes = [_U, _U, _z, _F, _z, _z, _F, _z, _F, _z, _v, _z, _c, ctypes.c_uint, _F]
 _l.meshopt_simplifySloppy.restype = _z; _l.meshopt_simplifySloppy.argtypes = [_U, _U, _z, _F, _z, _z, _v, _z, _c, _F]; _l.meshopt_optimizeVertexCache.argtypes = [_U, _U, _z, _z]; _P = lambda a, t: a.ctypes.data_as(t)
-def simp(ix, pos, att, wt, n, err): d = np.zeros(len(ix), np.uint32); e = _c(0); r = _l.meshopt_simplifyWithAttributes(_P(d, _U), _P(ix, _U), len(ix), _P(pos, _F), len(pos), 12, _P(att, _F), att.shape[1] * 4, _P(wt, _F), len(wt), None, n, err, 4, ctypes.byref(e)); return d[:r].copy()
+def simp(ix, pos, att, wt, n, err, lock=False): d = np.zeros(len(ix), np.uint32); e = _c(0); r = _l.meshopt_simplifyWithAttributes(_P(d, _U), _P(ix, _U), len(ix), _P(pos, _F), len(pos), 12, _P(att, _F), att.shape[1] * 4, _P(wt, _F), len(wt), None, n, err, 5 if lock else 4, ctypes.byref(e)); return d[:r].copy()
 def sloppy(ix, pos, n): d = np.zeros(len(ix), np.uint32); e = _c(0); r = _l.meshopt_simplifySloppy(_P(d, _U), _P(ix, _U), len(ix), _P(pos, _F), len(pos), 12, None, n, 1e3, ctypes.byref(e)); return d[:r].copy()
+def rim(ix, pos): # length of all open edges, counting points in the same place as one
+    f = ix.reshape(-1, 3); u = np.unique(f); _, w = np.unique(np.round(pos[u] * 2000).astype(np.int64), axis=0, return_inverse=True); g = np.zeros(len(pos), np.int64); g[u] = w.reshape(-1); f2 = g[f]; e = np.concatenate([f2[:, [0, 1]], f2[:, [1, 2]], f2[:, [2, 0]]]); p = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); e.sort(1); _, i, c = np.unique(e[:, 0] * (1 << 32) + e[:, 1], return_index=True, return_counts=True); o = p[i[c == 1]]; return float(np.linalg.norm(pos[o[:, 0]] - pos[o[:, 1]], axis=1).sum())
 def vcache(ix, nv): d = np.zeros(len(ix), np.uint32); ix = np.ascontiguousarray(ix, np.uint32); _l.meshopt_optimizeVertexCache(_P(d, _U), _P(ix, _U), len(ix), nv); return d
 SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../site'))
 def _islands(m): # face groups whose texture boxes do not overlap
@@ -65,7 +67,9 @@ def ao(V, N, T, occ, rays=72, dist=5.):
         d = r.normal(size=V.shape); d /= np.linalg.norm(d, axis=1, keepdims=True); d = N + d * .98; d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); o = V + N * .035 + d * .01; h = s.run(o.astype(np.float32), d.astype(np.float32), query='DISTANCE', dists=dist); hit += np.clip(1 - h / dist, 0, 1) ** .6 * (h < dist * .999)
     return 1 - hit / rays
 def finish(name, B, ms, skin_alb, S=1024, budgets=(14000, 4500, 1300, 420), dens=None, head2=None, hi=False):
-    sk = B.skin(); sk.alb = skin_alb; g = paint.gray(skin_alb); sk.nor = paint.height_normal(g - paint.blur(g, 7), 7.); sk.tint = False; ms = [sk] + [m for q in ms for m in (q if isinstance(q, list) else [q])]
+    folds.reveal(B, [m for q in ms for m in (q if isinstance(q, list) else [q])]); sk = B.skin(); sk.alb = skin_alb; g = paint.gray(skin_alb); sk.nor = paint.height_normal(g - paint.blur(g, 7), 7.); sk.tint = False; ms = [sk] + [m for q in ms for m in (q if isinstance(q, list) else [q])]
+    for i, m in enumerate(ms):
+        if m.kind == 'cloth': folds.apply(B, m, sum(map(ord, name)) * 7 + i, .6 if m.nor is not None and np.ptp(m.nor[..., 0]) > .3 else 1.)
     D = dict(skin=.95, cloth=.46, shoes=.26, hair=.36, hat=.3, brow=.6, lash=.5, mouth=.16, eye=.55, metal=.1, glass=.1, extra=.3); 
     if dens: D.update(dens)
     # the face gets the most texels
@@ -86,15 +90,20 @@ def finish(name, B, ms, skin_alb, S=1024, budgets=(14000, 4500, 1300, 420), dens
     att = np.hstack([N * .6, UVv * 1.5]).astype(np.float32); wt = np.array([1, 1, 1, 1, 1], np.float32); L = []; pos = V.astype(np.float32)
     share = {0: dict(head=1., limb=.7, cloth=1., hair=1., shoes=.5, mouth=.10, eye=1., brow=1., lash=1., hat=1., metal=1., glass=1.), 1: dict(head=.9, limb=.5, cloth=1., hair=.8, shoes=.45, mouth=0, eye=.6, brow=.5, lash=0, hat=.7, metal=.2, glass=.7), 2: dict(head=.7, limb=.5, cloth=1., hair=.7, shoes=.5, mouth=0, eye=0, brow=0, lash=0, hat=.7, metal=0, glass=.5), 3: dict(head=.6, limb=.4, cloth=1., hair=.6, shoes=.4, mouth=0, eye=0, brow=0, lash=0, hat=.7, metal=0, glass=0)}
     for lv, bud in enumerate(budgets):
-        cnt = [len(t) * share[lv][m.tag or m.kind if (m.tag or m.kind) in share[lv] else 'cloth'] for t, (_, _, m) in zip(Tr, Kd)]; f = min(1, bud / max(sum(cnt), 1)); R = []
-        for t, c, (lo, hi_, m) in zip(Tr, cnt, Kd):
+        cnt = [len(t) * share[lv][m.tag or m.kind if (m.tag or m.kind) in share[lv] else 'cloth'] for t, (_, _, m) in zip(Tr, Kd)]; whole = [lv == 0 and m.kind == 'cloth' and len(t) <= 4300 for t, (_, _, m) in zip(Tr, Kd)]; f = min(1, max(bud - .55 * sum(len(t) for t, w in zip(Tr, whole) if w), bud * .5) / max(sum(c for c, w in zip(cnt, whole) if not w), 1)); R = [] # small garments stay as they are up close
+        for t, c, (lo, hi_, m), w in zip(Tr, cnt, Kd, whole):
             if c <= 0: continue
             k = max(8, int(c * f)); ix = t.reshape(-1).astype(np.uint32)
+            if w: k = len(t)
             if k < len(t) * .98:
                 if m.kind == 'hair' and hasattr(m, 'ao') and lv < 3: # generated cards: thin out whole cards, not corners
                     seg = 8 if len(t) % 8 == 0 else 6; nc = len(t) // seg; keep = np.sort(np.random.default_rng(3).permutation(nc)[:max(6, int(nc * k / len(t)))]); ix = t.reshape(nc, seg, 3)[keep].reshape(-1).astype(np.uint32)
                 else:
-                    ix = simp(ix, pos, att, wt, k * 3, .35 if lv < 2 else 1.5); n = len(ix)
+                    ix = simp(ix, pos, att, wt, k * 3, .35 if lv < 2 else 1.5, m.kind == 'cloth' and lv < 2); n = len(ix) # collars and hems keep their edge
+                    if m.kind == 'cloth' and lv < 3: # no holes: ask for more triangles until the garment keeps its area and gains no open edges
+                        ar = lambda i: np.linalg.norm(np.cross(pos[i[1::3]] - pos[i[::3]], pos[i[2::3]] - pos[i[::3]]), axis=1).sum(); full = t.reshape(-1).astype(np.uint32); q = k; a0, b0 = ar(full), rim(full, pos); ka, kb = ((.985, .30), (.96, 1.5), (.90, 8.))[lv]
+                        while (ar(ix) < a0 * ka or rim(ix, pos) > b0 + kb) and q < len(t) * .9: q = int(q * 1.3) + 8; ix = simp(full, pos, att, wt, q * 3, (.12, .25, .8)[lv], lv < 2)
+                        n = len(ix); k = max(k, q)
                     if n > k * 3 * 1.5 and lv >= 1: q = sloppy(np.ascontiguousarray(t.reshape(-1), np.uint32), pos, k * 3); ix = q if len(q) else ix
             R.append(vcache(ix, len(V)))
         L.append(np.concatenate(R).reshape(-1, 3))

@@ -2,21 +2,32 @@
 
 | # | Task | Suggested | Status | Done when |
 |---|---|---|---|---|
-| 1 | Miko's face and hair at close range: softer hairline, better eyelids, cloth folds that follow the arms | Astra | open | Close-up shot improved, under 46k triangles |
+| 1 | Miko's face and hair at close range: softer hairline, better eyelids (cloth folds are done, `gen/humans/folds.py`) | Astra | open | Close-up shot improved, under 46k triangles |
 | 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
 | 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | done | Placed with `--kit`, `npm run roads` passes |
 | 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
 | 5 | Softer dusk and cloud shadows | Astra | open | No frame-rate loss on Medium |
-| 6 | Vehicle doors that open, with matching get-in animation | Astra models, Claude code | open | Works for all closed cars |
-| 7 | More walk-in rooms: hotel lobby, bank, Miko's flat. Shops, diner and arcade are done | Astra or Claude | open | Camera behaves, clerk works |
+| 6 | Vehicle doors that open, with matching get-in animation | Claude | done | Works for all closed cars |
+| 7 | More walk-in rooms | Claude | done | Every door in the city opens; `npm run doors` walks through all 610 |
 | 8 | A helicopter or seaplane for the airport | Astra model, Claude physics | open | Can take off, land and crash |
 | 9 | Third story chapter | Claude | open | Bot passes it, lines recorded |
 | 10 | Frame-rate tuning from real devices (Galaxy S25 Ultra, RTX 5060) | Claude | needs Andrew's readings | Steady 60 on both |
 | 11 | Better test driver for `npm run drive` | Claude | open | Same result twice in a row |
 | 12 | Hand-made gun models, engine bays, airbags | Astra | open | Same part ids |
 | 13 | Online play against real people (needs a game server; the arena uses AI rivals today) | Claude | open, not started | Two browsers share one arena |
+| 14 | Modelled props for the rooms: baggage carousel, bank vault door, gym machines, arcade cabinets, sofas, office desks. Today they are boxes and cylinders drawn in `homes.js` and `places.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 1,500 triangles, real-world size, origin on the floor |
+| 15 | A delivery van and a city bus. Shapes in `gen/cars.py`, paint in `gen/carart.py` | Either, say so in the log first | open | `npm run cars`, then `npm test` |
 
 # Log (newest first)
+
+**2026-12-26, Claude (sixth session).** On `main`. Astra: branch from the current `origin/main`; anything older conflicts.
+- **Every door opens.** 610 of them: flats, houses, offices, shops, hotel, bank with a vault, police station, mall, car dealer, warehouses you can drive into, garages, hangars, arena, lighthouses, and an airport terminal with a flight that takes off and lands. Rooms are built when you walk up to them (`halls.js`, `homes.js`, `places.js`; actions in `fun.js`). Closed rooms skip drawing the city.
+- **Cars rebuilt.** Smooth bodies from distance fields (`gen/cars.py`) plus a painted detail sheet per car (`gen/carart.py`) that holds lamps, grilles, seams, plates and the exact edges of windows and wheel arches. New part ids: 17 roof and pillars, 18 painted extras. Doors open, cabins are lined, dials and radio work, and there is a driver's-seat view.
+- **People.** Clothes have creases that follow each garment (`gen/humans/folds.py`), skin shows inside sleeves and collars, small holes from mesh simplification are gone, arms and fingers hang loosely.
+- **Fixed:** white dashes across the screen at night (a negative number in the headlight beam shader), traffic drivers sitting beside their seats, sunlight leaking into closed halls.
+- **Astra, note:** please do not edit `halls.js`, `homes.js`, `places.js` or `fun.js` without a line here first. Car models now come from the two scripts above, not from GLB files; a GLB still works for props. Tasks 1, 2, 4, 5, 12 and 14 are free.
+- **Unknown:** real frame rate on the phone and the PC (task 10).
+
 
 **2026-12-26, Astra.** Task 3 done on `astra/scenery-kits`. Added the lifeguard tower, taco truck, moored yacht, fishing shack, excavator and roller (8,420 triangles combined). Rebuild with `python3 gen/scenery.py`, which runs the GLB importer with `--kit`. The yacht uses sea level because the marina floor is five metres underwater. See [scenery review](review/scenery/README.md) for coordinates, six close-ups and eight gameplay frames.
 - Initial desktop soaks reported non-finite traffic audio. Reproduced a player coordinate failure when aim was released during a roll. Fixed it separately in `3af86a1` and added `node tools/roll.mjs`.
