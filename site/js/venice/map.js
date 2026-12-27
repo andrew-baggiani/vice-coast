@@ -8,4 +8,10 @@ export function drawMap(C, N, X0, Z0, SPAN) {
   for (const B of L.BRIDGES) { g.strokeStyle = '#d9d2c2'; g.lineWidth = 24 * k; g.beginPath(); let on = 0; for (let s = B.s1; s <= B.s2; s += 6) { const p = L.pt(B, s); g[on++ ? 'lineTo' : 'moveTo'](...P(p.x, p.z)); } g.stroke(); g.strokeStyle = '#2c2937'; g.lineWidth = 17 * k; g.stroke(); }
   { const s = Math.sin(PIER.yaw), q = Math.cos(PIER.yaw), a = [PIER.x, PIER.z], b = [PIER.x + s * PIER.len, PIER.z + q * PIER.len]; g.strokeStyle = '#c79a6b'; g.lineWidth = Math.max(2, 7 * k); g.beginPath(); g.moveTo(...P(...a)); g.lineTo(...P(...b)); g.moveTo(...P(b[0] + q * 13, b[1] - s * 13)); g.lineTo(...P(b[0] - q * 13, b[1] + s * 13)); g.stroke(); } void RUNWAYS; return c;
 }
+// what the corner of the screen says: the street you are on, or the stretch of beach or water
+export function zone(x, z) {
+  const s = L.shore(x, z), gulf = x < L.beachEdge(z) + 60, W = z < 760 ? 'Venice Beach' : z < 1750 ? 'Golden Beach' : z < 2650 ? 'Service Club Park' : z < 3350 ? 'Brohard Beach' : 'Caspersen Beach', p = PIER, u = (x - p.x) * Math.sin(p.yaw) + (z - p.z) * Math.cos(p.yaw), v = (x - p.x) * Math.cos(p.yaw) - (z - p.z) * Math.sin(p.yaw);
+  if (u > -30 && u < p.len + 6 && Math.abs(v) < 16) return 'Venice Fishing Pier'; const b = L.onBridge(x, z); if (b && L.deckAt(b.B, b.s) > 1) return { avenue: 'Venice Avenue Bridge', north: 'Hatchett Creek Bridge', circus: 'Circus Bridge' }[b.B.id]; if (s < 0) return gulf ? W : 'Intracoastal Waterway'; const k = L.kind(x, z); if (k == L.SAND && gulf) return W; if (k == L.RUNWAY) return 'Venice Airport';
+  const e = L.net.near(x, z, 34, e => e.name); if (e) return e.e.name; let n = 'Venice', m = 420; for (const [t, a, c] of PLACES) { const d = Math.hypot(a - x, c - z); if (d < m) { m = d; n = t; } } return n;
+}
 export const PLACES = [['Venice Beach', -1020, 20], ['Fishing Pier', -230, 3010], ['Downtown', -120, 20], ['Venice Avenue Bridge', 900, 60], ['Hatchett Creek Bridge', 640, -400], ['Circus Bridge', 1960, 2300], ['Airport', 760, 3080], ['Centennial Park', 250, -80], ['Train Depot', 1020, -170], ['Tarpon Center', -960, -640], ['Golden Beach', -520, 900]];
