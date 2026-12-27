@@ -34,7 +34,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `verge.js` | Street life: flowering trees, beds, cafés, flags, scooters, festoon lights, bunting; beach gear; swamp plants. Runs last, with its own random numbers, and only uses free spots away from doors |
 | `turf.js` | Blades of grass round the camera on lawns and in the marsh (one draw). `city.land` records what is paved and what is lawn; `C.box` and `C.cyl` fill it in |
 | `nature.js` | Palms, trees, knock-over props, distance levels |
-| `device.js` | Picks the starting graphics level from the name of the graphics chip |
+| `device.js` | Picks the starting graphics level from the name of the graphics chip. After a visit that died while loading it starts a level lower and remembers that |
 | `render.js` | Sky, shadows, reflections, ambient occlusion, bloom, depth of field, grading |
 | `humans.js`, `motion.js`, `clips.js`, `folk/` | Characters: loading and faces; animation layers; motion clips; the models |
 | `boom.js`, `combat.js`, `guns.js` | Explosions and goo; weapons, lock-on aim, AI fighters; gun models |
