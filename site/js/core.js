@@ -33,7 +33,7 @@ export const U = {
   uFogCol: { value: new THREE.Color(.6, .7, .8) }, uFogSun: { value: new THREE.Color(1, .8, .6) }, uFogD: { value: .0016 },
   uAmb: { value: new THREE.Color(.4, .5, .6) },
   uNoise: { value: noiseTex() }, uLM: { value: blk }, uRefl: { value: blk }, uReflOn: { value: 0 }, uReflM: { value: new THREE.Matrix4() },
-  uGround: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk },
+  uGround: { value: blk }, uDist: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk },
   uRoom: { value: new THREE.Vector4(1e5, 1e5, 1, 1) }, uRoomC: { value: new THREE.Color(1, .93, .82) }, // the shop you are near: centre x, z, half width, half depth, and its light
   uGap: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uHall: { value: [0, 1].map(() => new THREE.Vector4()) }, uHallY: { value: new THREE.Vector2() }, uGapY: { value: new THREE.Vector3(.2, .2, .2) }, uRoomH: { value: 3.95 }, // door openings and see-through ground floors near the player
   uFS: { value: blk }, uFSM: { value: new THREE.Matrix4() }, uFSN: { value: new THREE.Vector4(0, 0, 1, 0) } // wide shadow map: texture, matrix, near-map window in its uv space (w = on)
@@ -46,7 +46,7 @@ vec3 tNor(float L,vec2 u){vec3 n=texture(uTN,vec3(u,L)).xyz;return vec3(n.xy*2.-
 vec3 wNor(vec3 vn,vec3 t,float s,bool top,vec3 T){vec3 w=inverseTransformDirection(vn,viewMatrix);return normalize((viewMatrix*vec4(w+(T*t.x+(top?vec3(0.,0.,-1.):vec3(0.,1.,0.))*t.y)*s,0.)).xyz);}
 `;
 export const GL_COMMON = `
-uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround; uniform mat4 uReflM;uniform highp sampler2DArray uTA,uTN;uniform sampler2D uShop;
+uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround,uDist; uniform mat4 uReflM;uniform highp sampler2DArray uTA,uTN;uniform sampler2D uShop;
 varying vec3 vWP;uniform vec4 uRoom;uniform vec3 uRoomC;uniform float uRoomH;float gIn=0.;uniform highp sampler2D uFS;uniform mat4 uFSM;uniform vec4 uFSN;
 float farSh(vec3 p){if(uFSN.w<.5)return 1.;vec3 c=(uFSM*vec4(p+uSunDir*.9,1.)).xyz*.5+.5;vec2 e=abs(c.xy-.5);if(max(e.x,e.y)>.497||c.z>1.)return 1.;vec2 d=abs(c.xy-uFSN.xy)/uFSN.z;float k=smoothstep(.84,.97,max(d.x,d.y));if(k<=0.)return 1.;float t=1.1/float(textureSize(uFS,0).x);float s=step(c.z,texture2D(uFS,c.xy+vec2(-t,-.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(.4*t,-t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(t,.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(-.4*t,t)).r);return mix(1.,s*.25,k*smoothstep(.497,.46,max(e.x,e.y)));}
 float hash1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
