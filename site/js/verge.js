@@ -3,6 +3,9 @@
 import { pick, rng, lin } from './core.js'; import { RX, RZ, NX, NZ, J0, near, addCol, terrain, distSwamp, SEA } from './world.js'; import { tube } from './north.js';
 // kinds of tree: [blossom, second blossom, leaf]
 export const BLOOM = [['#e2321c', '#f2702a', '#3f6a26'], ['#8268d6', '#b49be8', '#4c6a40'], ['#ea6aa2', '#f7b3cf', '#4a6e34'], ['#e6a818', '#f5cf55', '#5a7a28'], ['#5f8f3a', '#86ad4c', '#3a6026']];
+// which scanned trees stand in which district: [kind, smallest scale, spread]
+const S_ = ['slim', 1.25, .35], G_ = ['gnarl', 1.35, .4], I_ = ['isle', 1.02, .3], B_1 = ['broad', .34, .09];
+const KIND = { night: [S_, I_], shops: [S_, B_1, I_], old: [B_1, I_, B_1], fin: [S_, B_1], downtown: [S_, B_1], condo: [B_1, G_], marina: [G_, I_], ocean: [G_, S_], suburb: [B_1, I_, B_1], villa: [B_1, G_] };
 const WHICH = { night: [1, 1, 2], shops: [0, 0, 3], old: [2, 2, 0], fin: [4, 3, 4], downtown: [4, 1, 3], condo: [2, 3], marina: [0, 3], ocean: [0, 2], suburb: [1, 0, 3], villa: [2, 3] }, FLAG = ['#ff4f7d', '#ffd23f', '#21c7c1', '#fff6e6', '#ff8a3d'];
 export function verge(C) {
   const r = rng(90210), grid = new Map(), key = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4), put = (x, z) => { const k = key(x, z); (grid.get(k) || grid.set(k, []).get(k)).push([x, z]); };
@@ -14,11 +17,9 @@ export function verge(C) {
     const D = C.dist(i, j), kinds = WHICH[D]; if (!kinds) continue; const cx = RX(i) + 45, cz = RZ(j) + 45; C.chunk(i + ',' + j); const own = kinds[Math.floor(r() * kinds.length)];
     for (let s = 0; s < 4; s++) {
       if (D == 'ocean' && s == 2) continue; const home = D == 'suburb' || D == 'villa', P = (a, e = 36.3) => [cx + [a, a, e, -e][s], cz + [e, -e, a, a][s]], along = s > 1 ? Math.PI / 2 : 0, face = [0, Math.PI, Math.PI / 2, -Math.PI / 2][s];
-      for (const a0 of [-29, -13, 3, 19]) if (r() < (home ? .42 : .74)) { const [x, z] = P(a0 + (r() - .5) * 2); if (!free(x, z, 1.5)) continue; put(x, z); B_[r() < .85 ? own : kinds[0]].push([x, z, .86 + r() * .34, r() * 6.28]); addCol(x - .24, x + .24, z - .24, z + .24, 5, { thin: 1, nofloor: 1, trunk: 6, tx: x, tz: z }); C.box(x, .15, z, 1.34, .10, 1.34, '#b9ae9a', 0); C.box(x, .24, z, 1.14, .22, 1.14, '#ffffff', 31, { nb: 1 }); }
+      for (const a0 of [-29, -13, 3, 19]) if (r() < (home ? .42 : .74)) { const [x, z] = P(a0 + (r() - .5) * 2); if (!free(x, z, 1.5)) continue; put(x, z); { const K = KIND[D] || [S_], q = r() < .8 ? K[(i * 7 + j * 3 + 90) % K.length] : K[Math.floor(r() * K.length)]; C.inst.street.push([x, z, q[1] + r() * q[2], r() * 6.28, q[0]]); } addCol(x - .24, x + .24, z - .24, z + .24, 5, { thin: 1, nofloor: 1, trunk: 6, tx: x, tz: z }); C.box(x, .15, z, 1.42, .035, 1.42, '#a39e94', 13); C.box(x, .18, z, 1.20, .015, 1.20, '#5a4632', 35, { nb: 1 }); }
       if (home) continue; for (let k = 0; k < 3; k++) if (r() < .62) { const a = -30 + r() * 60; for (let q = 0; q < 2; q++) { const [x, z] = P(a + q * 2.35); prop('bed', x, z, along, 1.45); } }
       if (['old', 'ocean', 'shops', 'fin', 'marina', 'condo'].includes(D) && r() < .55) { const a = -26 + r() * 46, n = 2 + (r() < .5 ? 1 : 0); for (let q = 0; q < n; q++) { const [x, z] = P(a + q * 2.3, 36.15); prop('cafe', x, z, face + r() * .5, 1.35); } const [x, z] = P(a - 1.7, 36.2); prop('board', x, z, along + Math.PI / 2, .9); }
-      if (['fin', 'downtown', 'shops', 'night', 'condo'].includes(D) && r() < .34) { const a = -28 + r() * 52; for (let q = 0; q < 3; q++) { const [x, z] = P(a + q * .72, 36.3); prop('scoot', x, z, face + Math.PI + .25, .65); } }
-      if (['shops', 'marina', 'ocean'].includes(D) && r() < .4) { const a = -28 + r() * 50; for (const q of [0, 5]) { const [x, z] = P(a + q, 36.4); prop('flag', x, z, along, .9); } }
     }
   }
   // the beach: parasols in three colours, towels, coolers, boards, cabanas
@@ -36,7 +37,7 @@ export function verge(C) {
   // a wall to hang the wire from, or a pole at the kerb where there is none
   const tall = (x, z) => near(x, z, .3).some(c => c.y1 > 8 && !c.thin), hook = (x, z, dx, dz) => { if (tall(x + dx * 11.8, z + dz * 11.8)) return [x + dx * 11, 7.2 + r(), z + dz * 11]; const X = x + dx * 9.4, Z = z + dz * 9.4; if (!free(X, Z, .8)) return null; put(X, Z); return [X, 7.3, Z, 1]; };
   const span = (x, z, dx, dz, k) => { const a = hook(x, z, -dx, -dz), b = a && hook(x, z, dx, dz); if (!b) return; for (const p of [a, b]) if (p[3]) C.prop('pole', p[0], p[2], 0); wire(a, b, k); };
-  const kindOf = (a, b) => [a, b].some(d => d == 'night' || d == 'old') ? 1 : [a, b].some(d => d == 'shops' || d == 'ocean' || d == 'marina') ? (r() < .35 ? 1 : 0) : -1;
+  const kindOf = (a, b) => [a, b].some(d => d == 'night' || d == 'old') ? 1 : [a, b].some(d => d == 'shops' || d == 'ocean' || d == 'marina') ? (r() < .35 ? 1 : -1) : -1;
   for (let i = 1; i < NX; i++) for (let j = J0; j < NZ; j++) { const k = kindOf(C.dist(i - 1, j), C.dist(i, j)); if (k < 0) continue; C.chunk(i + ',' + j); for (const o of [-19, -4, 12]) if (r() < .66) span(RX(i), RZ(j) + 45 + o, 1, 0, k); }
   for (let j = J0 + 1; j < NZ; j++) for (let i = 0; i < NX; i++) { const k = kindOf(C.dist(i, j - 1), C.dist(i, j)); if (k < 0) continue; C.chunk(i + ',' + j); for (const o of [-19, -4, 12]) if (r() < .66) span(RX(i) + 45 + o, RZ(j), 0, 1, k); }
 }
