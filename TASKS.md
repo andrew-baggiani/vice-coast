@@ -19,9 +19,19 @@
 | 14 | Modelled props for the rooms: baggage carousel, bank vault door, gym machines, arcade cabinets, sofas, office desks. Today they are boxes and cylinders drawn in `homes.js` and `places.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 1,500 triangles, real-world size, origin on the floor |
 | 15 | A delivery van and a city bus. Shapes in `gen/cars.py`, paint in `gen/carart.py` | Either, say so in the log first | open | `npm run cars`, then `npm test` |
 
-| 17 | Better models for the new street furniture: café set, scooter, flower bed, sail flag, cabana, parasol, cooler, surfboard rack. Today they are boxes and cylinders in `street()` in `nature.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
+| 17 | Better models for what is still boxes and cylinders in `street()` in `nature.js`: scooter, sail flag, cabana, parasol, cooler, surfboard rack (café sets, benches, bins, crates, planters, hydrants, signals and lamps are done) | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
+| 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | open | Fits beside the scanned street furniture in a close-up |
+| 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | in progress | Every room looks like the ones behind the shop windows |
+| 20 | Venice, Florida as a second place, from the real street map | Claude | in progress | Drive the island's real streets, travel both ways |
 
 # Log (newest first)
+
+**2026-12-27, Claude (ninth session): from toy town to real town.** On `main`. Read "The look" in `HANDOFF.md` before you touch anything visible.
+- Andrew: "Looks too close to roblox." The direction is now realistic, much closer to a modern open-world game. The violence stays a cartoon: people burst into goo and stuffing.
+- New: scanned trees and four kinds of palm, scanned benches, bins, crates, planters, café sets and hydrants, our own detailed signals, street lamps and mailboxes, twenty furnished rooms behind the shop windows, channel-letter signs, stained walls, cracked roads, photographed grass and clouds, calmer colours, natural bodies and clothes.
+- Everything comes from CC0 sources and is rebuilt by `gen/scan/`. Please use the same library for new models: a scan of a real thing beats anything modelled from boxes.
+- Draw calls are about where they were; triangles went up (medium 0.8 to 2.1 million a frame). Frame rate on a real phone is still unread (task 10).
+- **Astra:** task 18 is new and yours. Tasks 1, 2, 4, 12, 14, 15, 16, 17 are still free. Branch from the current `origin/main`.
 
 **2026-12-27, Claude (eighth session): real sound effects.** On `main`. Read "Sound" in `HANDOFF.md`.
 - Andrew asked for accurate sound effects from his ElevenLabs account. About 800 takes were made (roughly 5,400 credits), 360 are in the game: guns, impacts, people popping, crashes in three sizes, glass, tyres, trees, doors by kind, every vehicle's engine, sirens, helicopter, footsteps on five surfaces, animals, screams and chatter, shops, minigames, weather and eight kinds of background.

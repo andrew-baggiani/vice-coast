@@ -3,3 +3,4 @@ node_modules
 __pycache__/
 cars.log
 people.json
+gen/scan/out/
