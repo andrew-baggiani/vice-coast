@@ -90,8 +90,8 @@ export class City {
     const D = this.ways ||= new Map(); for (; (this.wayN ||= 0) < this.halls.length; this.wayN++) { const h = this.halls[this.wayN], k = Math.floor(h.door[0] / 8) + ',' + Math.floor(h.door[1] / 8); (D.get(k) || D.set(k, []).get(k)).push(h); }
     const i = Math.floor(x / 8), j = Math.floor(z / 8); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const h of D.get(a + ',' + b) || []) { const nx = [0, 1, 0, -1][h.q], nz = [1, 0, -1, 0][h.q], u = (x - h.door[0]) * nx + (z - h.door[1]) * nz, v = Math.abs((x - h.door[0]) * nz - (z - h.door[1]) * nx); if (u > -.6 && u < 4.6 && v < r + (h.dw || .6) - .6) return h; } return null;
   }
-  palm(x, z, s = 1) { const a = s * (.85 + this.r() * .4), b = this.r() * 6.28; if (this.way(x, z)) return; this.inst.palm.push([x, z, a, b]); addCol(x - .2, x + .2, z - .2, z + .2, 7, { thin: 1, nofloor: 1 }); }
-  tree(x, z, s = 1) { const a = s * (.8 + this.r() * .5), b = this.r() * 6.28; if (this.way(x, z)) return; this.inst.tree.push([x, z, a, b]); addCol(x - .25, x + .25, z - .25, z + .25, 4, { thin: 1, nofloor: 1 }); }
+  palm(x, z, s = 1) { const a = s * (.85 + this.r() * .4), b = this.r() * 6.28; if (this.way(x, z)) return; this.inst.palm.push([x, z, a, b]); addCol(x - .2, x + .2, z - .2, z + .2, 7, { thin: 1, nofloor: 1, trunk: 10, tx: x, tz: z }); }
+  tree(x, z, s = 1) { const a = s * (.8 + this.r() * .5), b = this.r() * 6.28; if (this.way(x, z)) return; this.inst.tree.push([x, z, a, b]); addCol(x - .25, x + .25, z - .25, z + .25, 4, { thin: 1, nofloor: 1, trunk: 9, tx: x, tz: z }); }
   bush(x, z, s = 1) { const a = s * (.7 + this.r() * .6), b = this.r() * 6.28; if (!this.way(x, z, .9)) this.inst.bush.push([x, z, a, b]); }
   prop(t, x, z, a = 0) { if (!this.way(x, z)) this.props.push({ t, x, z, a, y: groundH(x, z, 1) }); }
   // ---- building types

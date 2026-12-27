@@ -30,7 +30,11 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `shops.js` | The older built-in shops, and the furniture helpers all rooms use |
 | `throng.js` | The far crowd: hundreds of walkers, seated people and drivers drawn from baked poses |
 | `art.js`, `street.js` | Drawn posters, packaging and billboards; the street furniture that carries them |
-| `nature.js` | Palms, trees, grass, knock-over props, distance levels |
+| `trim.js` | What goes on building fronts: pilasters, cornices, striped awnings, flower boxes, blade signs, fire escapes |
+| `verge.js` | Street life: flowering trees, beds, cafés, flags, scooters, festoon lights, bunting; beach gear; swamp plants. Runs last, with its own random numbers, and only uses free spots away from doors |
+| `turf.js` | Blades of grass round the camera on lawns and in the marsh (one draw). `city.land` records what is paved and what is lawn; `C.box` and `C.cyl` fill it in |
+| `nature.js` | Palms, trees, knock-over props, distance levels |
+| `device.js` | Picks the starting graphics level from the name of the graphics chip |
 | `render.js` | Sky, shadows, reflections, ambient occlusion, bloom, depth of field, grading |
 | `humans.js`, `motion.js`, `clips.js`, `folk/` | Characters: loading and faces; animation layers; motion clips; the models |
 | `boom.js`, `combat.js`, `guns.js` | Explosions and goo; weapons, lock-on aim, AI fighters; gun models |
@@ -53,7 +57,16 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 ## World (metres)
 +Z is forward for a character or car, and +X is its left. City blocks: x -315..315, z -1080..360, one road every 90. `RX(i)` for i 0..7 and `RZ(j)` for j -8..8 give the road lines. Beach x 335..392. Causeway along z = -90 to Flamingo Key at (700, -90). Pier at (335..522, -640). Swamp and airport x -1000..-326. Sea level y = -1. `northDist(i, j)` and `SPECIAL` in `north.js` say what each northern block is.
 
-**Surface ids** for `C.box` and friends: 0 paint, 1 paving, 2 grass, 3 metal, 4 wood, 5 roof tile, 6 neon, 7 warm lamp at night, 9 asphalt, 10 dark glass, 11 water, 12 corrugated, 13 concrete, 15 clear panel, 16 LED screen, 17 hedge, 18 railing, 19 mural, 20 chain link, 21 window pane, 22 always-on lamp, 23 checker tile, 24 ceiling tile, 25 arcade carpet. Add 64 for a surface that is indoors.
+**Surface ids** for `C.box` and friends: 0 paint, 1 paving, 2 grass, 3 metal, 4 wood, 5 roof tile, 6 neon, 7 warm lamp at night, 9 asphalt, 10 dark glass, 11 water, 12 corrugated, 13 concrete, 15 clear panel, 16 LED screen, 17 hedge, 18 railing, 19 mural, 20 chain link, 21 window pane, 22 always-on lamp, 23 checker tile, 24 ceiling tile, 25 arcade carpet, 26 wave paving, 27 herringbone brick, 28 granite with bands, 29 tiles with teal diamonds, 30 striped canvas (the box colour with cream), 31 flowers, 32 lamp-post banner, 33 sunset mural for a 10 m wall, 34 the same for a 4 m wall. Add 64 for a surface that is indoors.
+
+## The look
+- **Light.** `K` in `render.js` lists colours by sun height. The sun travels on diagonals (`real`), so streets always have a lit side and a shaded side. What cars and windows mirror is a second version of the sky (`#define ENV`) with a street and a ring of buildings in it.
+- **Shade.** `mat()` in `core.js` takes most of the blue out of shaded daylight and adds the shade of passing clouds (`cloudSh`).
+- **Shine.** `U.uWet` is how wet the ground looks. `G.R.wet` is how wet it is. Streets shine every night like a film set; only `G.R.wet` changes grip, spray and tyre noise.
+- **Roads** are one shader, `ground` in `world.js`: lanes, bike lanes, arrows, crossings, tar, drains. `U.uDist` holds one colour per block; its alpha says whether crossings are painted by artists (1), junctions get a yellow box (.6) or neither (0).
+- **District style:** pavement in `slab()`, road colours in `bakeMaps()`, tree kinds in `WHICH` in `verge.js`, wall colours where each district calls `mid()`.
+- **Plants are one draw each.** The trunk takes its colour from the bark corner of the leaf sheet (`join`, `BARK`, `PATCH` in `nature.js`). A new tree is a colour triple in `BLOOM` or a new pair of shapes for `lodPut`.
+- **Mirrors.** The reflection pass skips still things beyond `reflFar` in `mirrorCull()`, because the slanted clipping plane switches off three's own check.
 
 ## Characters
 Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site/js/folk/*.js` and `site/tex/p/*.webp`. `gen/humans/setup.sh` fetches the sources. A full build takes about seven minutes; `python3 build.py miko,coral` builds two.
@@ -77,6 +90,7 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - **A building you can enter:** when you build it, push a record to `C.halls`: `{ x, z, w, d, y1, H, q, bays, bw, win, door: [x, z], seed, kind, name }`. `q` is the side the door is on: 0 faces +z, 1 +x, 2 -z, 3 -x. `win: [0, 0]` means no windows. `C.wall(..., { door: [side], hall: 'kind' })` does it for you.
 - **A new kind of room:** add its size to `PLAN_W` and `PLAN_D`, its colours to `LOOK`, its door to `DOORS`, and a function to `PLANS` in `places.js`. In there `T.g` is a box, `T.cy` a cylinder, `T.hit` something solid, `R.act` things to do, `R.cast` people, `R.seats` chairs, `R.bay` a parked car. Then add the action to `bigRoom()` in `fun.js` and run `npm run doors`.
 - **A shop on the old plan:** call `room()` from a block builder. `fun.js` gives it a clerk, a till and a robbery by its `kind`.
+- **A street prop that can be knocked over:** one entry in `D` in `street()` in `nature.js` (`[radius, mass, () => { boxes and cylinders }]`), then `C.prop(name, x, z, yaw)` or `prop()` in `verge.js`, which finds a free spot. If people can sit on it, add it to `SEATS` in `ai.js`.
 - **A poster:** draw it in `art.js`, then `C.art(name, x, y, z, w, h, yaw, { glow, in })`.
 - **Something to do:** `this.use(x, z, reach, title, detail, fn)` in `fun.js`.
 - **A crime:** `G.police.crime(amount, 'What happened')`. Under 1.15 it only counts if a witness finishes the phone call; pass a third argument of 1 to skip that.

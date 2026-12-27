@@ -5,7 +5,7 @@ export class Mayhem {
   constructor() {
     this.reset(); this.el = document.getElementById('may'); const me = by => by === G.player;
     on('popped', (p, by) => { if (me(by)) this.add(p.foe ? 'Took one out' : 'Kaboom', p.foe ? 80 : 30); }); on('exploded', (c, by) => { if (me(by)) this.add(c.S.heli ? 'Chopper down' : c.cop ? 'Cop car toasted' : 'Car blown up', c.S.heli ? 400 : 140); });
-    on('prop', o => this.add(o.t == 'hydrant' ? 'Hydrant' : 'Smash', o.t == 'hydrant' ? 25 : 6)); on('carhit', (a, b, v) => { const c = G.player.car; if (c && (a === c || b === c) && v > 7) this.add(v > 18 ? 'Pile-up' : 'Bump', v * 3 | 0); }); on('pedhit', (p, s) => { if (s > 6) this.add('Bowling', 25); });
+    on('prop', o => this.add(o.t == 'hydrant' ? 'Hydrant' : o.t == 'tree' ? 'Timber' : 'Smash', o.t == 'hydrant' ? 25 : o.t == 'tree' ? 20 : 6)); on('carhit', (a, b, v) => { const c = G.player.car; if (c && (a === c || b === c) && v > 7) this.add(v > 18 ? 'Pile-up' : 'Bump', v * 3 | 0); }); on('pedhit', (p, s) => { if (s > 6) this.add('Bowling', 25); });
   }
   reset() { this.sum = 0; this.t = 0; this.kinds = new Map(); this.last = ''; }
   get mult() { return clamp(1 + (this.kinds.size - 1) * .5 + [...this.kinds.values()].reduce((a, n) => a + Math.min(n - 1, 6) * .1, 0), 1, 10); }

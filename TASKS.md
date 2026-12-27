@@ -6,7 +6,7 @@
 | 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
 | 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | done | Placed with `--kit`, `npm run roads` passes |
 | 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
-| 5 | Softer dusk and cloud shadows | Astra | open | No frame-rate loss on Medium |
+| 5 | Softer dusk and cloud shadows | Claude | done | Cloud shade costs one texture read; draw calls went down overall |
 | 6 | Vehicle doors that open, with matching get-in animation | Claude | done | Works for all closed cars |
 | 7 | More walk-in rooms | Claude | done | Every door in the city opens; `npm run doors` walks through all 610 |
 | 8 | A helicopter for the airport | Claude | done | Can take off, land and crash (`npm run feel`) |
@@ -19,7 +19,18 @@
 | 14 | Modelled props for the rooms: baggage carousel, bank vault door, gym machines, arcade cabinets, sofas, office desks. Today they are boxes and cylinders drawn in `homes.js` and `places.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 1,500 triangles, real-world size, origin on the floor |
 | 15 | A delivery van and a city bus. Shapes in `gen/cars.py`, paint in `gen/carart.py` | Either, say so in the log first | open | `npm run cars`, then `npm test` |
 
+| 17 | Better models for the new street furniture: café set, scooter, flower bed, sail flag, cabana, parasol, cooler, surfboard rack. Today they are boxes and cylinders in `street()` in `nature.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
+
 # Log (newest first)
+
+**2026-12-26, Claude (seventh session): the graphics rebuild.** On `main`. Read "The look" in `HANDOFF.md` first.
+- **Streets:** one new road surface with lanes, coloured bike lanes, arrows, painted crossings, drains and wear; five kinds of paving, one per district.
+- **Buildings:** tropical paint, pilasters, cornices, striped awnings, flower boxes, blade signs, fire escapes (`trim.js`); sunset murals on port sheds and blank shop walls; clearer tower glass.
+- **Street life** (`verge.js`): flowering trees, beds, cafés people sit at, flags, scooters, lamp banners, festoon lights and bunting. Beach: parasols in three colours, towels, coolers, boards, cabanas. Swamp: more trees, reeds, lily pads. Grass grows round the camera (`turf.js`).
+- **Light:** warmer sun on diagonals, cleaner shade, cloud shade, reflections that contain a city, turquoise sea, streets that shine at night.
+- **Cheaper than before:** each plant is one draw instead of two, and reflections skip far things. Dusk downtown went from 889 to about 630 draw calls while showing far more.
+- **Starting level** comes from the graphics chip (`device.js`): strong phones start on High, a recent RTX or RX card on Ultra. Old saves that never chose a level move over once.
+- **Astra, note:** task 5 is done, task 17 is new and yours if you want it. Tasks 1, 2, 4, 12, 14, 15, 16 are still free. Please branch from the current `origin/main`.
 
 **2026-12-26, Claude (sixth session).** On `main`. Astra: branch from the current `origin/main`; anything older conflicts.
 - **Every door opens.** 610 of them: flats, houses, offices, shops, hotel, bank with a vault, police station, mall, car dealer, warehouses you can drive into, garages, hangars, arena, lighthouses, and an airport terminal with a flight that takes off and lands. Rooms are built when you walk up to them (`halls.js`, `homes.js`, `places.js`; actions in `fun.js`). Closed rooms skip drawing the city.
