@@ -3,7 +3,7 @@
 import { pick, rng, lin } from './core.js'; import { RX, RZ, NX, NZ, J0, near, addCol, terrain, distSwamp, SEA } from './world.js'; import { tube } from './north.js';
 // kinds of tree: [blossom, second blossom, leaf]
 export const BLOOM = [['#e2321c', '#f2702a', '#3f6a26'], ['#8268d6', '#b49be8', '#4c6a40'], ['#ea6aa2', '#f7b3cf', '#4a6e34'], ['#e6a818', '#f5cf55', '#5a7a28'], ['#5f8f3a', '#86ad4c', '#3a6026']];
-const WHICH = { night: [1, 1, 2], shops: [0, 0, 3], old: [2, 2, 0], fin: [4, 3, 4], downtown: [4, 1, 3], condo: [2, 3], marina: [0, 3], ocean: [0, 2] }, FLAG = ['#ff4f7d', '#ffd23f', '#21c7c1', '#fff6e6', '#ff8a3d'];
+const WHICH = { night: [1, 1, 2], shops: [0, 0, 3], old: [2, 2, 0], fin: [4, 3, 4], downtown: [4, 1, 3], condo: [2, 3], marina: [0, 3], ocean: [0, 2], suburb: [1, 0, 3], villa: [2, 3] }, FLAG = ['#ff4f7d', '#ffd23f', '#21c7c1', '#fff6e6', '#ff8a3d'];
 export function verge(C) {
   const r = rng(90210), grid = new Map(), key = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4), put = (x, z) => { const k = key(x, z); (grid.get(k) || grid.set(k, []).get(k)).push([x, z]); };
   for (const p of C.props) put(p.x, p.z); for (const k of ['palm', 'tree', 'bush', 'lamp']) for (const p of C.inst[k]) put(p[0], p[1]);
@@ -13,9 +13,9 @@ export function verge(C) {
   for (let i = 0; i < NX; i++) for (let j = J0; j < NZ; j++) {
     const D = C.dist(i, j), kinds = WHICH[D]; if (!kinds) continue; const cx = RX(i) + 45, cz = RZ(j) + 45; C.chunk(i + ',' + j); const own = kinds[Math.floor(r() * kinds.length)];
     for (let s = 0; s < 4; s++) {
-      if (D == 'ocean' && s == 2) continue; const P = (a, e = 36.3) => [cx + [a, a, e, -e][s], cz + [e, -e, a, a][s]], along = s > 1 ? Math.PI / 2 : 0, face = [0, Math.PI, Math.PI / 2, -Math.PI / 2][s];
-      for (const a0 of [-29, -13, 3, 19]) if (r() < .74) { const [x, z] = P(a0 + (r() - .5) * 2); if (!free(x, z, 1.5)) continue; put(x, z); B_[r() < .85 ? own : kinds[0]].push([x, z, .86 + r() * .34, r() * 6.28]); addCol(x - .24, x + .24, z - .24, z + .24, 5, { thin: 1, nofloor: 1, trunk: 6, tx: x, tz: z }); C.box(x, .15, z, 1.34, .10, 1.34, '#b9ae9a', 0); C.box(x, .24, z, 1.14, .22, 1.14, '#ffffff', 31, { nb: 1 }); }
-      for (let k = 0; k < 3; k++) if (r() < .62) { const a = -30 + r() * 60; for (let q = 0; q < 2; q++) { const [x, z] = P(a + q * 2.35); prop('bed', x, z, along, 1.45); } }
+      if (D == 'ocean' && s == 2) continue; const home = D == 'suburb' || D == 'villa', P = (a, e = 36.3) => [cx + [a, a, e, -e][s], cz + [e, -e, a, a][s]], along = s > 1 ? Math.PI / 2 : 0, face = [0, Math.PI, Math.PI / 2, -Math.PI / 2][s];
+      for (const a0 of [-29, -13, 3, 19]) if (r() < (home ? .42 : .74)) { const [x, z] = P(a0 + (r() - .5) * 2); if (!free(x, z, 1.5)) continue; put(x, z); B_[r() < .85 ? own : kinds[0]].push([x, z, .86 + r() * .34, r() * 6.28]); addCol(x - .24, x + .24, z - .24, z + .24, 5, { thin: 1, nofloor: 1, trunk: 6, tx: x, tz: z }); C.box(x, .15, z, 1.34, .10, 1.34, '#b9ae9a', 0); C.box(x, .24, z, 1.14, .22, 1.14, '#ffffff', 31, { nb: 1 }); }
+      if (home) continue; for (let k = 0; k < 3; k++) if (r() < .62) { const a = -30 + r() * 60; for (let q = 0; q < 2; q++) { const [x, z] = P(a + q * 2.35); prop('bed', x, z, along, 1.45); } }
       if (['old', 'ocean', 'shops', 'fin', 'marina', 'condo'].includes(D) && r() < .55) { const a = -26 + r() * 46, n = 2 + (r() < .5 ? 1 : 0); for (let q = 0; q < n; q++) { const [x, z] = P(a + q * 2.3, 36.15); prop('cafe', x, z, face + r() * .5, 1.35); } const [x, z] = P(a - 1.7, 36.2); prop('board', x, z, along + Math.PI / 2, .9); }
       if (['fin', 'downtown', 'shops', 'night', 'condo'].includes(D) && r() < .34) { const a = -28 + r() * 52; for (let q = 0; q < 3; q++) { const [x, z] = P(a + q * .72, 36.3); prop('scoot', x, z, face + Math.PI + .25, .65); } }
       if (['shops', 'marina', 'ocean'].includes(D) && r() < .4) { const a = -28 + r() * 50; for (const q of [0, 5]) { const [x, z] = P(a + q, 36.4); prop('flag', x, z, along, .9); } }
