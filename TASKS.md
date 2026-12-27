@@ -28,6 +28,7 @@
 - **Controls rewritten** (`controls.js`): one-thumb driving, sprint in the stick, icon buttons that can be dragged to look, weapon tray, vibration, follow camera, full gamepad map. Cars have steering help, nitro, drift boosts and a hop (`arcade.js`); reckless driving and explosions feed one combo counter (`mayhem.js`).
 - **Police rewritten** (`police.js`, `chase.js`): witnesses who phone, a search circle, squad tactics, roadblocks, spike strips with real flat tyres, a helicopter with a searchlight, respray garages.
 - **Gadgets** (`gadgets.js`): magnet, gum bombs, spring boots, umbrella. **Helicopters** to fly (`heli.js`), one on Vice Beach and one at the airport.
+- **Street events** (`events.js`): cash van, race, getaway passenger, purse thief.
 - New checks: `npm run feel` (handling numbers), `npm run touch` (real fingers and keys), `npm run chase` (police and gadgets).
 - **Fixed:** white dashes across the screen at night (a negative number in the headlight beam shader), traffic drivers sitting beside their seats, sunlight leaking into closed halls.
 - **Astra, note:** please do not edit `halls.js`, `homes.js`, `places.js` or `fun.js` without a line here first. Car models now come from the two scripts above, not from GLB files; a GLB still works for props. Tasks 1, 2, 4, 5, 12 and 14 are free.

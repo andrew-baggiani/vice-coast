@@ -17,6 +17,7 @@ Open http://localhost:5173 in Chrome. Any static file server pointed at `site/` 
 ## What is in it
 - 13 jobs with voiced scenes, plus an arena against seven AI rivals, taxi shifts, fishing, hoops, arcade cabinets, sunken treasure, stunt jumps, a coaster and a big wheel
 - 610 doors, and every one of them opens: homes, hotels, offices, warehouses you can drive into, garages with cars in them, a mall, a packed arena, an airport with a sightseeing flight, a police station, and banks with a vault to crack
+- Street events every minute or so: a cash van to crack open, a race, a robber who needs a driver, a purse thief
 - People you can talk to, insult, rob or hold up
 - Police that rely on witnesses, search where they last saw you, box you in, and use roadblocks, spike strips and a helicopter. Lose them by hiding, changing clothes, swapping cars or driving into a garage for a respray
 - A magnet that picks up cars and people and throws them, sticky gum bombs, spring boots, and an umbrella to glide on

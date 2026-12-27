@@ -37,6 +37,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `controls.js` | All input: keyboard, mouse, gamepad, touch buttons and icons, weapon tray, vibration. Everything lands in `G.input` |
 | `police.js`, `chase.js` | Witnesses, sight, search circle, patrol car tactics; roadblocks, spike strips, helicopter unit, respray garages, helipads |
 | `gadgets.js` | Magnet, gum bombs, spring boots, umbrella |
+| `events.js` | Street events in free roam: cash van, race, getaway passenger, purse thief. Add one as a method returning `{ step(dt, e), off(), items }` and list it in `update()` |
 | `tips.js` | One-time hints |
 | `player.js`, `ai.js`, `beasts.js` | Miko's moves; townspeople and traffic; gators and flamingos |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |

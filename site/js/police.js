@@ -99,5 +99,5 @@ export class Police {
     if (G.heat <= 0) return; const k = this.known; if (k && this.eye <= 0) { g.beginPath(); g.arc(k.x - p.x, k.z - p.z, this.rad, 0, 7); g.fillStyle = 'rgba(255,74,74,.22)'; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = 'rgba(255,120,120,.9)'; g.stroke(); }
     for (const c of this.cars) if (c.hp > 0) { const a = Math.atan2(Math.cos(c.yaw), Math.sin(c.yaw)); g.beginPath(); g.moveTo(c.x - p.x, c.z - p.z); g.arc(c.x - p.x, c.z - p.z, this.hid ? 24 : 46, a - .55, a + .55); g.closePath(); g.fillStyle = c.los ? 'rgba(255,90,90,.42)' : 'rgba(120,170,255,.30)'; g.fill(); }
   }
-  clear() { for (const c of this.cars) c.kill(); this.cars = []; G.heat = 0; this.eye = this.rad = 0; this.known = null; this.wit = null; if (this.el) this.el.hidden = true; G.chase?.clear(); }
+  clear() { for (const c of this.cars) c.kill(); this.cars = []; G.heat = 0; this.bust = 0; this.lost = 0; this.eye = this.rad = 0; this.known = null; this.wit = null; if (this.el) this.el.hidden = true; G.chase?.clear(); }
 }
