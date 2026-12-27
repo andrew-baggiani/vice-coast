@@ -1,6 +1,6 @@
 // Vehicle meshes, paint/glass/lamp materials.
 import { THREE, U, mat, unpack, paint, shareGeo, GL_BUMP, lerp } from './core.js';
-import D from './autos.js'; import { G } from './state.js'; import { Audio } from './audio.js';
+import D from './autos.js'; import { G } from './state.js'; import { Audio } from './audio.js'; import { buildHeli, HELI } from './heli.js';
 // Painted detail (gen/carart.py): one sheet per car with the body seen from the side, the top, the front and the rear. a = colour
 // and coverage, b = roughness (upper half: metal), height, glow, and distance to the nearest window edge.
 export const ART = {}; const AW = 1536, AH = 1356;
@@ -80,9 +80,11 @@ export const CARS = {
   gator: { dash: [1.08, 0.92], hip: .85, fig: .95, name: 'Gator HD', cls: 'Pickup', price: 21000, wheel: 2, rim: '#3a3c40', top: 46, acc: 8.4, grip: .95, mass: 2.2, seat: [.40, .64, .07], col: '#3f7d57', stripe: '#2c2e30', bed: [.768, -2.52, -.86, .60] },
   manatee: { dash: [1.0, 0.92], hip: .75, fig: .95, name: 'Manatee XL', cls: 'SUV', price: 24000, wheel: 2, rim: '#c9ced4', top: 48, acc: 8.2, grip: .97, mass: 2.0, seat: [.38, .54, .12], col: '#efe9dc' },
   wasp: { hip: .97, fig: 1, hz: .17, name: 'Wasp 900', cls: 'Motorcycle', price: 9500, moto: 1, top: 62, acc: 15, grip: 1.08, mass: .4, seat: [0, .47, -.32], col: '#f2b71c' },
-  barracuda: { hip: .84, fig: 1, name: 'Barracuda 24', cls: 'Boat', price: 32000, boat: 1, top: 30, acc: 7, grip: .4, mass: 1.8, seat: [.45, .44, -.95], col: '#f7f4ec', stripe: '#e0483e' }
+  barracuda: { hip: .84, fig: 1, name: 'Barracuda 24', cls: 'Boat', price: 32000, boat: 1, top: 30, acc: 7, grip: .4, mass: 1.8, seat: [.45, .44, -.95], col: '#f7f4ec', stripe: '#e0483e' },
+  heli: HELI
 };
 export function buildAuto(kind, color, o = {}) { // returns {obj, body, wheels[], mat, ...}
+  if (CARS[kind].heli) return buildHeli(CARS[kind], color, o);
   const S = CARS[kind], lod = !!o.lod, c = color || S.col, g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const src = S.moto ? D.moto : S.boat ? D.boat : D[kind], art = ART[kind], G = geo(kind + lod, lod && src.lod ? src.lod : src.m, lod ? null : kind, art), m = autoMat(!lod, art);
   const bg = paint(shareGeo(G.body), carPal(c, { stripe: o.stripe || S.stripe, seat: o.seat })); const setArt = u => { u.uC2.value = art.b; u.uAr.value.set(src.axles[0], src.axles[1], src.wr, src.track - .17); }, setStripe = c => { if (art && S.stripes) { const q = new THREE.Color(c); m.userData.u.uStr.value.set(.17, .10, q.r, q.g); } }; if (art) { setArt(m.userData.u); m.userData.u.uC1.value = art.a; m.userData.u.uCab.value.set(...src.cab); if (S.bed) m.userData.u.uBed.value.set(...S.bed); setStripe(o.stripe || S.stripe); }
@@ -118,6 +120,9 @@ export function lightbar(R) { // police roof bar
   const g = new THREE.Group(), mk = (x, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.46, .11, .24), new THREE.MeshBasicMaterial({ color: c })); m.position.set(x, 0, 0); m.layers.enable(1); g.add(m); return m; };
   const b = new THREE.Mesh(new THREE.BoxGeometry(1.12, .05, .28), new THREE.MeshStandardMaterial({ color: '#111' })); b.position.y = -.07; g.add(b); g.position.set(0, R.H + .10, -.1); R.body.add(g); return { r: mk(-.28, '#f22'), b: mk(.28, '#24f') };
 }
+let PD; export function policeDecals(R) { // dark doors with POLICE on both sides, one draw call per car
+  if (!PD) { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#14233f'; g.beginPath(); g.moveTo(70, 0); g.lineTo(1024, 0); g.lineTo(954, 256); g.lineTo(0, 256); g.fill(); g.fillStyle = '#ffd23d'; g.beginPath(); g.moveTo(22, 176); g.lineTo(976, 176); g.lineTo(969, 200); g.lineTo(15, 200); g.fill(); g.fillStyle = '#ffffff'; g.font = '900 134px "Archivo Black", Outfit, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('POLICE', 508, 92); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const P = [], N = [], T = [], I = []; for (const s of [1, -1]) { const b = P.length / 3, n = 8; for (let i = 0; i <= n; i++) for (const y of [0, 1]) { const u = i / n; P.push(s * (1 - .022 * (2 * u - 1) ** 2 - .012 * (1 - y)), y - .5, (u - .5) * -s); N.push(s, .1, 0); T.push(u, y); } for (let i = 0; i < n; i++) { const a = b + i * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } PD = { g: new THREE.BufferGeometry(), m: new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .35, metalness: .1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide }) }; PD.g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); PD.g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); PD.g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); PD.g.setIndex(I); }
+  const m = new THREE.Mesh(PD.g, PD.m), big = R.kind == 'manatee'; m.scale.set(R.W / 2 + .004, big ? .40 : .33, big ? 1.75 : 1.62); m.position.set(0, big ? .80 : .64, .02); m.renderOrder = 1; m.layers.enable(1); R.body.add(m); return m; }
 export function taxiSign(R) { const c = document.createElement('canvas'); c.width = 128; c.height = 40; const x = c.getContext('2d'); x.fillStyle = '#ffe28a'; x.fillRect(0, 0, 128, 40); x.fillStyle = '#1b1b1b'; x.font = '700 28px Arial'; x.textAlign = 'center'; x.fillText('TAXI', 64, 30); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.BoxGeometry(.62, .2, .2), new THREE.MeshBasicMaterial({ map: t })); m.position.set(0, R.H + .06, -.1); R.body.add(m); }
 
 export function swing(c, side, to, rate = 9) { // open or close one front door

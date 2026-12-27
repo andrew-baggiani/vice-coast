@@ -24,5 +24,17 @@ def launcher():
     b=Bag();tubeo=lambda p:smax(np.abs(np.hypot(p[:,0],p[:,1]-.09)-(.066+.018*np.clip((p[:,2]-.42)/.1,0,1)))-.008,np.maximum(-.36-p[:,2],p[:,2]-.54),.006);g=lambda p:np.minimum(tubeo(p),grip(p))
     add(b,0,tubeo,(-.12,-.02,-.39),(.12,.20,.57),.0065,5200,g);add(b,1,lambda p:np.minimum(grip(p-V(0,.01,0)),grip(p-V(0,.012,.22),0,.09)),(-.04,-.13,-.09),(.04,.04,.31),.005,1500,g);add(b,3,lambda p:ell(p,(0,.09,.47),(.056,.056,.085)),(-.07,.02,.37),(.07,.16,.57),.006,900,g)
     add(b,4,lambda p:np.minimum.reduce([torus(p,(0,.09,z),.076 if z<.4 else .092,.009,2) for z in(-.34,-.1,.18,.53)]+[guard(p,.052),rbox(p,(-.085,.13,.10),(.014,.030,.045),.010)]),(-.13,-.07,-.38),(.13,.21,.57),.006,3200,g);return b
+def magnet(): # horseshoe magnet on a pistol grip
+    b=Bag();A=lambda p:np.concatenate([np.abs(p[:,:1]),p[:,1:]],1)
+    def u(p):
+        q=A(p);z=p[:,2]-.105;x=np.where(z>0,np.abs(q[:,0]-.078),np.abs(np.hypot(q[:,0],z)-.078));y=np.abs(p[:,1]-.055);return smax(smax(x-.027,y-.024,.016),np.maximum(p[:,2]-.300,-9),.006)
+    body=lambda p:smax(u(p),p[:,2]-.232,.003);tips=lambda p:smax(u(p)-.0025,.229-p[:,2],.003);hub=lambda p:smin(rbox(p,(0,.045,.005),(.024,.030,.05),.018),ell(p,(0,.05,-.035),(.026,.030,.03)),.02);g=lambda p:np.minimum.reduce([u(p),grip(p),hub(p)])
+    add(b,0,body,(-.12,.01,-.02),(.12,.10,.24),.0045,3200,g);add(b,2,tips,(-.12,.01,.22),(.12,.10,.32),.004,1300,g);add(b,1,lambda p:np.minimum(grip(p),hub(p)),(-.04,-.13,-.09),(.04,.10,.08),.0045,1700,g)
+    add(b,3,lambda p:np.minimum(cap(p,(0,.055,.05),(0,.055,.10),.021),sph(p,(0,.055,.115),.030)),(-.05,0,.02),(.05,.11,.16),.0042,800,g);add(b,4,lambda p:np.minimum.reduce([guard(p,.05)]+[torus(p,(0,.055,z),.022,.0065,2) for z in(.058,.074,.090)]+[torus(p-V(s*.078,0,0),(0,.055,.205),.036,.006,2,(1,.9,1)) for s in(-1,1)]),(-.13,-.07,-.01),(.13,.11,.23),.003,2200,g);return b
+def gum(): # bubble-gum launcher with a gumball tank on top
+    b=Bag();body=lambda p:smin(smin(rbox(p,(0,.045,.05),(.028,.032,.10),.022),cyl(p,.08,.20,0,.05,.033),.02),smax(np.hypot(p[:,0],p[:,2]-.02)-.040,np.abs(p[:,1]-.095)-.022,.01),.016);tank=lambda p:sph(p,(0,.175,.02),.074);g=lambda p:np.minimum.reduce([body(p),grip(p),tank(p)])
+    add(b,0,body,(-.06,0,-.08),(.06,.13,.26),.0048,2800,g);add(b,1,grip,(-.04,-.13,-.09),(.04,.02,.09),.0045,1100,g)
+    add(b,3,lambda p:np.minimum(sph(p,(0,.175,.02),.068),np.min([ln(p-V(*c))-.020 for c in [(np.sin(a*2.4)*np.sqrt(1-(1-2*(a+.5)/26)**2)*.058,.175+(1-2*(a+.5)/26)*.058,.02+np.cos(a*2.4)*np.sqrt(1-(1-2*(a+.5)/26)**2)*.058) for a in range(26)]],0)),(-.10,.08,-.08),(.10,.27,.12),.0046,3400,g)
+    add(b,2,lambda p:np.minimum(smax(np.abs(np.hypot(p[:,0],p[:,1]-.05)-(.030+.030*np.clip((p[:,2]-.20)/.09,0,1)**2))-.005,np.maximum(.18-p[:,2],p[:,2]-.30),.004),smax(np.hypot(p[:,0],p[:,2]-.02)-.030,np.abs(p[:,1]-.262)-.010,.006)),(-.08,-.03,-.04),(.08,.29,.32),.0042,2600,g);add(b,4,lambda p:np.minimum(guard(p,.052),torus(p,(0,.112,.02),.052,.007,1)),(-.07,-.07,-.05),(.07,.13,.09),.0038,1200,g);return b
 if __name__=='__main__':
-    o={k:pack(f()) for k,f in dict(inflator=pistol,chatterbox=smg,apology=shotgun,party=launcher).items()};s=json.dumps(o,separators=(',',':'));open('../site/js/guns.js','w').write('export default '+s);print({k:v['n'] for k,v in o.items()},len(s)//1024,'KB')
+    o={k:pack(f()) for k,f in dict(inflator=pistol,chatterbox=smg,apology=shotgun,party=launcher,magnet=magnet,gum=gum).items()};s=json.dumps(o,separators=(',',':'));open('../site/js/guns.js','w').write('export default '+s);print({k:v['n'] for k,v in o.items()},len(s)//1024,'KB')
