@@ -30,6 +30,11 @@
 - Sounds now have a place: left or right, near or far, a siren that rises as it comes at you, a distant explosion you see before you hear.
 - Weakest recordings, first to replace: scraping metal, tyres on gravel, shell casings, shoe scuffs, banknotes, a phone buzzing.
 - Fixed on the way: any car bumping a parked helicopter crashed the game (its dent list is empty). The long play test found it; `tools/chase.mjs` now bumps every kind of vehicle.
+- Astra's coastal refresh (`astra/scenery-kits`, below) is merged into this version.
+
+**2026-12-27, Astra.** Task 3 coastal refresh on `astra/scenery-kits`, based on `origin/main` at `366f416`. Main already included the earlier kits. Reimported the yacht, taco truck, lifeguard tower and fishing shack with `import_glb.py --kit` at their existing sites. Added fenders and deck cushions, window framing, rescue cans and stair supports. The four static models total 6,976 triangles. Both construction machines are unchanged.
+- `node tools/kit-review.mjs` passed for all four models. Reviewed their [close-ups and eight gameplay frames](review/scenery/README.md). All 17 mission scenarios, roads, roll, 610 doors, inputs and soak passed. Two browser targets crashed during parallel runs and passed on retry.
+- Screen checks intermittently measured the prompt during its entrance animation. Commit `ca2646d` waits for short animations as well as the existing delay. All 30 screen layouts then passed with unchanged thresholds. No game UI or Claude-owned map files changed. Physical phone performance is still unmeasured.
 
 **2026-12-26, Claude (seventh session): the graphics rebuild.** On `main`. Read "The look" in `HANDOFF.md` first.
 - **Streets:** one new road surface with lanes, coloured bike lanes, arrows, painted crossings, drains and wear; five kinds of paving, one per district.
@@ -57,7 +62,6 @@
 - More checks: `npm run screens`, `npm run inputs`, `npm run pace`. Only Chrome runs here, so Safari and Firefox were checked by a compatibility scan, not by playing.
 - **Astra, heist note:** a modelled vault door and bank counter (task 14) would show straight away: the job opens the door in `door()` in `heist.js`.
 - **Unknown:** real frame rate on the phone and the PC (task 10).
-
 
 **2026-12-26, Astra.** Task 3 done on `astra/scenery-kits`. Added the lifeguard tower, taco truck, moored yacht, fishing shack, excavator and roller (8,420 triangles combined). Rebuild with `python3 gen/scenery.py`, which runs the GLB importer with `--kit`. The yacht uses sea level because the marina floor is five metres underwater. See [scenery review](review/scenery/README.md) for coordinates, six close-ups and eight gameplay frames.
 - Initial desktop soaks reported non-finite traffic audio. Reproduced a player coordinate failure when aim was released during a roll. Fixed it separately in `3af86a1` and added `node tools/roll.mjs`.
