@@ -9,7 +9,8 @@
 | 5 | Softer dusk and cloud shadows | Astra | open | No frame-rate loss on Medium |
 | 6 | Vehicle doors that open, with matching get-in animation | Claude | done | Works for all closed cars |
 | 7 | More walk-in rooms | Claude | done | Every door in the city opens; `npm run doors` walks through all 610 |
-| 8 | A helicopter or seaplane for the airport | Astra model, Claude physics | open | Can take off, land and crash |
+| 8 | A helicopter for the airport | Claude | done | Can take off, land and crash (`npm run feel`) |
+| 16 | A seaplane for the marina, flown with the same controls | Astra model, Claude physics | open | GLB with separate propeller, floats at y 0 |
 | 9 | Third story chapter | Claude | open | Bot passes it, lines recorded |
 | 10 | Frame-rate tuning from real devices (Galaxy S25 Ultra, RTX 5060) | Claude | needs Andrew's readings | Steady 60 on both |
 | 11 | Better test driver for `npm run drive` | Claude | open | Same result twice in a row |
@@ -24,6 +25,10 @@
 - **Every door opens.** 610 of them: flats, houses, offices, shops, hotel, bank with a vault, police station, mall, car dealer, warehouses you can drive into, garages, hangars, arena, lighthouses, and an airport terminal with a flight that takes off and lands. Rooms are built when you walk up to them (`halls.js`, `homes.js`, `places.js`; actions in `fun.js`). Closed rooms skip drawing the city.
 - **Cars rebuilt.** Smooth bodies from distance fields (`gen/cars.py`) plus a painted detail sheet per car (`gen/carart.py`) that holds lamps, grilles, seams, plates and the exact edges of windows and wheel arches. New part ids: 17 roof and pillars, 18 painted extras. Doors open, cabins are lined, dials and radio work, and there is a driver's-seat view.
 - **People.** Clothes have creases that follow each garment (`gen/humans/folds.py`), skin shows inside sleeves and collars, small holes from mesh simplification are gone, arms and fingers hang loosely.
+- **Controls rewritten** (`controls.js`): one-thumb driving, sprint in the stick, icon buttons that can be dragged to look, weapon tray, vibration, follow camera, full gamepad map. Cars have steering help, nitro, drift boosts and a hop (`arcade.js`); reckless driving and explosions feed one combo counter (`mayhem.js`).
+- **Police rewritten** (`police.js`, `chase.js`): witnesses who phone, a search circle, squad tactics, roadblocks, spike strips with real flat tyres, a helicopter with a searchlight, respray garages.
+- **Gadgets** (`gadgets.js`): magnet, gum bombs, spring boots, umbrella. **Helicopters** to fly (`heli.js`), one on Vice Beach and one at the airport.
+- New checks: `npm run feel` (handling numbers), `npm run touch` (real fingers and keys), `npm run chase` (police and gadgets).
 - **Fixed:** white dashes across the screen at night (a negative number in the headlight beam shader), traffic drivers sitting beside their seats, sunlight leaking into closed halls.
 - **Astra, note:** please do not edit `halls.js`, `homes.js`, `places.js` or `fun.js` without a line here first. Car models now come from the two scripts above, not from GLB files; a GLB still works for props. Tasks 1, 2, 4, 5, 12 and 14 are free.
 - **Unknown:** real frame rate on the phone and the PC (task 10).

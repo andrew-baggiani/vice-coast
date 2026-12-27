@@ -31,8 +31,14 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `render.js` | Sky, shadows, reflections, ambient occlusion, bloom, depth of field, grading |
 | `humans.js`, `motion.js`, `clips.js`, `folk/` | Characters: loading and faces; animation layers; motion clips; the models |
 | `boom.js`, `combat.js`, `guns.js` | Explosions and goo; weapons, lock-on aim, AI fighters; gun models |
-| `vehicles.js`, `automodels.js`, `autos.js`, `crumple.js` | Driving physics; car materials, painted detail, dials and doors; car models; crash damage |
-| `player.js`, `ai.js`, `beasts.js` | Miko's moves; townspeople, traffic, police; gators and flamingos |
+| `vehicles.js`, `automodels.js`, `autos.js`, `crumple.js` | Driving physics with steering help (`aid`), flat tyres (`puncture`); car materials, painted detail, dials and doors; car models; crash damage |
+| `arcade.js`, `mayhem.js` | What makes driving fun: nitro, drift boost, hop, air tricks, near misses; the combo counter that pays for all of it (`G.mayhem.add(name, points)`) |
+| `heli.js`, `helimesh.js` | Helicopter: model (`gen/heli.py`), painted livery and windows, flight, the police autopilot |
+| `controls.js` | All input: keyboard, mouse, gamepad, touch buttons and icons, weapon tray, vibration. Everything lands in `G.input` |
+| `police.js`, `chase.js` | Witnesses, sight, search circle, patrol car tactics; roadblocks, spike strips, helicopter unit, respray garages, helipads |
+| `gadgets.js` | Magnet, gum bombs, spring boots, umbrella |
+| `tips.js` | One-time hints |
+| `player.js`, `ai.js`, `beasts.js` | Miko's moves; townspeople and traffic; gators and flamingos |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
 | `fun.js` | Rides, clerks, robbery, talking, snacks, arcade, fishing, hoops, benches, photo mode |
@@ -67,6 +73,9 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - **A shop on the old plan:** call `room()` from a block builder. `fun.js` gives it a clerk, a till and a robbery by its `kind`.
 - **A poster:** draw it in `art.js`, then `C.art(name, x, y, z, w, h, yaw, { glow, in })`.
 - **Something to do:** `this.use(x, z, reach, title, detail, fn)` in `fun.js`.
+- **A crime:** `G.police.crime(amount, 'What happened')`. Under 1.15 it only counts if a witness finishes the phone call; pass a third argument of 1 to skip that.
+- **A touch button:** one line in `PADS` and one icon in `ICON` (`controls.js`), its place in `game.css` as `#pad .b-name`. Hold buttons set `G.input`, tap buttons call `action()` in `ui.js`.
+- **A gadget:** an entry in `GUNS` (`combat.js`) with `tool: 1`, its model in `gen/guns.py`, what it does in `use()` in `gadgets.js`.
 - **Damage a person:** `target.bullet(amount, dx, dy, dz, by, weapon)`; anything from the player is one hit. `blast(x, y, z, radius, power, by)` hits people, cars, props and animals.
 
 ## Budgets, measured 26 December
