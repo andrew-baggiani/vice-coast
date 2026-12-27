@@ -36,7 +36,7 @@ export const U = {
   uCloudS: { value: new THREE.Vector2(.57, 0) }, uNoise: { value: noiseTex() }, uLM: { value: blk }, uRefl: { value: blk }, uReflOn: { value: 0 }, uReflM: { value: new THREE.Matrix4() },
   uGround: { value: blk }, uDist: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk },
   uRoom: { value: new THREE.Vector4(1e5, 1e5, 1, 1) }, uRoomC: { value: new THREE.Color(1, .93, .82) }, // the shop you are near: centre x, z, half width, half depth, and its light
-  uGap: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uHall: { value: [0, 1].map(() => new THREE.Vector4()) }, uHallY: { value: new THREE.Vector2() }, uGapY: { value: new THREE.Vector3(.2, .2, .2) }, uRoomH: { value: 3.95 }, // door openings and see-through ground floors near the player
+  uGap: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uHall: { value: [0, 1].map(() => new THREE.Vector4()) }, uHallY: { value: new THREE.Vector2() }, uRoomD: { value: new THREE.Vector2(1, 0) }, uGapD: { value: [0, 1, 2].map(() => new THREE.Vector2(1, 0)) }, uHallD: { value: [0, 1].map(() => new THREE.Vector2(1, 0)) }, /* which way their fronts run */ uGapY: { value: new THREE.Vector3(.2, .2, .2) }, uRoomH: { value: 3.95 }, // door openings and see-through ground floors near the player
   uFS: { value: blk }, uFSM: { value: new THREE.Matrix4() }, uFSN: { value: new THREE.Vector4(0, 0, 1, 0) } // wide shadow map: texture, matrix, near-map window in its uv space (w = on)
 };
 import { avgGLSL } from './textures.js';
@@ -54,8 +54,8 @@ float farSh(vec3 p){if(uFSN.w<.5)return 1.;vec3 c=(uFSM*vec4(p+uSunDir*.9,1.)).x
 float cloudSh(vec3 p){if(uCloudS.y<.01)return 1.;vec2 q=(p.xz-uSunDir.xz/max(uSunDir.y,.35)*p.y)*.00118+uTime*vec2(.0017,.0007);float a=texture2D(uNoise,q).r*.62+texture2D(uNoise,q*3.1+.37).r*.30+.05;return 1.-uCloudS.y*smoothstep(uCloudS.x,uCloudS.x+.11,a);}
 float hash1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 worldUV(vec2 p){return (p-vec2(${WORLD.x0.toFixed(1)},${WORLD.z0.toFixed(1)}))/vec2(${WORLD.size.toFixed(1)},${WORLD.sz.toFixed(1)});}
-float inRoom(vec3 p){vec2 d=abs(p.xz-uRoom.xy);return step(d.x,abs(uRoom.z))*step(d.y,uRoom.w)*step(p.y,uRoomH+.28)*step(-.5,p.y);}
-vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.62+.12*n.y);if(near_<.5)return c;c*=.74;vec2 q=p.xz-uRoom.xy,e=abs(uRoom.zw);bool sw=uRoom.z<0.;if(sw){q=q.yx;e=e.yx;}float a=(fract((q.x+e.x-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-e.y*.42;vec3 L=vec3(-a,min(uRoomH-p.y,3.4),-b*sign(q.y+1e-4));if(sw)L=L.zyx;float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*5.4/(d2+1.5);}
+${VENICE ? 'uniform vec2 uRoomD;vec2 rl_(vec2 p){p-=uRoom.xy;return vec2(dot(p,uRoomD),dot(p,vec2(-uRoomD.y,uRoomD.x)));}' : ''}float inRoom(vec3 p){vec2 d=abs(${VENICE ? 'rl_(p.xz)' : 'p.xz-uRoom.xy'});return step(d.x,abs(uRoom.z))*step(d.y,uRoom.w)*step(p.y,uRoomH+.28)*step(-.5,p.y);}
+vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.62+.12*n.y);if(near_<.5)return c;c*=.74;c+=uRoomC*.34*max(-n.y,0.);${VENICE ? 'n=vec3(dot(n.xz,uRoomD),n.y,dot(n.xz,vec2(-uRoomD.y,uRoomD.x)));' : ''}vec2 q=${VENICE ? 'rl_(p.xz)' : 'p.xz-uRoom.xy'},e=abs(uRoom.zw);bool sw=uRoom.z<0.;if(sw){q=q.yx;e=e.yx;}float a=(fract((q.x+e.x-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-e.y*.42;vec3 L=vec3(-a,min(uRoomH-p.y,3.4),-b*sign(q.y+1e-4));if(sw)L=L.zyx;float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*5.4/(d2+1.5);}
 vec3 lampLight(vec3 p){vec3 l=texture2D(uLM,worldUV(p.xz)).rgb;l*=l*.4+.6;return l*uNight*exp(-max(p.y,0.)*.16)*3.1;}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);d/=max(L,1e-3);
  float hm=exp(-max(min(wp.y,cameraPosition.y),0.)/90.);float f=1.-exp(-pow(L*uFogD,1.35)*hm);

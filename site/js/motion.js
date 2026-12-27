@@ -66,7 +66,7 @@ function reach(R, e, x, y, z, w) {
 export const seatAt = S => [S.seat[0], S.hip - .55 * S.fig, S.seat[2] + (S.hz ?? -.04) + .26 * S.fig];
 export const feetIn = S => (w, go) => { const o = seatAt(S), k = S.fig; for (const [e, q] of [['fl', -.10], ['fr', .10]]) go(e, q, (S.hip - .30 - o[1]) / k, (S.seat[2] + .48 - o[2]) / k); };
 export const wheelGrip = (S, turn) => (w, go) => {
-  const o = seatAt(S), k = S.fig, at = (e, x, y, z) => go(e, (x - o[0]) / k, (y - o[1]) / k, (z - o[2]) / k); if (S.moto) { const r = clamp(turn() * .35, -.4, .4), c = Math.cos(r), s = Math.sin(r); for (const [e, q] of [['hl', 1], ['hr', -1]]) at(e, q * .345 * c, 1.03, .335 - q * .345 * s); at('fl', .20, .40, -.02); at('fr', -.20, .40, -.02); return; }
+  const o = seatAt(S), k = S.fig, at = (e, x, y, z) => go(e, (x - o[0]) / k, (y - o[1]) / k, (z - o[2]) / k); if (S.moto || S.ride) { const r = clamp(turn() * .35, -.4, .4), c = Math.cos(r), s = Math.sin(r), [fx, fy] = S.ride ? [.40, .27] : [.20, .40]; for (const [e, q] of [['hl', 1], ['hr', -1]]) at(e, q * .345 * c, 1.03, .335 - q * .345 * s); at('fl', fx, fy, -.02); at('fr', -fx, fy, -.02); return; }
   const r = clamp(turn(), -1.5, 1.5), c = Math.cos(.38), s = Math.sin(.38); for (const [e, a] of [['hl', 1.08], ['hr', -1.08]]) { const f = a - r * .8, u = Math.sin(f) * .165, v = Math.cos(f) * .165; at(e, S.seat[0] + u * 1.12, S.hip + (S.wy ?? .255) + v * c - .035, S.seat[2] + .40 + v * s - .075); } at('fl', S.seat[0] + .14, S.hip - .30, S.seat[2] + .50); at('fr', S.seat[0] - .10, S.hip - .30, S.seat[2] + .54);
 };
 // forward kinematics straight into the matrices the graphics card reads

@@ -19,7 +19,7 @@ export class Police {
       if (o.cop) { if (G.heat > 0 || v > 9) this.crime(.35, 'Hit a patrol car', 1); } else if (o.traffic && v > 9) this.crime(.28, 'Hit and run');
       if (o.traffic && o.ai) o.ai.scared = 5;
     });
-    on('steal', c => { if (c.owned || c.mine) return; if (c.traffic) this.crime(.7, 'Car taken'); else if (c.S.heli) this.crime(.9, 'Helicopter taken'); else if (R() < .35) { this.crime(.4, 'Car alarm'); Audio.fx('caralarm', .5, { x: c.x, z: c.z, ref: 16 }); } });
+    on('steal', c => { if (c.owned || c.mine) return; if (c.traffic) this.crime(.7, 'Car taken'); else if (c.S.heli) this.crime(.9, 'Helicopter taken'); else if (c.S.boat) { if (c.river) this.crime(.55, 'Boat taken'); } else if (R() < .35) { this.crime(.4, 'Car alarm'); Audio.fx('caralarm', .5, { x: c.x, z: c.z, ref: 16 }); } });
   }
   // ---- crimes and witnesses. Small crimes only count if somebody sees them and finishes the phone call.
   crime(k, why, sure) {
