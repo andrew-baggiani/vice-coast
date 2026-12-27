@@ -1,6 +1,7 @@
 // Vice Coast: layout, terrain, districts, props, colliders, street-light map.
 import { north, northDist, tube } from './north.js'; import { strip, room } from './shops.js'; import { atlas, rect } from './art.js'; import { dress } from './street.js'; import { THREE, WORLD, U, mat, GL_BUMP, GL_COMMON, GL_MAT, clamp, lerp, sstep, rng, pick, lin } from './core.js';
 import { trim } from './trim.js'; import { LAND, lay, layDisc } from './turf.js'; import { verge } from './verge.js';
+let V = null; export const setTown = v => { V = v; }; // the other town, when it is the one that is loaded: venice/land.js
 export const P = 90, RX = i => -315 + 90 * i, RZ = j => -360 + 90 * j, NX = 7, NZ = 8, J0 = -8, HW = 8, SEA = -1.0, ZN = RZ(J0) - 8; // rows J0..NZ, north edge at ZN
 const SW = [[-318, -180], [-400, -192], [-470, -125], [-540, -62], [-562, 40], [-505, 112], [-420, 132], [-370, 104], [-318, 90]];
 const spaced = (pts, n) => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1]))).getSpacedPoints(n).map(p => [p.x, p.z]);
@@ -8,7 +9,7 @@ export const swampPath = spaced(SW, 180);
 // country roads: the old swamp loop, Gator Loop out west, the airport road and the pier drive
 export const PATHS = [swampPath, spaced([[-562, 40], [-640, 66], [-735, 22], [-835, 58], [-905, -40], [-880, -170], [-790, -250], [-765, -350], [-800, -455]], 150), spaced([[-470, -125], [-486, -225], [-560, -300], [-665, -322], [-765, -350]], 96), spaced([[-800, -455], [-720, -520], [-600, -548], [-470, -600], [-400, -628], [-318, -630]], 116)];
 const PH = new Map(); for (const L of PATHS) for (const p of L) { const k = (Math.floor(p[0] / 24) + 500) * 4096 + Math.floor(p[1] / 24) + 500; (PH.get(k) || PH.set(k, []).get(k)).push(p); }
-export const distSwamp = (x, z) => { if (x > -290) return 99; let m = 576; const a = Math.floor(x / 24) + 500, b = Math.floor(z / 24) + 500; for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const g = PH.get(i * 4096 + j); if (g) for (const p of g) { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < m) m = d; } } return m < 576 ? Math.sqrt(m) : 99; };
+export const distSwamp = (x, z) => { if (V || x > -290) return 99; let m = 576; const a = Math.floor(x / 24) + 500, b = Math.floor(z / 24) + 500; for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const g = PH.get(i * 4096 + j); if (g) for (const p of g) { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < m) m = d; } } return m < 576 ? Math.sqrt(m) : 99; };
 const eastEdge = z => lerp(392 + 5 * Math.sin(z * .031) + 3 * Math.sin(z * .083 + 1), 337, Math.max(sstep(225, 262, z), sstep(-1062, -1092, z)));
 const hn = (x, z) => Math.sin(x * .071 + 1.3 * Math.sin(z * .043)) * .5 + Math.sin(z * .083 + 1.7 * Math.sin(x * .037 + 2)) * .5; // cheap smooth noise
 export const ISLE = { x: 700, z: -90, r: 122 };
@@ -21,28 +22,40 @@ function land(x, z) { // signed distance to shore (neg inside) + beachness
 export const BR = { x0: 322, x1: 646, z: -90, hw: 8.4 };
 export const deckY = x => { const t = clamp((x - 338) / 262); return .02 + 8.5 * Math.sin(Math.PI * t) ** 2; };
 export function terrain(x, z) {
+  if (V) return V.terrain(x, z);
   if (x > -316 && x < 330 && z > ZN + 6 && z < 362) return 0;
   const [d, b] = land(x, z); const s = d < 0 ? 0 : -Math.min(6, d * 7), t = clamp((d + 46) / 46), bh = d < 0 ? -1.3 * t * t : -1.3 - Math.min(d * .085, 5); let h = lerp(s, bh, b);
   if (x < -326 && d < 0 && z > -470) { const n = hn(x, z), r = distSwamp(x, z); h = Math.min(h, -2.1 * sstep(.12, .55, n) * sstep(7, 17, r) * sstep(-326, -350, x) * sstep(-470, -430, z)); }
   return h;
 }
-export const inBlock = (x, z) => { const i = Math.floor((x + 315) / P), j = Math.floor((z + 360) / P); if (i < 0 || j < J0 || i >= NX || j >= NZ) return x > 323 && x < 335 && z > ZN && z < 368 && Math.abs(z + 90) > 8.4; const u = x + 315 - i * P, v = z + 360 - j * P; return u > HW && u < P - HW && v > HW && v < P - HW; };
-export const onRoad = (x, z, m = 0) => { if (x < -323 || x > 323 || z < ZN || z > 368) return distSwamp(x, z) < 7 + m; const a = Math.abs((x + 315) / P - Math.round((x + 315) / P)) * P, b = Math.abs((z + 360) / P - Math.round((z + 360) / P)) * P; return a < HW + m || b < HW + m; };
+export const inBlock = (x, z) => { if (V) return V.raised(x, z) > 0; const i = Math.floor((x + 315) / P), j = Math.floor((z + 360) / P); if (i < 0 || j < J0 || i >= NX || j >= NZ) return x > 323 && x < 335 && z > ZN && z < 368 && Math.abs(z + 90) > 8.4; const u = x + 315 - i * P, v = z + 360 - j * P; return u > HW && u < P - HW && v > HW && v < P - HW; };
+export const onRoad = (x, z, m = 0) => { if (V) return V.road(x, z) < m; if (x < -323 || x > 323 || z < ZN || z > 368) return distSwamp(x, z) < 7 + m; const a = Math.abs((x + 315) / P - Math.round((x + 315) / P)) * P, b = Math.abs((z + 360) / P - Math.round((z + 360) / P)) * P; return a < HW + m || b < HW + m; };
 export const RAMPS = [];
 // ---- colliders in a spatial hash
 const CS = 24, grid = new Map(), key = (i, j) => i * 4096 + j;
 export function addCol(x0, x1, z0, z1, y1, o = {}) { const c = { x0, x1, z0, z1, y1, y0: o.y0 || 0, ...o }; for (let i = Math.floor(x0 / CS); i <= Math.floor(x1 / CS); i++)for (let j = Math.floor(z0 / CS); j <= Math.floor(z1 / CS); j++) { const k = key(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(c); } return c; }
+// the same for a box turned by a (own frame: x' = x cos a - z sin a, z' = x sin a + z cos a)
+export function addObb(cx, cz, w, d, a, y1, o = {}) { const cs = Math.cos(a), sn = Math.sin(a), hw = w / 2, hd = d / 2, X = Math.abs(cs) * hw + Math.abs(sn) * hd, Zz = Math.abs(sn) * hw + Math.abs(cs) * hd; return addCol(cx - X, cx + X, cz - Zz, cz + Zz, y1, { ...o, cx, cz, hw, hd, cs, sn, ang: a }); }
+// how a circle meets a collider: outward normal, distance from the surface (negative inside) and the point on the surface. Null when they are apart
+const HIT = { nx: 0, nz: 0, d: 0, x: 0, z: 0 };
+export function touch(c, x, z, r) {
+  const t = c.cs !== undefined; let u = x, v = z, x0 = c.x0, x1 = c.x1, z0 = c.z0, z1 = c.z1; if (t) { const dx = x - c.cx, dz = z - c.cz; u = dx * c.cs + dz * c.sn; v = dz * c.cs - dx * c.sn; x0 = -c.hw; x1 = c.hw; z0 = -c.hd; z1 = c.hd; }
+  let a = u < x0 ? x0 : u > x1 ? x1 : u, b = v < z0 ? z0 : v > z1 ? z1 : v, nx = u - a, nz = v - b, d = Math.hypot(nx, nz); if (d >= r) return null;
+  if (d < 1e-4) { const p = u - x0, q = x1 - u, e = v - z0, f = z1 - v, m = Math.min(p, q, e, f); nx = nz = 0; if (m == p) { nx = -1; a = x0; } else if (m == q) { nx = 1; a = x1; } else if (m == e) { nz = -1; b = z0; } else { nz = 1; b = z1; } d = -m; } else { nx /= d; nz /= d; }
+  if (t) { HIT.nx = nx * c.cs - nz * c.sn; HIT.nz = nx * c.sn + nz * c.cs; HIT.x = c.cx + a * c.cs - b * c.sn; HIT.z = c.cz + a * c.sn + b * c.cs; } else { HIT.nx = nx; HIT.nz = nz; HIT.x = a; HIT.z = b; } HIT.d = d; return HIT;
+}
+export const corners = c => c.cs === undefined ? [[c.x0, c.z0], [c.x1, c.z0], [c.x0, c.z1], [c.x1, c.z1]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => [c.cx + i * c.hw * c.cs - j * c.hd * c.sn, c.cz + i * c.hw * c.sn + j * c.hd * c.cs]);
 export function delCol(c) { for (let i = Math.floor(c.x0 / CS); i <= Math.floor(c.x1 / CS); i++) for (let j = Math.floor(c.z0 / CS); j <= Math.floor(c.z1 / CS); j++) { const g = grid.get(key(i, j)), k = g ? g.indexOf(c) : -1; if (k >= 0) g.splice(k, 1); } }
-const seen = []; export function near(x, z, r = 3) { seen.length = 0; const a = Math.floor((x - r) / CS), b = Math.floor((x + r) / CS), c = Math.floor((z - r) / CS), d = Math.floor((z + r) / CS); for (let i = a; i <= b; i++)for (let j = c; j <= d; j++) { const g = grid.get(key(i, j)); if (g) for (const q of g) if ((!q.hollow || near.car && q.hollow < 2) && x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r && !seen.includes(q)) seen.push(q); } return seen; }
+const seen = []; export function near(x, z, r = 3) { seen.length = 0; const a = Math.floor((x - r) / CS), b = Math.floor((x + r) / CS), c = Math.floor((z - r) / CS), d = Math.floor((z + r) / CS); for (let i = a; i <= b; i++)for (let j = c; j <= d; j++) { const g = grid.get(key(i, j)); if (g) for (const q of g) if ((!q.hollow || near.car && q.hollow < 2) && x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r && (q.cs === undefined || Math.abs((x - q.cx) * q.cs + (z - q.cz) * q.sn) < q.hw + r && Math.abs((z - q.cz) * q.cs - (x - q.cx) * q.sn) < q.hd + r) && !seen.includes(q)) seen.push(q); } return seen; }
 export function groundH(x, z, y = 0, step = .55) {
-  let h = terrain(x, z); if (inBlock(x, z)) h = .15;
-  if (Math.abs(z - BR.z) < BR.hw && x > BR.x0 && x < BR.x1) { const d = deckY(x); if (y > d - 1.6) h = Math.max(h, d); }
+  let h; if (V) h = V.floor(x, z, y); else { h = terrain(x, z); if (inBlock(x, z)) h = .15; }
+  if (!V && Math.abs(z - BR.z) < BR.hw && x > BR.x0 && x < BR.x1) { const d = deckY(x); if (y > d - 1.6) h = Math.max(h, d); }
   for (const r of RAMPS) { const c = Math.cos(r.a), s = Math.sin(r.a), dx = x - r.x, dz = z - r.z, u = dx * s + dz * c, v = dx * c - dz * s; if (Math.abs(v) < r.w / 2 && u > -r.l / 2 && u < r.l / 2) { const q = r.y + (u / r.l + .5) ** 1.35 * r.h; if (y > q - 1.1) h = Math.max(h, q); } }
   if (step > 0) for (const c of near(x, z, 0)) if (c.y1 <= y + step && c.y1 > h && !c.nofloor) h = c.y1;
   return h;
 }
 export function rayBlock(ox, oy, oz, dx, dy, dz, L) { // nearest hit distance vs colliders
-  let best = L; const n = Math.ceil(L / 8) + 1, tested = new Set(); for (let k = 0; k <= n; k++) { const t = L * k / n; for (const c of [...near(ox + dx * t, oz + dz * t, 6)]) { if (tested.has(c)) continue; tested.add(c); if (c.thin) continue; let a = 0, b = best; const S = (o, d, lo, hi) => { if (Math.abs(d) < 1e-6) return o > lo && o < hi; let p = (lo - o) / d, q = (hi - o) / d; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); b = Math.min(b, q); return a <= b; }; const m = .25; if (S(ox, dx, c.x0 - m, c.x1 + m) && S(oz, dz, c.z0 - m, c.z1 + m) && S(oy, dy, c.y0 - m, c.y1 + m) && a < best && a > 0) best = a; } } return best;
+  let best = L; const n = Math.ceil(L / 8) + 1, tested = new Set(); for (let k = 0; k <= n; k++) { const t = L * k / n; for (const c of [...near(ox + dx * t, oz + dz * t, 6)]) { if (tested.has(c)) continue; tested.add(c); if (c.thin) continue; let a = 0, b = best; const S = (o, d, lo, hi) => { if (Math.abs(d) < 1e-6) return o > lo && o < hi; let p = (lo - o) / d, q = (hi - o) / d; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); b = Math.min(b, q); return a <= b; }; const m = .25, t_ = c.cs !== undefined, X = ox - c.cx, Zz = oz - c.cz; if ((t_ ? S(X * c.cs + Zz * c.sn, dx * c.cs + dz * c.sn, -c.hw - m, c.hw + m) && S(Zz * c.cs - X * c.sn, dz * c.cs - dx * c.sn, -c.hd - m, c.hd + m) : S(ox, dx, c.x0 - m, c.x1 + m) && S(oz, dz, c.z0 - m, c.z1 + m)) && S(oy, dy, c.y0 - m, c.y1 + m) && a < best && a > 0) best = a; } } return best;
 }
 // a safety rail round the top of a tower: posts, two bars and something to lean on
 export function railing(C, x, z, r, y, n = 18, col = '#e9ecec') { for (let k = 0; k < n; k++) { const a = k / n * 6.2832, b = (k + 1) / n * 6.2832, p = [x + Math.sin(a) * r, z + Math.cos(a) * r], q = [x + Math.sin(b) * r, z + Math.cos(b) * r]; C.cyl(p[0], y, p[1], .03, 1.05, col, 3, { n: 6 }); for (const h of [.55, 1.03]) tube(C, [p[0], y + h, p[1]], [q[0], y + h, q[1]], .025, col, 3, 5); const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, w = Math.max(.08, Math.abs(p[0] - q[0]) / 2), d = Math.max(.08, Math.abs(p[1] - q[1]) / 2); addCol(mx - w, mx + w, mz - d, mz + d, y + 1.05, { y0: y, nofloor: 1, thin: 1 }); } }

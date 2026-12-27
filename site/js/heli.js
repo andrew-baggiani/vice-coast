@@ -1,6 +1,6 @@
 // Helicopters: a smooth closed skin with windows, doors and livery painted on at start-up, the flight model, and the autopilot the police use.
 import { THREE, U, mat, unpack, paint, clamp, lerp, damp, dampAng, wrap, sstep } from './core.js';
-import D from './helimesh.js'; import { G } from './state.js'; import { groundH, near, rayBlock, terrain, SEA } from './world.js'; import { Audio } from './audio.js'; import { blast } from './crumple.js';
+import D from './helimesh.js'; import { G } from './state.js'; import { groundH, near, touch, rayBlock, terrain, SEA } from './world.js'; import { Audio } from './audio.js'; import { blast } from './crumple.js';
 const Z0 = -6.5, Z1 = 2.6, Y0 = .5, Y1 = 3.3, PX = 225, W = Math.round((Z1 - Z0) * PX), H = Math.round((Y1 - Y0) * PX), GR = 9.8;
 export const HELI = { hip: 1.26, fig: .95, name: 'Skimmer 6', cls: 'Helicopter', price: 60000, heli: 1, top: 50, acc: 9, grip: 1, mass: 2.4, seat: [.42, 1, .12], col: '#ff5fa2', stripe: '#ffffff' };
 
@@ -63,7 +63,7 @@ export function flyStep(c, dt) {
 }
 const DARK = new THREE.Color(.10, .095, .10), PTS = [[0, -5.7, .5], [0, -3.4, .5], [0, 0, 1.1], [0, 1.6, .9]];
 function walls(c) { // hull and tail against buildings, then the rotor tips
-  const s = Math.sin(c.yaw), k = Math.cos(c.yaw); const hit = (px, pz, r, y0, y1, tip) => { for (const b of near(px, pz, r)) { if (b.thin || b.y1 < c.y + y0 || b.y0 > c.y + y1) continue; const nx = clamp(px, b.x0, b.x1), nz = clamp(pz, b.z0, b.z1); let dx = px - nx, dz = pz - nz, d = Math.hypot(dx, dz); if (d >= r) continue; if (d < 1e-4) { const e = [px - b.x0, b.x1 - px, pz - b.z0, b.z1 - pz], m = Math.min(...e), i = e.indexOf(m); dx = [-1, 1, 0, 0][i]; dz = [0, 0, -1, 1][i]; d = -m; } else { dx /= d; dz /= d; } c.x += dx * (r - d); c.z += dz * (r - d); px += dx * (r - d); pz += dz * (r - d); const vn = c.vx * dx + c.vz * dz; if (vn < 0) { c.vx -= dx * vn * 1.35; c.vz -= dz * vn * 1.35; if (c.hp > 0 && !c.blown && -vn > (tip ? 3 : 4) && !((c.hT || 0) > G.t)) { c.hT = G.t + .25; Audio.crash(-vn, nx, nz); G.fx.spark(nx, c.y + (tip ? 3 : 1.4), nz, 14); c.damage((-vn - 2) * (tip ? 3.2 : 4)); if (c.player) G.shake = Math.max(G.shake || 0, .6); } } } };
+  const s = Math.sin(c.yaw), k = Math.cos(c.yaw); const hit = (px, pz, r, y0, y1, tip) => { for (const b of near(px, pz, r)) { if (b.thin || b.y1 < c.y + y0 || b.y0 > c.y + y1) continue; const h = touch(b, px, pz, r); if (!h) continue; const { nx: dx, nz: dz, d, x: nx, z: nz } = h; c.x += dx * (r - d); c.z += dz * (r - d); px += dx * (r - d); pz += dz * (r - d); const vn = c.vx * dx + c.vz * dz; if (vn < 0) { c.vx -= dx * vn * 1.35; c.vz -= dz * vn * 1.35; if (c.hp > 0 && !c.blown && -vn > (tip ? 3 : 4) && !((c.hT || 0) > G.t)) { c.hT = G.t + .25; Audio.crash(-vn, nx, nz); G.fx.spark(nx, c.y + (tip ? 3 : 1.4), nz, 14); c.damage((-vn - 2) * (tip ? 3.2 : 4)); if (c.player) G.shake = Math.max(G.shake || 0, .6); } } } };
   for (const [x, z, r] of PTS) hit(c.x + s * z + k * x, c.z + k * z - s * x, r, .4, 2.4, 0); if ((c.rs || 0) > .3) hit(c.x - s * .3, c.z - k * .3, 4.2, 2.7, 3.3, 1);
 }
 function autopilot(c, A, g, dt) { // A: { x, y, z, face } where to be and what to look at
