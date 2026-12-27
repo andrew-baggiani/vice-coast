@@ -156,7 +156,16 @@ def tower():
     box(0, 4.67, -0.35, 4.56, 0.065, 3.77, white, -0.07)
     buoy(1.48, 2.96, 2.09, 0.35)
     rod((-1, 4.8, -0.6), (-1, 6.5, -0.6), 0.04, metal)
-    box(-0.38, 6.18, -0.6, 1.22, 0.58, 0.045, gold)
+    # Folded signal flag and two rescue cans on the seaward rail.
+    for i, offset in enumerate([0, 0.11, 0.055, -0.025]):
+        box(-0.85 + i * 0.3, 6.18 - 0.035 * i, -0.6 + offset, 0.31, 0.55, 0.13, gold)
+    for x in (-1.67, -1.27):
+        box(x, 2.94, 2.09, 0.29, 0.88, 0.18, red)
+        box(x, 2.96, 2.19, 0.3, 0.11, 0.03, white)
+        box(x, 3.4, 2.08, 0.11, 0.16, 0.12, dark)
+    for side in (-1, 1):
+        box(1.63 * side, 4.09, -0.48, 0.1, 1.19, 0.085, white)
+        box(1.68 * side, 3.52, -0.48, 0.19, 0.08, 2.76, white)
     for w, h in [(1, 0.22), (0.22, 0.8)]:
         box(0, 2.99, 0.844, w, h, 0.06, white)
 
@@ -209,6 +218,17 @@ def yacht():
     box(0, 6.94, -2, 0.14, 0.14, 0.14, lamp)
     box(0, 1.02, -7.42, 3.76, 0.14, 0.92, plank)
     buoy(1.6, 1.74, -6.65, 0.36)
+    # Foredeck cushions, radar bar, running lights and hanging fenders.
+    for side in (-1, 1):
+        box(0.62 * side, 1.68, 4.67, 1.14, 0.24, 2.03, white, -0.07)
+        box(0.62 * side, 1.86, 3.88, 1.1, 0.18, 0.37, teal)
+        box(2.08 * side, 3.46, 1.14, 0.15, 0.12, 0.36, red if side > 0 else teal)
+        for z in (-4.2, -1.6):
+            x = side * 2.43
+            rod((x, 0.56, z), (x, 1.35, z), 0.14, white)
+            rod((x, 1.35, z), (side * 2.34, 2.02, z), 0.022, dark, 5)
+            rod((x, 0.69, z), (x, 0.8, z), 0.145, teal)
+    box(0, 6.01, -2, 2.05, 0.13, 0.21, white)
 
 
 def truck():
@@ -242,6 +262,15 @@ def truck():
         )
     for i in range(5):
         box(1.26, 2.44 - i * 0.17, -2.14, 0.04, 0.053, 0.67 - 0.065 * (i % 3), white)
+    # Service-window frame, sliding panes and under-awning lighting.
+    for z in (-2.72, -1.6, 0.93):
+        box(1.26, 2.14, z, 0.09, 1.21, 0.07, metal)
+    box(1.26, 2.66, -0.34, 0.06, 0.12, 2.5, teal)
+    for z in (-1.22, -0.36, 0.52):
+        box(1.61, 2.74, z, 0.16, 0.09, 0.48, lamp)
+    for side in (-1, 1):
+        box(side * 1.08, 1.15, -3.19, 0.14, 0.46, 0.1, red)
+        box(side * 1.21, 1.75, 2.05, 0.06, 0.07, 0.27, metal)
     # Roof taco with twin shells and a scalloped lettuce edge.
     for s in (-1, 1):
         arc = [
@@ -293,6 +322,17 @@ def shack():
             0.62,
             wood,
         )
+    # Support the steps over the water, and dress the porch with a bait lamp.
+    for x in (-2.11, -0.75):
+        box(x, -1.2, 4.94, 0.16, 2.7, 0.16, wood)
+        rod((x, 0.08, 5.08), (x, 1.1, 3.45), 0.09, wood, 4)
+    box(-1.04, 2.21, 1.93, 0.11, 0.11, 0.09, metal)
+    rod((-0.39, 3.35, 2.29), (-0.39, 3.94, 2.29), 0.035, dark)
+    rod((-0.39, 3.06, 2.29), (-0.39, 3.37, 2.29), 0.13, lamp)
+    box(-0.39, 3.39, 2.29, 0.43, 0.08, 0.43, dark)
+    for x in (0.02, 2.48):
+        for j in range(6):
+            box(x, 2.2 + j * 0.19, 1.84, 0.37, 0.15, 0.1, white, 0.27)
     buoy(3.16, 2.36, 3.08, 0.46)
     rod((-2.4, 1.2, 2.94), (-3.02, 5.9, 3.8), 0.04, dark)
 
