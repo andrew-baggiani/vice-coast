@@ -28,7 +28,8 @@
 - **Buildings:** tropical paint, pilasters, cornices, striped awnings, flower boxes, blade signs, fire escapes (`trim.js`); sunset murals on port sheds and blank shop walls; clearer tower glass.
 - **Street life** (`verge.js`): flowering trees, beds, cafés people sit at, flags, scooters, lamp banners, festoon lights and bunting. Beach: parasols in three colours, towels, coolers, boards, cabanas. Swamp: more trees, reeds, lily pads. Grass grows round the camera (`turf.js`).
 - **Light:** warmer sun on diagonals, cleaner shade, cloud shade, reflections that contain a city, turquoise sea, streets that shine at night.
-- **Cheaper than before:** each plant is one draw instead of two, and reflections skip far things. Dusk downtown went from 889 to about 630 draw calls while showing far more.
+- **Cost:** each plant is one draw instead of two, far lamps drop their banners, and reflections skip far things. Dusk downtown went from 889 to about 640 draw calls with the same two million triangles. The heaviest views on High have about a third more triangles than before. Pixel cost is not known until somebody reads the frame rate on a real device (task 10).
+- **Cars go through trees** (`fell()` in `nature.js`, `timber()` in `vehicles.js`): fast enough, a tree topples, sheds its blossom and grows back a minute later. Motorbikes still crash.
 - **Starting level** comes from the graphics chip (`device.js`): strong phones start on High, a recent RTX or RX card on Ultra. Old saves that never chose a level move over once.
 - **Astra, note:** task 5 is done, task 17 is new and yours if you want it. Tasks 1, 2, 4, 12, 14, 15, 16 are still free. Please branch from the current `origin/main`.
 
