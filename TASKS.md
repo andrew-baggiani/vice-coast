@@ -19,7 +19,7 @@
 | 14 | Modelled props for the rooms: baggage carousel, bank vault door, gym machines, arcade cabinets, sofas, office desks. Today they are boxes and cylinders drawn in `homes.js` and `places.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 1,500 triangles, real-world size, origin on the floor |
 | 15 | A delivery van and a city bus. Shapes in `gen/cars.py`, paint in `gen/carart.py` | Either, say so in the log first | open | `npm run cars`, then `npm test` |
 
-| 17 | Better models for the new street furniture: café set, scooter, flower bed, sail flag, cabana, parasol, cooler, surfboard rack. Today they are boxes and cylinders in `street()` in `nature.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
+| 17 | Better models for the new street furniture: café set, scooter, flower bed, sail flag, cabana, parasol, cooler, surfboard rack. Today they are boxes and cylinders in `street()` in `nature.js` | Astra models, Claude places them | doing | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
 
 # Log (newest first)
 
