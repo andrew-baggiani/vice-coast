@@ -9,7 +9,7 @@ Vice Coast's story, characters, city, vehicles, weapons, effects, music and code
 | Skeleton and skin weights | MPFB2, MakeHuman community | CC0 1.0 assets |
 | Motion clips | Quaternius, Universal Animation Library 1 and 2 | CC0 1.0 |
 | Ground and wall surfaces, wall stains, grass blades, bark | ambientCG (list in `site/tex/CREDITS.txt`) | CC0 1.0 |
-| Scanned trees, street furniture, what stands in shop windows, clouds | Poly Haven (list in `site/tex/CREDITS.txt`), fetched through the public mirrors of github.com/zuujis-cc0 | CC0 1.0 |
+| Scanned trees, street furniture, furniture in the rooms, what stands in shop windows, clouds | Poly Haven (list in `site/tex/CREDITS.txt`), fetched through the public mirrors of github.com/zuujis-cc0 | CC0 1.0 |
 | Voices | Kokoro 82M text to speech, stock voices | Apache 2.0 |
 | Sound effects | Made for this game with ElevenLabs, on Andrew's paid plan | ElevenLabs sound effects terms: fine inside the game, commercial use included, but not to be taken out and shared as loose sounds or a sound library |
 | 3D engine | three.js 0.180 | MIT |

@@ -21,10 +21,16 @@
 
 | 17 | Better models for what is still boxes and cylinders in `street()` in `nature.js`: scooter, sail flag, cabana, parasol, cooler, surfboard rack (café sets, benches, bins, crates, planters, hydrants, signals and lamps are done) | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
 | 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | open | Fits beside the scanned street furniture in a close-up |
-| 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | in progress | Every room looks like the ones behind the shop windows |
+| 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | done | Every room looks like the ones behind the shop windows |
 | 20 | Venice, Florida as a second place, from the real street map | Claude | in progress | Drive the island's real streets, travel both ways |
 
 # Log (newest first)
+
+**2026-12-27, Claude (tenth session): furnished rooms, and a second town on the way.** On `main`.
+- Every room you can walk into has scanned furniture (73 pieces in `site/js/scan/furn.js`), soft shadows where things touch the floor and stronger lamp light. Guns and tools have worn metal colours, the screen lettering and buttons are plainer.
+- Walls may stand at any angle now: `addObb()` in `world.js` adds a turned collider, `touch()` tells how a circle meets any collider. Please use `touch()` instead of reading `x0..z1` by hand.
+- `npm test`, `npm run roads` and `npm run doors` (all 610) pass. The bot's tail mission ran out of time once and passed every repeat; if you see that too, note the seed of the street it stops in.
+- In progress on `claude/real`: Venice, Florida as a second place (task 20), built from the real street map in `site/js/venice/`. Please leave that folder to me for now.
 
 **2026-12-27, Claude (ninth session): from toy town to real town.** On `main`. Read "The look" in `HANDOFF.md` before you touch anything visible.
 - Andrew: "Looks too close to roblox." The direction is now realistic, much closer to a modern open-world game. The violence stays a cartoon: people burst into goo and stuffing.
