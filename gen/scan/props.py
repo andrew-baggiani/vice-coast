@@ -39,6 +39,10 @@ def img_of(sock):
 def px(im, n): return np.asarray(Image.open(bpy.path.abspath(im.filepath)).convert('RGB').resize((n, n), Image.LANCZOS))
 def put(dst, a, x, y, n, b=4): # shrink a little and stretch the rim outwards, so neighbours never bleed in
     q = np.asarray(Image.fromarray(a).resize((n - 2 * b, n - 2 * b), Image.LANCZOS)); dst[y:y + n, x:x + n] = np.pad(q, ((b, b), (b, b), (0, 0)), mode='edge')
+TINT = None # (colour, strength): re-dye dark leather or stained wood; the pattern of light and dark stays
+def dye(col):
+    if not TINT: return col
+    a = lin(col / 255.); l = (a @ [.2126, .7152, .0722])[..., None]; m = max(float(np.percentile(l, 70)), .002); t = lin(np.array([int(TINT[0][i:i + 2], 16) for i in (1, 3, 5)]) / 255.); return (np.clip(srgb(a * (1 - TINT[1]) + np.clip(l / m, 0, 2.2) ** .75 * t * TINT[1]), 0, 1) * 255).astype('u1')
 def cell(mat, n, pack):
     k = mat.name.split('.')[0]
     if k in cells: return cells[k]
@@ -51,9 +55,10 @@ def cell(mat, n, pack):
             else: print('   no shade layer in', k)
             nr[..., 2] = ar[..., 1]
         if nm: nr[..., :2] = px(nm, n * 2)[..., :2]
+    if c is not None: col = dye(col)
     x, y = pack.get(n); b = 4 if n > 64 else 2; put(sheet, col, x, y, n, b); put(nsheet, nr, x, y, n, b); cells[k] = (x + b, y + b, n - 2 * b, kind); return cells[k]
 def convert(name, pack):
-    f, tris, n, o = P[name]; reset(); L = [q for q in load(Z + f) if q.type == 'MESH' and (not o.get('only') or q.name.split('.')[0] in o['only'])]
+    global TINT; f, tris, n, o = P[name]; TINT = o.get('tint'); reset(); L = [q for q in load(Z + f) if q.type == 'MESH' and (not o.get('only') or q.name.split('.')[0] in o['only'])]
     if not L: raise SystemExit(name + ': nothing left of ' + str(o))
     total = sum(len(q.data.polygons) for q in L)
     if o.get('lid'):
@@ -65,9 +70,10 @@ def convert(name, pack):
     ob = L[0]; bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004)
     if o.get('cut'): pass
     bm.to_mesh(ob.data); bm.free(); r = tris / max(1, sum(len(p.vertices) - 2 for p in ob.data.polygons))
+    if ob.data.shape_keys: ob.shape_key_clear()
     if r < 1: md = ob.modifiers.new('d', 'DECIMATE'); md.ratio = r; bpy.ops.object.modifier_apply(modifier='d')
     me = ob.data; me.shade_smooth() if hasattr(me, 'shade_smooth') else None; me.set_sharp_from_angle(angle=.7); me.calc_loop_triangles(); T = me.loop_triangles; cn = np.array([c.vector[:] for c in me.corner_normals]); co = np.array([v.co[:] for v in me.vertices]); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].uv.foreach_get('vector', uv); uv = uv.reshape(-1, 2)
-    mc = [cell(m, n, pack) for m in me.materials]; lo, hi = co.min(0), co.max(0); base = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]) if not o.get('raw') else np.zeros(3); seen, X, Y, W, K, Ix = {}, [], [], [], [], []; wrap = 0
+    ar = np.bincount([t.material_index for t in T], [t.area for t in T], len(me.materials)); big = ar.max() * .35 if o.get('share') else 0; mc = [cell(m, n if a_ >= big else n // 2, pack) for m, a_ in zip(me.materials, ar)]; lo, hi = co.min(0), co.max(0); base = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]) if not o.get('raw') else np.zeros(3); seen, X, Y, W, K, Ix = {}, [], [], [], [], []; wrap = 0
     for t in T:
         x, y, s, kd = mc[t.material_index]; u = uv[list(t.loops)]; sh = np.floor(u.mean(0)); u = u - sh; wrap += (u.min() < -.02 or u.max() > 1.02); u = np.clip(u, 0, 1)
         for q in range(3):

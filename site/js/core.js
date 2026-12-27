@@ -54,7 +54,7 @@ float cloudSh(vec3 p){if(uCloudS.y<.01)return 1.;vec2 q=(p.xz-uSunDir.xz/max(uSu
 float hash1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 worldUV(vec2 p){return (p-vec2(${WORLD.x0.toFixed(1)},${WORLD.z0.toFixed(1)}))/${WORLD.size.toFixed(1)};}
 float inRoom(vec3 p){vec2 d=abs(p.xz-uRoom.xy);return step(d.x,abs(uRoom.z))*step(d.y,uRoom.w)*step(p.y,uRoomH+.28)*step(-.5,p.y);}
-vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.58+.12*n.y);if(near_<.5)return c;vec2 q=p.xz-uRoom.xy,e=abs(uRoom.zw);bool sw=uRoom.z<0.;if(sw){q=q.yx;e=e.yx;}float a=(fract((q.x+e.x-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-e.y*.42;vec3 L=vec3(-a,min(uRoomH-p.y,3.4),-b*sign(q.y+1e-4));if(sw)L=L.zyx;float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*3.6/(d2+1.6);}
+vec3 roomLight(vec3 p,vec3 n,float near_){vec3 c=uRoomC*(.62+.12*n.y);if(near_<.5)return c;c*=.74;vec2 q=p.xz-uRoom.xy,e=abs(uRoom.zw);bool sw=uRoom.z<0.;if(sw){q=q.yx;e=e.yx;}float a=(fract((q.x+e.x-2.2)/3.6+.5)-.5)*3.6,b=abs(q.y)-e.y*.42;vec3 L=vec3(-a,min(uRoomH-p.y,3.4),-b*sign(q.y+1e-4));if(sw)L=L.zyx;float d2=dot(L,L);L/=sqrt(d2+1e-4);return c+uRoomC*max(dot(n,L)*.8+.2,0.)*max(L.y,0.)*5.4/(d2+1.5);}
 vec3 lampLight(vec3 p){vec3 l=texture2D(uLM,worldUV(p.xz)).rgb;l*=l*.4+.6;return l*uNight*exp(-max(p.y,0.)*.16)*3.1;}
 vec3 applyFog(vec3 c,vec3 wp){vec3 d=wp-cameraPosition;float L=length(d);d/=max(L,1e-3);
  float hm=exp(-max(min(wp.y,cameraPosition.y),0.)/90.);float f=1.-exp(-pow(L*uFogD,1.35)*hm);

@@ -13,7 +13,8 @@ export const GUNS = {
 };
 const ORDER = Object.keys(GUNS), geos = {}; let gm; const V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler();
 import { charMaterial } from './humans.js';
-export function gunMesh(k) { if (GUNS[k].melee) return new THREE.Group(); if (!geos[k]) geos[k] = paint(unpack(DATA[k]), { 0: [GUNS[k].col, .28, .1, 0], 1: ['#26262b', .7, 0, 0], 2: ['#eceff2', .12, 1, 0], 3: ['#ffe36b', .15, 0, 0], 4: ['#2f3338', .35, .7, 0], 5: ['#0c0c0e', .6, 0, 0] }); const m = new THREE.Mesh(geos[k], charMaterial()); m.castShadow = true; m.scale.setScalar(k == 'magnet' ? 1.8 : 1.28); return m; }
+const worn = h => { const c = new THREE.Color(h), k = {}; c.getHSL(k); return '#' + c.setHSL(k.h, k.s * .46, .10 + k.l * .38).getHexString(); }; // factory paint over metal, handled for years
+export function gunMesh(k) { if (GUNS[k].melee) return new THREE.Group(); if (!geos[k]) geos[k] = paint(unpack(DATA[k]), { 0: [worn(GUNS[k].col), .44, .35, 0], 1: ['#1f1f22', .78, 0, 0], 2: ['#aeb4b8', .27, 1, 0], 3: ['#e0b455', .3, 0, 0], 4: ['#26292d', .42, .75, 0], 5: ['#0c0c0e', .6, 0, 0] }); const m = new THREE.Mesh(geos[k], charMaterial()); m.castShadow = true; m.scale.setScalar(k == 'magnet' ? 1.8 : 1.28); return m; }
 const flashM = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 1.7, .4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 const flashG = (() => { const s = new THREE.Shape(); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, r = i % 2 ? .05 : .13 + (i % 4) * .03; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ShapeGeometry(s); })();
 export function hold(owner, k) { // attach a gun to a character rig; returns the holder
