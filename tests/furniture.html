@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vice Coast • Street kit inspection</title>
+<style>
+body{margin:0;background:#e4dfd2;color:#223d42;font:14px system-ui;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab}
+header,footer{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between}
+header{top:5%;letter-spacing:.16em;font-weight:700}footer{bottom:5%}
+select{background:#fff9;border:1px solid #253d4433;color:inherit;padding:8px;border-radius:4px;font:inherit}
+</style>
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+<header>VICE COAST<select aria-label="Kit"></select></header>
+<footer><span></span>Drag to turn</footer>
+<script type="module">
+import {THREE as T} from '/js/core.js';
+import kits from '/js/streetKits.js';
+import {furnitureGeo,furnitureMat} from '/js/streetFurniture.js';
+const scene=new T.Scene(), camera=new T.OrthographicCamera(), renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+document.body.append(renderer.domElement);
+renderer.setClearColor(0xbfc4c5);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const sun=new T.DirectionalLight(0xffedcd,2.05);
+sun.position.set(-3,5,2);
+sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-1,right:1,top:1,bottom:-1,near:.1,far:12});
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.normalBias=.001;
+sun.shadow.bias=-.00009;
+sun.shadow.radius=4;
+scene.add(sun,new T.HemisphereLight(0xe1efff,0xe1c6a9,1.94));
+const rim=new T.DirectionalLight(0xffedcd,1.7);
+rim.position.set(2,3,-4);
+scene.add(rim);
+const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0xa9adb1}));
+floor.rotation.x=-Math.PI/2;
+floor.receiveShadow=true;
+scene.add(floor);
+const select=document.querySelector('select'), label=document.querySelector('span');
+const material=furnitureMat(new URLSearchParams(location.search).has('lite'));
+const map=material.map;
+await new Promise((resolve,reject)=>{
+  if(map.image)resolve();
+  else {
+    T.DefaultLoadingManager.onLoad=resolve;
+    T.DefaultLoadingManager.onError=reject;
+  }
+});
+
+const models={}, angles={scooter:1.13,flag:-.31,cabana:.53,boards:.38,parasol:.45,cooler:.62};
+for(const [key,{m}] of Object.entries(kits)){
+  const g=furnitureGeo(key);
+  if(g.index.count>=1200 || Math.abs(m.lo[1])>.001 || g.attributes.uv.count!==m.n)
+    throw Error('Invalid street kit '+key);
+  const mesh=models[key]=new T.Mesh(g,material);
+  mesh.castShadow=mesh.receiveShadow=true;
+  mesh.scale.setScalar(1/Math.max(...m.hi.map((v,i)=>v-m.lo[i])));
+  select.add(new Option(key[0].toUpperCase()+key.slice(1),key));
+}
+let current,angle,elevation;
+function draw(){
+  const aspect=innerWidth/innerHeight;
+  const size=new T.Box3().setFromObject(current).getSize(new T.Vector3());
+  const width=size.x*Math.abs(Math.cos(angle))+size.z*Math.abs(Math.sin(angle));
+  const r=aspect<1 ? Math.max(.71,.58*width/aspect) : .69;
+  if(renderer.domElement.clientWidth!==innerWidth || renderer.domElement.clientHeight!==innerHeight)
+    renderer.setSize(innerWidth,innerHeight);
+  Object.assign(camera,{left:-r*aspect,right:r*aspect,top:r,bottom:-r,near:.01,far:20});
+  camera.updateProjectionMatrix();
+  const center=new T.Box3().setFromObject(current).getCenter(new T.Vector3());
+  camera.position.set(Math.sin(angle)*5,elevation*5,Math.cos(angle)*5).add(center);
+  camera.lookAt(center);
+  renderer.render(scene,camera);
+}
+window.show=key=>{
+  if(current)scene.remove(current);
+  select.value=key;
+  current=models[key];
+  scene.add(current);
+  angle=angles[key];
+  elevation=key==='flag' ? .09 : key==='cooler' ? .41 : .24;
+  label.textContent=current.geometry.index.count/3+' triangles · '+kits[key].m.hi[1].toFixed(2)+' m';
+  draw();
+};
+select.onchange=()=>show(select.value);
+window.onresize=draw;
+const el=renderer.domElement;
+el.onpointerdown=e=>el.setPointerCapture(e.pointerId);
+el.onpointermove=e=>{
+  if(!el.hasPointerCapture(e.pointerId))return;
+  angle-=e.movementX*.012;
+  elevation=Math.max(.04,Math.min(2,elevation+e.movementY*.008));
+  draw();
+};
+show(select.value);
+</script>

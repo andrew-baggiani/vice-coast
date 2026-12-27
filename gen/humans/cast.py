@@ -37,20 +37,33 @@ def locs(B, n=70, L=2.3, r=.062, seed=6, tie=False): # rope-like locs with a lit
     m = W.merge(out); m.part[:] = W.PART['hair']; y, x = np.mgrid[0:256, 0:128].astype(np.float32); a = .5 + .33 * np.sin((y / 256 * 6 + x / 128 * 2) * 6.2832) + .12 * (paint.noise(256, 128, 4, 2) - .5); m.UV[..., 1] = m.UV[..., 1] % 6 / 6 if False else m.UV[..., 1] / 8; m.alb = np.repeat(np.clip(a, .05, 1)[..., None], 3, 2).astype(np.float32); m.tint = True; m.nor = None; m.round = .3; m.centre = S.c; return m
 CAST = {}
 def who(f): CAST[f.__name__] = f; return f
-def mk(body, toon=None, detail=None): P = mh.body(**body, detail=detail); return Body(mh.toon(P, **toon) if toon else P)
+# The look is realistic: heads, hands and feet keep almost natural sizes, and the shaping below is taken down to what a real face has.
+SOFT = {'eyes/eye-scale': .12, 'eyes/eye-height2': .20, 'eyes/eye-height1': .20, 'nose/nose-scale-vert': .45, 'nose/nose-scale-depth': .40, 'nose/nose-point-up': .30, 'mouth/mouth-scale-horiz': .45, 'chin/chin-width': .45, 'cheek/cheek-volume': .5, 'head/head-invertedtriangular': .5}
+def mk(body, toon=None, detail=None):
+    if detail: detail = {k: v * SOFT.get(k, .75) for k, v in detail.items()}
+    P = mh.body(**body, detail=detail); return Body(mh.toon(P, **{k: 1 + (v - 1) * .16 for k, v in toon.items()}) if toon else P)
+def nat(h, k=.60, top=.80): # dyes as they look after a few summers and a hundred washes
+    r = np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); l = r @ [.30, .59, .11]; hi, lo = r.max(), r.min(); sat = (hi - lo) / max(hi, 1e-3); r = l + (r - l) * (1 - (1 - k) * min(1, sat * 1.5)); r = r * min(1, top / max(r.max(), 1e-3)) if r.max() > top else r; return '#%02x%02x%02x' % tuple(int(np.clip(v, 0, 1) * 255 + .5) for v in r)
+_shirt_tex, _skin, _decal = W.shirt_tex, paint.skin, W.decal
+def _real_shirt(m, print_=None, scale=150, cols=None, decal=None, color=None, **k): return _shirt_tex(m, print_, scale * (.74 if print_ in ('hibiscus', 'palm', 'flamingo') else 1), [nat(c, .55) for c in cols] if cols else cols, decal, color=nat(color) if color else color, **k)
+W.shirt_tex = _real_shirt
+def _real_skin(mix, tone, scalp=0., smooth=0., blush=0., **k): return _skin(mix, tone, scalp, smooth=smooth * .25, blush=blush * .55, **k)
+paint.skin = _real_skin
+W.decal = lambda kind, c1='#ffd23d', c2='#ff5a7a', c3='#17a69a', ink='#1c1430', *a, **k: _decal(kind, nat(c1), nat(c2), nat(c3), ink, *a, **k)
 @who
-def miko(): # the lead: cartoon proportions, real cloth
+def miko(): # the lead
     B = mk(dict(gender=1, age=.42, muscle=.62, weight=.40, height=.50, prop=.85, race=(.5, .1, .4)), dict(head=1.19, hands=1.09, feet=1.10), {'eyes/eye-scale': .95, 'eyes/eye-height2': .75, 'eyes/eye-height1': .35, 'nose/nose-scale-vert': -.45, 'nose/nose-scale-depth': -.25, 'nose/nose-point-up': .35, 'mouth/mouth-scale-horiz': .35, 'mouth/mouth-lowerlip-volume': .3, 'mouth/mouth-angles': .35, 'chin/chin-width': -.30, 'chin/chin-height': -.2, 'head/head-invertedtriangular': .25, 'cheek/cheek-volume': .25, 'eyebrows/eyebrows-trans': .25, 'neck/neck-scale-horiz': .0} if False else {'eyes/eye-scale': .95, 'eyes/eye-height2': .75, 'eyes/eye-height1': .35, 'nose/nose-scale-vert': -.45, 'nose/nose-scale-depth': -.25, 'nose/nose-point-up': .35, 'mouth/mouth-scale-horiz': .35, 'mouth/mouth-lowerlip-volume': .3, 'chin/chin-width': -.30, 'chin/chin-height': -.2, 'head/head-invertedtriangular': .25, 'cheek/cheek-volume': .25})
-    t = W.tee(B); t.part[:] = W.PART['under']; t = W._keep2(t, (np.abs(t.V[:, 0]) < 1.15) & (t.V[:, 2] > -.2) | (t.V[:, 1] > B.J['neck_01'][1] - .55)); pants = W.jeans(B); sh = W.shirt(B, .86, .62, .07, print_='hibiscus', scale=150, cols=['#e8503a', '#fbf1dc', '#f0b23c', '#0f6d62', '#1c8f7d'])
+    t = W.tee(B); t.part[:] = W.PART['under']; t = W._keep2(t, (np.abs(t.V[:, 0]) < 1.15) & (t.V[:, 2] > -.2) | (t.V[:, 1] > B.J['neck_01'][1] - .55)); pants = W.jeans(B); sh = W.shirt(B, .86, .62, .07, print_='hibiscus', scale=128, cols=['#27384a', '#efe5cd', '#c98a3a', '#4f7a66', '#3d5a68'])
     ms = [t, pants, sh, W.shoes(B, 'sneaker', scale=1.05), W.chain(B, t, 1.15, .035), W.watch(B), undercap(B, .13), springs(B), W.eyes(B, '#7a4520'), *W.face_bits(B, 'eyebrow012')]
     sk = paint.skin({'young_african_male': .5, 'young_caucasian_male': .5}, '#b87a50', scalp=1, hair='#1c1210', smooth=.55, blush=.22, freckles=.35)
-    return B, ms, sk, dict(dye={'top': '#ffffff', 'under': '#f4f1ea', 'bottom': '#33456b', 'shoes': '#17a69a', 'sole': '#f6f2ea', 'hair': '#3a241b', 'brow': '#1c1210', 'metal': '#f2b636', 'extra': '#1b1b20'}, bake=dict(budgets=(46000, 10000, 2400, 500)))
+    return B, ms, sk, dict(dye={'top': '#ffffff', 'under': '#d9d6cf', 'bottom': '#3a4558', 'shoes': '#c9c4b8', 'sole': '#b9ab90', 'hair': '#3a241b', 'brow': '#1c1210', 'metal': '#f2b636', 'extra': '#1b1b20'}, bake=dict(budgets=(46000, 10000, 2400, 500)))
 
 def _npc(gender, **k): d = dict(gender=gender, age=.46, muscle=.5, weight=.5, height=.5, prop=.8, race=(.2, .1, .7)); d.update(k); return d
 MF = dict(head=1.06, hands=1.03, feet=1.03)
 def _look(B, tone, mix, **k): return paint.skin(mix, tone, **k)
 STD = dict(sole='#f1ede4', under='#e9e6df', extra='#1b1b20', metal='#e0b04a', glass='#14101c')
-def dye(**k): d = dict(STD); d.update(k); return d
+CLOTH = ('top', 'under', 'bottom', 'accent', 'shoes', 'sole', 'hat', 'extra')
+def dye(**k): d = dict(STD); d.update(k); return {q: nat(v) if q in CLOTH else v for q, v in d.items()}
 @who
 def coral(): # getaway planner: pink streaks, cropped tee, high shorts
     B = mk(_npc(0, age=.44, muscle=.58, weight=.42, height=.52, prop=.9, race=(.25, .15, .6), cup=.45, firm=.7), dict(head=1.13, hands=1.03, feet=1.04), {'eyes/eye-scale': .75, 'eyes/eye-height2': .5, 'nose/nose-scale-vert': -.35, 'nose/nose-scale-depth': -.2, 'mouth/mouth-scale-horiz': .3, 'mouth/mouth-lowerlip-volume': .4, 'mouth/mouth-upperlip-volume': .4, 'cheek/cheek-bones': .3, 'chin/chin-width': -.3})

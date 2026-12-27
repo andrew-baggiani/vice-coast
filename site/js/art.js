@@ -2,7 +2,7 @@
 // one 2048 atlas, all invented brands. City.art(name, ...) places one; finish() merges them into a single mesh.
 import { THREE } from './core.js';
 const S = 2048, R = {}; // name: [x, y, w, h]
-const F = 'Righteous,"Trebuchet MS",Arial', O = 'Outfit,Arial';
+const F = 'Hud,"Trebuchet MS",Arial', O = 'Outfit,Arial';
 export const PACKS = ['flakes', 'chips', 'cookies', 'beans', 'noodles', 'suds', 'tuna', 'sauce', 'cat', 'oats', 'pinkmilk', 'bricks', 'pasta', 'ice', 'mints', 'soup'], DRINKS = ['fizz', 'guava', 'coffee', 'lime', 'water', 'sunset', 'milk', 'mango'];
 export function atlas() {
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.fillStyle = '#888'; g.fillRect(0, 0, S, S);

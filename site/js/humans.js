@@ -59,11 +59,11 @@ class Body { // shared by the hero, the cast and the crowd
 }
 let PHG; const PHM = new THREE.MeshStandardMaterial({ color: '#15161a', roughness: .15, metalness: .4 }), PHQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(.1, 1.35, 0));
 // ---- the lead
-let HK; export const HERO_LOOK = { hair: '#3a241b', print: '#ffffff', tee: '#f4f1ea', pants: '#33456b', shoe: '#17a69a', metal: '#f2b636', shades: false };
-const heroDye = L => ({ hair: L.hair, brow: '#1c1210', under: L.tee, bottom: L.pants, shoes: L.shoe, sole: '#f6f2ea', metal: L.metal, extra: '#1b1b20' });
+let HK; export const HERO_LOOK = { hair: '#3a241b', print: '#27384a', tee: '#d9d6cf', pants: '#4a5364', shoe: '#cfcabf', metal: '#c9a14a', shades: false };
+const heroDye = L => ({ hair: L.hair, brow: '#1c1210', under: L.tee, bottom: L.pants, shoes: L.shoe, sole: '#b9ab90', metal: L.metal, extra: '#1b1b20' });
 export class Hero extends Body {
   constructor() { super(); this.look = { ...HERO_LOOK }; this.setup(HK, dress(HK, heroDye(this.look), 'h0', 0), HK.mat); this.mat = HK.mat; this.rest = { smile: .22, browUp: .10 }; this.head = { visible: true }; this.n = 0; this.a.stance = 'look'; this.a.stW = .85; }
-  setLook(l) { Object.assign(this.look, l); const id = 'h' + (++this.n), old = this.geos; const s = heroDye(this.look); this.geos = dress(HK, s, id, 0); if (this.look.print && this.look.print != '#ffffff' && this.look.print != '#e8553d') { const c = new THREE.Color(this.look.print), a = this.geos[0].attributes.aC.array; for (let i = 0; i < HK.n; i++) if (HK.part[i] == 5) { a[i * 4] = clamp(c.r * 1.2 + .12) * 65535; a[i * 4 + 1] = clamp(c.g * 1.2 + .12) * 65535; a[i * 4 + 2] = clamp(c.b * 1.2 + .12) * 65535; } } this.mesh.geometry = this.geos[this.lod]; this.mesh.updateMorphTargets(); for (const g of old) { g.dispose(); } }
+  setLook(l) { Object.assign(this.look, l); const id = 'h' + (++this.n), old = this.geos; const s = heroDye(this.look); this.geos = dress(HK, s, id, 0); if (this.look.print && !['#ffffff', '#e8553d', '#27384a'].includes(this.look.print)) { const c = new THREE.Color(this.look.print), b = new THREE.Color('#27384a'), at = this.geos[0].attributes, a = at.aC.array, S = at.aS.array, f = ['r', 'g', 'b'].map(k => clamp((c[k] + .004) / (b[k] + .004) / 2) * 65535); for (let i = 0; i < HK.n; i++) if (HK.part[i] == 5) { for (let q = 0; q < 3; q++) a[i * 4 + q] = f[q]; S[i * 4 + 2] = 8 / 16 * 255 + .5; } } this.mesh.geometry = this.geos[this.lod]; this.mesh.updateMorphTargets(); for (const g of old) { g.dispose(); } }
 }
 // ---- everyone else
 export const FOLK = {}; let CM = null; export const crowd = () => CM; const ROLE = {}; for (const k in INFO) (ROLE[INFO[k].role || 'town'] = ROLE[INFO[k].role || 'town'] || []).push(k);

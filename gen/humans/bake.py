@@ -97,7 +97,7 @@ def finish(name, B, ms, skin_alb, S=1024, budgets=(14000, 4500, 1300, 420), dens
             if w: k = len(t)
             if k < len(t) * .98:
                 if m.kind == 'hair' and hasattr(m, 'ao') and lv < 3: # generated cards: thin out whole cards, not corners
-                    seg = 8 if len(t) % 8 == 0 else 6; nc = len(t) // seg; keep = np.sort(np.random.default_rng(3).permutation(nc)[:max(6, int(nc * k / len(t)))]); ix = t.reshape(nc, seg, 3)[keep].reshape(-1).astype(np.uint32)
+                    seg = next((q for q in range(2, min(41, len(t)), 2) if t[q:].min() > t[:q].max()), 8 if len(t) % 8 == 0 else 6); nc = len(t) // seg; t = t[:nc * seg]; keep = np.sort(np.random.default_rng(3).permutation(nc)[:max(6, int(nc * k / len(t)))]); ix = t.reshape(nc, seg, 3)[keep].reshape(-1).astype(np.uint32)
                 else:
                     ix = simp(ix, pos, att, wt, k * 3, .35 if lv < 2 else 1.5, m.kind == 'cloth' and lv < 2); n = len(ix) # collars and hems keep their edge
                     if m.kind == 'cloth' and lv < 3: # no holes: ask for more triangles until the garment keeps its area and gains no open edges
