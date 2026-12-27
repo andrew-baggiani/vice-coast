@@ -14,7 +14,7 @@ npm run dev
 Open http://localhost:5173 in Chrome. Any static file server pointed at `site/` works too.
 
 **Keyboard:** WASD and mouse, Shift sprint, Space jump (again in the air for spring boots, hold to glide), F enter or leave a car, E interact, left click shoot, right click lock on, 1 to 7 weapons and gadgets. In a car: Shift nitro, Space drift, C hop. In a helicopter: Space up, Shift down. Everything else is in Settings.
-On the water: Shift nitro, C hop, F to jump across to a boat beside you. **Phone:** one thumb is enough. The left stick walks, sprints at the edge, and in a car it steers, drives and brakes. The right thumb looks, shoots, and has nitro, drift and hop. Tap a person to shoot them.
+On the water: Shift nitro, C hop, E to jump across to a boat beside you. **Phone:** one thumb is enough. The left stick walks, sprints at the edge, and in a car it steers, drives and brakes. The right thumb looks, shoots, and has nitro, drift and hop. Tap a person to shoot them.
 
 ## What is in it
 - 13 jobs with voiced scenes, plus an arena against seven AI rivals, taxi shifts, fishing, hoops, arcade cabinets, sunken treasure, stunt jumps, a coaster and a big wheel
