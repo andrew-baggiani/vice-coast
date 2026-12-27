@@ -8,7 +8,7 @@ Read this, then `HANDOFF.md` (formats) and `TASKS.md` (who has what). They are t
 3. Work on a branch: `astra/<task>` or `claude/<task>`.
 
 ## Ending a session (this is what lets the other agent continue)
-1. `npm test`, `npm run roads`, `npm run roll`, `npm run doors`, `npm run screens`, `npm run inputs` and `npm run soak` must pass. `npm run shots` writes eight frames; look at them.
+1. `npm test`, `npm run roads`, `npm run roll`, `npm run doors`, `npm run screens`, `npm run inputs`, `npm run sound` and `npm run soak` must pass. `npm run shots` writes eight frames; look at them.
 2. Set the task to `done` or `paused`. If paused, write the exact next step.
 3. Add a log entry at the top of the log: date, agent, what changed, what is unfinished, anything surprising.
 4. Commit everything, generated files included.
@@ -26,7 +26,7 @@ https://github.com/andrew-baggiani/vice-coast. `main` is the last version Andrew
 Either agent may take any task. Ownership only decides who wins a conflict.
 
 ## Hard rules
-- Original work only. No characters, logos, maps or names from existing games, films or brands. New third-party material must be CC0 or similarly free and goes in `CREDITS.md`.
+- Original work only. No characters, logos, maps or names from existing games, films or brands. New third-party material must be CC0 or similarly free and goes in `CREDITS.md`. One exception: sound effects made in Andrew's ElevenLabs account. They may ship inside the game (`site/js/sfx/`), but never commit the loose recordings: their terms do not allow it.
 - People explode into goo and stuffing. No blood, no realistic gore, and nobody inflates.
 - No build step and no minifying in `site/`. Plain ES modules, three.js pinned to 0.180.0 from jsDelivr.
 - Everything must run on a phone. Budgets are in `HANDOFF.md`; stay under them.

@@ -1,0 +1,3234 @@
+{
+"pistol": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"pistol.A.kYa51Q6v0I0v9cH7jVCM",
+"pistol.A.90544cx7Bbvh7pPBsr7s",
+"pistol.A.s8CNx5hFJV2J8nM5YniM",
+"pistol.A.wD3QfmMLSV4Gw16UViV0",
+"pistol.M.KFTxDKzKLQyt04rjrayj"
+],
+"takes": 5,
+"secs": 5.0,
+"kb": 41.1,
+"loud": [
+-15.9,
+-12.0,
+-12.0,
+-12.0,
+-16.3
+],
+"peak": [
+-1.0,
+-2.6,
+-2.1,
+-1.1,
+-1.0
+]
+},
+"smg": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"smg.M.b3rt2zxPUfUFhzZp9GGf",
+"smg.A.DouyIm86kxha8dorhqR4",
+"smg.A.igG5TrBiXBUzW44kgXDj",
+"smg.A.ZIXnNSyGrtXvfp3ACMgz",
+"smg.A.0qIeaFhoGVTRaiSzUWer"
+],
+"takes": 5,
+"secs": 2.1,
+"kb": 22.7,
+"loud": [
+-12.0,
+-12.0,
+-12.7,
+-14.0,
+-12.0
+],
+"peak": [
+-3.2,
+-2.4,
+-1.0,
+-1.0,
+-4.4
+]
+},
+"shotgun": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"shotgun.A.a3koqETmtqSgyueQwYex",
+"shotgun.M.BNA96Z6PEXmPKypRsvB8",
+"shotgun.A.Y67kQhpJzytDF9o4tfNT",
+"shotgun.A.ycJ5OSiRDLCbeEfTEVjM"
+],
+"takes": 4,
+"secs": 5.85,
+"kb": 48.3,
+"loud": [
+-12.2,
+-11.2,
+-12.7,
+-11.0
+],
+"peak": [
+-1.0,
+-1.0,
+-1.0,
+-1.4
+]
+},
+"launch": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"launcher.B.6oDNu1UpgQ43qQHV5Syi",
+"launcher.M.74KENqWiiBiKWuKRpDtL",
+"launcher.M.8lu2ncE0vXPnOEIJMsmD"
+],
+"takes": 3,
+"secs": 2.86,
+"kb": 23.4,
+"loud": [
+-12.8,
+-12.0,
+-12.8
+],
+"peak": [
+-1.0,
+-2.4,
+-1.0
+]
+},
+"pump": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"pump.A.W5RwvsuSCuU9Q1q3zwlN",
+"pump.K.eYz3csnhdt1vKWvUa2UD"
+],
+"takes": 2,
+"secs": 1.83,
+"kb": 15.1,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-10.1,
+-9.3
+]
+},
+"reload": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"reload.A.1OWgeK6MzxXJf0rdktuN",
+"reload.A.h7YrHGfzRlHBldszddUs"
+],
+"takes": 2,
+"secs": 1.16,
+"kb": 10.8,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-4.3,
+-7.1
+]
+},
+"dry": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"dry.A.IXqbde9gheAT8divjGhV",
+"dry.A.xXZonXdaenj7PfvRaTRw"
+],
+"takes": 2,
+"secs": 0.3,
+"kb": 4.1,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-7.3,
+-7.5
+]
+},
+"draw": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"draw.B.gxZbfq29MPEKmWoX3q4J",
+"draw.B.9z5dqEwK3vd304hBel8V"
+],
+"takes": 2,
+"secs": 0.98,
+"kb": 10.3,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-4.2,
+-6.4
+]
+},
+"shell": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"shell.B.Jzo8MrJB0lLkJFNhVfTd",
+"shell.B.5gvyqTmD9M4gXPES5B7E"
+],
+"takes": 2,
+"secs": 1.8,
+"kb": 18.8,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-6.2,
+-6.6
+]
+},
+"ric": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"hit_stone.M.XgKFdk4r1JfIHoEYlZbn",
+"hit_stone.M.pfffpYgD0QSN3pCJDoJR",
+"hit_stone.J.gWMv8N5e5xuO0SX0He4Z",
+"hit_stone.A.T6bmxSXeZSUJLzfm3OAB"
+],
+"takes": 4,
+"secs": 3.52,
+"kb": 29.7,
+"loud": [
+-16.0,
+-16.0,
+-16.0,
+-16.0
+],
+"peak": [
+-6.0,
+-5.0,
+-6.4,
+-8.1
+]
+},
+"clank": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"hit_metal.J.7QPWBKM9zb4BB4nF8oKE",
+"hit_metal.A.Mbk16W91pvkFSUKYvLLr",
+"hit_metal.A.QlLxytEZqxr9MF9q9egQ"
+],
+"takes": 3,
+"secs": 1.8,
+"kb": 16.0,
+"loud": [
+-15.0,
+-15.0,
+-15.0
+],
+"peak": [
+-5.1,
+-4.8,
+-7.9
+]
+},
+"pop": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"boomlet.F.MHPN0oxb4sacXu4D5RQZ",
+"boomlet.N.yeDKHM3JZaPrxIAwBIf0",
+"boomlet.N.29Af4sT4V7uBgkkp5Wjp"
+],
+"takes": 3,
+"secs": 4.5,
+"kb": 36.6,
+"loud": [
+-12.2,
+-12.4,
+-11.2
+],
+"peak": [
+-1.0,
+-1.0,
+-1.0
+]
+},
+"splat": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"melon.K.zKWMV3QeeuiQSDhvqxt2",
+"melon.F.pUwZyF4IJKBxE5SnGMRE",
+"melon.N.zlvCZN7w3ehd0MGMvy3o",
+"slime.N.IyAqd5wNnPTnaFdse2nK",
+"slime.A.QE2RI0PPqQFR3p9W0IKt",
+"slime.A.qXt2XcLf7qTsGkNovEF0"
+],
+"takes": 6,
+"secs": 6.28,
+"kb": 66.3,
+"loud": [
+-14.0,
+-14.0,
+-14.0,
+-14.0,
+-14.0,
+-14.0
+],
+"peak": [
+-1.5,
+-3.8,
+-5.3,
+-1.8,
+-2.8,
+-2.3
+]
+},
+"goo": {
+"bank": "guns",
+"kind": "cut",
+"from": [
+"plops.F.WhNhJzYUhPGG4scow0NX",
+"slime.N.kXEivgSBTBUEFyQeFEZP",
+"mud.K.immOYzXQ9Mw22uu8aDAw"
+],
+"takes": 6,
+"secs": 1.87,
+"kb": 20.6,
+"loud": [
+-18.0,
+-18.0,
+-18.0,
+-18.0,
+-18.0,
+-18.0
+],
+"peak": [
+-11.5,
+-5.9,
+-5.2,
+-3.9,
+-3.8,
+-1.1
+]
+},
+"squeak": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"squeak.B.koZAO3gbVMsYtAJzkYp3",
+"squeak.B.qM9VToYUGzp3U9L2TvAd"
+],
+"takes": 2,
+"secs": 0.68,
+"kb": 8.2,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-9.3,
+-9.2
+]
+},
+"boom": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"boom.long.629ulEdDnEwwqLEFLAWb",
+"boom.G.i4zRV3V7N7pdK2pITGvB",
+"boom.G.RDZkGZw4ra58902RVUhr",
+"boom.G.7l9T5gP5p1eQDuhDTiA5"
+],
+"takes": 4,
+"secs": 11.49,
+"kb": 86.0,
+"loud": [
+-10.2,
+-10.4,
+-10.1,
+-10.6
+],
+"peak": [
+-1.0,
+-1.0,
+-1.0,
+-1.0
+]
+},
+"boomfar": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"boom_far.long.xoxTMjQg9Mct4RnctSl3",
+"boom_far.G.HOXAf7NO1L2WTmc5Xcwn"
+],
+"takes": 2,
+"secs": 6.4,
+"kb": 40.6,
+"loud": [
+-15.7,
+-14.1
+],
+"peak": [
+-1.0,
+-1.0
+]
+},
+"debris": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"debris.G.bKevBsep7qdcVA4ZzYRY",
+"debris.G.qC45vQmKeiG0kMOhf5KV",
+"debris.G.1DdbVFR2PEEQWH8H0Xu8"
+],
+"takes": 3,
+"secs": 6.6,
+"kb": 62.9,
+"loud": [
+-20.0,
+-20.0,
+-20.0
+],
+"peak": [
+-10.7,
+-4.7,
+-6.4
+]
+},
+"crash1": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"crash_light.C.qhgarcyNfN6kpCRLByHj",
+"crash_light.medium.Kdh4oo8K0PDDE0BjZVRr",
+"crash_light.C.5xndgsl19MtsLZEss7PN",
+"crash_light.N.3ctdTJArNoXGhi5RzJmP"
+],
+"takes": 4,
+"secs": 3.99,
+"kb": 38.6,
+"loud": [
+-14.0,
+-14.0,
+-14.0,
+-14.0
+],
+"peak": [
+-4.5,
+-3.3,
+-7.6,
+-1.3
+]
+},
+"crash2": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"crash_med.N.ElQVN6otpDU26uPewMNm",
+"crash_med.medium.AdtqbBkM9M3E0xP83VN7",
+"crash_med.C.fUwJ5qIZOtm90k1SOMyH",
+"crash_med.C.6vZgCsIZRwY8QIgE0alQ"
+],
+"takes": 4,
+"secs": 5.3,
+"kb": 48.4,
+"loud": [
+-12.0,
+-12.0,
+-12.0,
+-12.0
+],
+"peak": [
+-5.0,
+-1.9,
+-5.3,
+-2.4
+]
+},
+"crash3": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"crash_heavy.N.gcyW9g0ZOXKmEwtKWouq",
+"crash_heavy.G.Rwjo3iBVaHLgsKvNvwSz",
+"crash_heavy.long.7ZZgTkXUMwclQYfoenHP",
+"crash_heavy.G.jjCtywhnKJsCSIrv6GIO"
+],
+"takes": 4,
+"secs": 9.8,
+"kb": 83.6,
+"loud": [
+-11.0,
+-11.0,
+-11.0,
+-11.1
+],
+"peak": [
+-3.7,
+-2.1,
+-1.4,
+-1.0
+]
+},
+"glass": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"glass.A.54c9WRPPbzWqiMjILdCr",
+"glass.A.OQ5JWKGWo99iIJK9vVSh",
+"glass.A.llMNvQowufOirBDQ9Rhv"
+],
+"takes": 3,
+"secs": 4.66,
+"kb": 46.0,
+"loud": [
+-16.0,
+-16.0,
+-16.0
+],
+"peak": [
+-8.9,
+-9.5,
+-6.6
+]
+},
+"blowout": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"blowout.J.6Ss1WyImfSoZgrSepOER",
+"blowout.J.o7TXWNmUwEuuXgSBYDfH"
+],
+"takes": 2,
+"secs": 3.2,
+"kb": 29.1,
+"loud": [
+-13.0,
+-14.2
+],
+"peak": [
+-2.7,
+-1.0
+]
+},
+"land": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"car_land.C.2FS238m7f081dte35H4t",
+"car_land.short.2FVpktzhd1AQRCa0kZ5k",
+"car_land.J.1UQsItcQ3VjYJjLvFmj4"
+],
+"takes": 3,
+"secs": 2.6,
+"kb": 22.1,
+"loud": [
+-14.0,
+-14.0,
+-14.0
+],
+"peak": [
+-4.0,
+-3.5,
+-6.0
+]
+},
+"body": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"bodyhit.short.IcuBryMQd5kgBF2qoB41",
+"bodyhit.N.pwI7f9ePdCQRMrHnLUg7",
+"bodyhit.B.5LDNoajYbHtMO6ZmW5on"
+],
+"takes": 3,
+"secs": 1.64,
+"kb": 14.3,
+"loud": [
+-14.6,
+-14.0,
+-14.8
+],
+"peak": [
+-1.0,
+-4.7,
+-1.0
+]
+},
+"can": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"can.M.RFRkuK4Uoi5RsWLBErlq",
+"can.C.TIR8kuUJJgOmCllROor7",
+"can.C.q9KKCEdkSq0d8XZo5o5N",
+"can.P.PAPhE6Dx645DtfyNLg9X",
+"can.P.8zyM78XGWPMVHCWeAaEw"
+],
+"takes": 5,
+"secs": 6.24,
+"kb": 55.2,
+"loud": [
+-17.0,
+-17.0,
+-17.0,
+-17.0,
+-17.0
+],
+"peak": [
+-6.8,
+-4.1,
+-8.9,
+-10.5,
+-2.7
+]
+},
+"planks": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"fence.N.5BliTZNI78ZX4hU8bA8o",
+"fence.C.aNCih81lsYOWZED2A6IL",
+"crate.J.EeeVEcigePPuJGCNUVvf"
+],
+"takes": 3,
+"secs": 3.34,
+"kb": 33.4,
+"loud": [
+-14.0,
+-14.0,
+-14.0
+],
+"peak": [
+-5.3,
+-8.5,
+-7.7
+]
+},
+"sign": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"signpost.C.7yCqxacunwPTm26l4AU9",
+"signpost.C.gkZ5PlJfveMMETON3znR"
+],
+"takes": 2,
+"secs": 2.01,
+"kb": 14.7,
+"loud": [
+-17.0,
+-17.0
+],
+"peak": [
+-7.0,
+-7.8
+]
+},
+"crack": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"tree_crack.C.4WMgYUYTgoA3CbzMZYpc",
+"tree_crack.C.MNoijv4H8y6obrwCy7Dr"
+],
+"takes": 2,
+"secs": 1.08,
+"kb": 12.4,
+"loud": [
+-13.0,
+-16.8
+],
+"peak": [
+-3.2,
+-1.0
+]
+},
+"timber": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"tree_fall.P.Xj8BTLtcsqC3C29LOauD",
+"bush.N.6CcZTMhJLGZzCyMNhcjs",
+"tree_fall.M.3FdYjRI8SvJek5w5fFKk"
+],
+"takes": 3,
+"secs": 5.46,
+"kb": 48.9,
+"loud": [
+-14.0,
+-14.0,
+-14.0
+],
+"peak": [
+-2.8,
+-6.0,
+-5.0
+]
+},
+"gush": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"hydrant.C.cYpspkS6CoiDvj90fdZK"
+],
+"takes": 1,
+"secs": 2.0,
+"kb": 18.5,
+"loud": [
+-18.0
+],
+"peak": [
+-8.1
+]
+},
+"exhaust": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"shift.C.BfJUegQwPNaGWAXO0cON",
+"shift.C.X1jkaHOVgOpY9SqmJOkY"
+],
+"takes": 2,
+"secs": 0.8,
+"kb": 7.6,
+"loud": [
+-15.8,
+-15.0
+],
+"peak": [
+-1.0,
+-1.0
+]
+},
+"caropen": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"cardoor_open.A.W8dymt2NpLmZTBw4y3Pq",
+"cardoor_open.A.XcyR7g0KQvPQAxTChkiO"
+],
+"takes": 2,
+"secs": 1.78,
+"kb": 15.0,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-3.3,
+-4.1
+]
+},
+"carshut": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"cardoor_close.A.ltA7eUab0SrHGuS5qfOb",
+"cardoor_close.A.FKYe7FQq9ybtpFCTDjhg",
+"cardoor_close.N.NFq4yxIzBXD4WNb8cw4S"
+],
+"takes": 3,
+"secs": 1.8,
+"kb": 12.8,
+"loud": [
+-16.0,
+-16.0,
+-16.0
+],
+"peak": [
+-3.5,
+-4.4,
+-3.4
+]
+},
+"start": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"start_v8.G.7fmqFeNxo15TSKrw9xsC",
+"start_v8.G.ULBk8M0hHmbUF2enwjgw"
+],
+"takes": 2,
+"secs": 4.8,
+"kb": 41.7,
+"loud": [
+-17.0,
+-17.0
+],
+"peak": [
+-3.5,
+-5.1
+]
+},
+"startmoto": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"start_moto.P.whoxUYEOvxcaBgPHHGo8"
+],
+"takes": 1,
+"secs": 1.8,
+"kb": 15.9,
+"loud": [
+-18.0
+],
+"peak": [
+-7.7
+]
+},
+"cone": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"cone.P.zXQT34vTRrXjX049fNo0",
+"cone.P.VEZW9MIL630TftK1ONbg"
+],
+"takes": 2,
+"secs": 1.06,
+"kb": 8.5,
+"loud": [
+-18.0,
+-18.0
+],
+"peak": [
+-7.1,
+-2.9
+]
+},
+"caralarm": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"caralarm.P.SYjgb8ymZtfQ8EJ0ZE69"
+],
+"takes": 1,
+"secs": 2.5,
+"kb": 23.7,
+"loud": [
+-19.0
+],
+"peak": [
+-13.9
+]
+},
+"horn": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"horn.A.P5Vp3iTUkEdLm12ClJma",
+"horn.A.zqSyqTvBjeSahjmp9C96"
+],
+"takes": 2,
+"secs": 2.0,
+"kb": 20.8,
+"loud": [
+-17.0,
+-17.0
+],
+"peak": [
+-9.2,
+-11.9
+]
+},
+"horntruck": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"horn_truck.C.shl44iDlnyX7giCOvnW0",
+"horn_truck.C.AL7CP1Bs9sJWR4yY0MIS"
+],
+"takes": 2,
+"secs": 2.2,
+"kb": 19.0,
+"loud": [
+-16.0,
+-16.0
+],
+"peak": [
+-11.8,
+-5.2
+]
+},
+"hornmoto": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"horn_moto.E.bqaPRjmZ0N9NMpbP1axk",
+"horn_moto.short.4sk0aW7kYSwpTCrQQS9o"
+],
+"takes": 2,
+"secs": 0.77,
+"kb": 8.6,
+"loud": [
+-18.0,
+-18.0
+],
+"peak": [
+-11.8,
+-12.3
+]
+},
+"hornboat": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"horn_boat.C.JsEO8Nma688qz0RmIzcv",
+"horn_boat.C.xuyTtz38OJy7KhhMp3kM"
+],
+"takes": 2,
+"secs": 2.6,
+"kb": 23.2,
+"loud": [
+-16.0,
+-16.0
+],
+"peak": [
+-11.4,
+-7.0
+]
+},
+"nitro": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"nitro.M.8ViWGNBB30eoiNiB1fJq",
+"nitro.C.H5lEwdBV1e8t0jbnK6oJ"
+],
+"takes": 2,
+"secs": 3.36,
+"kb": 28.4,
+"loud": [
+-15.0,
+-15.0
+],
+"peak": [
+-9.2,
+-7.4
+]
+},
+"passby": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"passby.M.yLpAh60kz6H2HWzisriu",
+"passby.M.JLSUuEV9KZR0ROzlndTW",
+"passby.C.vqfVRhz3ZdS9jy6Qcvyo"
+],
+"takes": 3,
+"secs": 5.3,
+"kb": 38.7,
+"loud": [
+-17.0,
+-17.0,
+-17.0
+],
+"peak": [
+-7.5,
+-8.4,
+-6.6
+]
+},
+"whoosh": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"whoosh.N.YDWsPDhVgwalKrvqZt3H",
+"whoosh.N.dYJ1kKs3cm0k4SgeVM3a"
+],
+"takes": 2,
+"secs": 2.2,
+"kb": 13.8,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-6.2,
+-7.5
+]
+},
+"hop": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"hop.C.yaHEpV7V99dkcCwRsKt8",
+"hop.C.tHcxwhQUkBbheRBbFChr"
+],
+"takes": 2,
+"secs": 1.8,
+"kb": 18.4,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-12.3,
+-10.8
+]
+},
+"plunge": {
+"bank": "cars",
+"kind": "one",
+"from": [
+"car_splash.G.ZhknS0evlk9MCEOrVgMD",
+"car_splash.long.lKk5dsefpBPFM9o2g84L"
+],
+"takes": 2,
+"secs": 5.6,
+"kb": 47.9,
+"loud": [
+-13.0,
+-13.1
+],
+"peak": [
+-6.2,
+-1.0
+]
+},
+"stone": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"steps_stone.long.eXfyVtdJfghRdEmLKIZi",
+"steps_run.G.9wmmxFcxzC2BQJcrFJGY"
+],
+"takes": 9,
+"secs": 2.16,
+"kb": 23.0,
+"loud": [
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0
+],
+"peak": [
+-5.1,
+-7.9,
+-3.5,
+-6.3,
+-5.3,
+-5.7,
+-6.8,
+-4.4,
+-5.0
+]
+},
+"sand": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"steps_sand.G.M6kZkdL8pYKULMLglOjv",
+"steps_sand.G.bS2zfuEvrOfoSnICWRfb"
+],
+"takes": 7,
+"secs": 2.23,
+"kb": 21.7,
+"loud": [
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0,
+-24.0
+],
+"peak": [
+-8.7,
+-12.3,
+-12.7,
+-9.4,
+-9.9,
+-13.3,
+-14.0
+]
+},
+"wood": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"steps_wood.G.VcHjgKJdf9mAeC3kVGK4",
+"steps_wood.G.Pb2G6CsDKbavwWBAKKgI"
+],
+"takes": 8,
+"secs": 2.24,
+"kb": 21.3,
+"loud": [
+-23.0,
+-23.0,
+-23.0,
+-23.0,
+-23.0,
+-23.0,
+-23.0,
+-23.0
+],
+"peak": [
+-4.0,
+-5.2,
+-3.6,
+-7.6,
+-11.6,
+-4.9,
+-9.0,
+-3.6
+]
+},
+"grass": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"steps_grass.G.DPl8cRQkRFiYbGtAawod",
+"steps_grass.G.M8oJrw4UCiwhihP1xFwb"
+],
+"takes": 7,
+"secs": 2.66,
+"kb": 27.0,
+"loud": [
+-25.0,
+-25.0,
+-25.0,
+-25.0,
+-25.0,
+-25.0,
+-25.0
+],
+"peak": [
+-9.1,
+-15.5,
+-16.3,
+-12.4,
+-11.4,
+-8.2,
+-13.4
+]
+},
+"puddle": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"steps_water.G.1gXStjNJyN4PKovwUKlI",
+"steps_water.G.Bvf2cT2w9INdKbiORoBy"
+],
+"takes": 7,
+"secs": 2.25,
+"kb": 23.8,
+"loud": [
+-22.0,
+-22.0,
+-22.0,
+-22.0,
+-22.0,
+-22.0,
+-22.0
+],
+"peak": [
+-9.7,
+-9.5,
+-8.6,
+-7.6,
+-10.6,
+-11.2,
+-6.1
+]
+},
+"swim": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"swim.G.0NOsR0zp6Z4tWwUbRtrq",
+"swim.G.RIEPTVaLAmRn2PcZTCU8"
+],
+"takes": 4,
+"secs": 4.0,
+"kb": 33.2,
+"loud": [
+-20.0,
+-20.0,
+-20.0,
+-20.0
+],
+"peak": [
+-9.3,
+-10.2,
+-7.0,
+-9.5
+]
+},
+"footland": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"foot_land.B.uXNsoXAf4zEQB59ESs4K",
+"foot_land.B.mc4q3rqgS7FbrxLkw2oN",
+"foot_land.B.waKyXv2o650UOeMY0PlU"
+],
+"takes": 3,
+"secs": 1.04,
+"kb": 10.2,
+"loud": [
+-18.0,
+-19.1,
+-18.8
+],
+"peak": [
+-2.6,
+-1.0,
+-1.0
+]
+},
+"cloth": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"cloth.B.XtlK25ulRZ2phpvkRyUb",
+"cloth.B.26uA5BNHxv9Z4ujaUxpR"
+],
+"takes": 4,
+"secs": 1.43,
+"kb": 13.7,
+"loud": [
+-26.0,
+-26.0,
+-26.0,
+-26.0
+],
+"peak": [
+-13.2,
+-14.1,
+-12.7,
+-14.2
+]
+},
+"scuff": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"foot_slide.B.9lw8ticqTKCZq9HCIGOL",
+"foot_slide.B.rCHLucq3pi4yYq1MlBwm"
+],
+"takes": 2,
+"secs": 1.5,
+"kb": 11.7,
+"loud": [
+-23.0,
+-23.0
+],
+"peak": [
+-13.4,
+-13.3
+]
+},
+"punch": {
+"bank": "moves",
+"kind": "cut",
+"from": [
+"punch.A.UehVzMHlEgebmq37NH7y",
+"punch.A.0bIVJeovLtVY2LFM4GvO",
+"punch.K.1u8YpKRUhBSIhPI6lXfj",
+"slap.K.JmstFmiyYzaAL8ZC4muJ"
+],
+"takes": 5,
+"secs": 2.1,
+"kb": 18.1,
+"loud": [
+-14.9,
+-14.0,
+-16.1,
+-19.0,
+-14.0
+],
+"peak": [
+-1.0,
+-3.9,
+-1.0,
+-1.0,
+-1.7
+]
+},
+"swing": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"swing.A.ImHeu9hJrdnnbAhxNjyv",
+"swing.A.5poIOnZzMTy4i1TSyaq4",
+"swing.A.0S1QrBYz2N5rSTlpAar2"
+],
+"takes": 3,
+"secs": 1.5,
+"kb": 11.8,
+"loud": [
+-21.0,
+-21.0,
+-21.0
+],
+"peak": [
+-11.0,
+-9.8,
+-12.2
+]
+},
+"splash": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"splash.C.E55W3wiyxfUOxJm4X1bl",
+"splash.N.HEVI9kh77RwUhP0pH4Fx",
+"splash.N.oyxOpcUQpcGWBBQntCaL"
+],
+"takes": 3,
+"secs": 4.85,
+"kb": 39.7,
+"loud": [
+-15.0,
+-15.0,
+-15.0
+],
+"peak": [
+-3.7,
+-4.5,
+-2.3
+]
+},
+"plop": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"plop.B.oBbHeDtR9AvaSHM1rMXk",
+"plop.B.AlET5si53oK5pyhNYvkR"
+],
+"takes": 2,
+"secs": 1.0,
+"kb": 9.3,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-7.3,
+-5.6
+]
+},
+"chute": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"chute.C.oDOSDMZFCYpmP6V04HFU",
+"chute.medium.LYA4SM6IyrwCKBgXBYdi"
+],
+"takes": 2,
+"secs": 2.6,
+"kb": 19.6,
+"loud": [
+-16.0,
+-16.0
+],
+"peak": [
+-5.1,
+-5.7
+]
+},
+"boing": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"boing.B.F7HHWPwUs9ue83ImqDE3",
+"boing.B.VXQ772rO8IelDyotm00D"
+],
+"takes": 2,
+"secs": 1.8,
+"kb": 12.6,
+"loud": [
+-18.0,
+-18.0
+],
+"peak": [
+-10.4,
+-7.2
+]
+},
+"chomp": {
+"bank": "moves",
+"kind": "one",
+"from": [
+"chomp.B.GefrR9qSS1awflHoQcYA",
+"chomp.B.OWt1gMUur9zIBYj1g90e"
+],
+"takes": 2,
+"secs": 1.4,
+"kb": 13.3,
+"loud": [
+-21.2,
+-17.5
+],
+"peak": [
+-1.0,
+-1.0
+]
+},
+"screamf": {
+"bank": "people",
+"kind": "one",
+"from": [
+"scream_f.P.31CpsbGA9gQ5rlGTohbs",
+"scream_f.E.TFTaq58fOBlJDJ0hq64u",
+"scream_f.P.MXcVh71T6QPdw6sjOCf4",
+"scream_f1.E.njIuaKCxK6YrXRZLd3Ev",
+"scream_f1.E.0muKqA4rQPZcJwz0qyPp"
+],
+"takes": 5,
+"secs": 7.39,
+"kb": 59.8,
+"loud": [
+-19.0,
+-19.0,
+-19.0,
+-19.0,
+-19.0
+],
+"peak": [
+-15.6,
+-13.1,
+-14.5,
+-13.9,
+-15.8
+]
+},
+"screamm": {
+"bank": "people",
+"kind": "one",
+"from": [
+"scream_m.E.MjtAbD8prQjDlAl9wvIm",
+"scream_m.E.qq55XeJwbR1R2sneMcU2",
+"scream_m.P.BC8DN5hyGEvb6WtYkdHU",
+"scream_m1.short.GNsMAoPpZdyq8jDOUV8s",
+"scream_m1.E.jp21HT5p4sXEQxxmPeQc"
+],
+"takes": 5,
+"secs": 6.24,
+"kb": 53.0,
+"loud": [
+-18.0,
+-18.0,
+-18.0,
+-18.0,
+-18.0
+],
+"peak": [
+-9.8,
+-12.3,
+-13.9,
+-10.0,
+-10.7
+]
+},
+"heym": {
+"bank": "people",
+"kind": "one",
+"from": [
+"hey_m.K.YlriqkbwCLnY54fQ6pIx",
+"hey_m.P.pYk9yCMCJGE1Y6kKqnxi",
+"hey_m.P.MgHM7EmarQiAvKDO766o",
+"hey_m.K.K9HdpcFXfodNhzI7MAp5"
+],
+"takes": 4,
+"secs": 6.0,
+"kb": 43.3,
+"loud": [
+-19.0,
+-19.0,
+-19.0,
+-19.0
+],
+"peak": [
+-9.9,
+-14.8,
+-9.3,
+-14.5
+]
+},
+"heyf": {
+"bank": "people",
+"kind": "one",
+"from": [
+"hey_f.K.8veUyGBwOLCxn15KSttk",
+"hey_f.P.MY0iaOaDyvsjV1HdRgOo",
+"hey_f.P.2Y4p3MmcHWoUb1em6qlM",
+"hey_f.K.jm1kBDlQCJvOh9N36QD9"
+],
+"takes": 4,
+"secs": 4.62,
+"kb": 34.7,
+"loud": [
+-19.0,
+-19.0,
+-19.0,
+-19.0
+],
+"peak": [
+-11.9,
+-9.6,
+-14.6,
+-15.3
+]
+},
+"talkm": {
+"bank": "people",
+"kind": "one",
+"from": [
+"talk_m.P.tbwavOX2xPDjlTV0WvlJ",
+"talk_m.P.RgqBPjgoxEd2KZ8jUwkJ",
+"talk_m.P.F1K72NWxUE9RariJJGGC"
+],
+"takes": 3,
+"secs": 6.14,
+"kb": 38.7,
+"loud": [
+-24.0,
+-24.0,
+-24.0
+],
+"peak": [
+-16.6,
+-12.4,
+-13.7
+]
+},
+"talkf": {
+"bank": "people",
+"kind": "one",
+"from": [
+"talk_f.P.LncQu6KDYTzmMjjaiDAh",
+"talk_f.P.P7ToK3ooBx0vwlB0L3i3",
+"talk_f.P.Ii4m206HH6ZsSRtb0JpB"
+],
+"takes": 3,
+"secs": 5.03,
+"kb": 33.8,
+"loud": [
+-24.0,
+-24.0,
+-24.0
+],
+"peak": [
+-13.9,
+-15.4,
+-14.9
+]
+},
+"ugh": {
+"bank": "people",
+"kind": "one",
+"from": [
+"ugh.E.IiZhmPYG1PPfkFcV0EkS",
+"ugh.E.9WtmbZdETPlWG4aktJbl"
+],
+"takes": 2,
+"secs": 1.54,
+"kb": 13.1,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-12.5,
+-8.9
+]
+},
+"effort": {
+"bank": "people",
+"kind": "one",
+"from": [
+"effort.E.CLG7W6xMZWV1JiIgrbbS",
+"effort.E.e91QjEFkHjHPqEtFQ0oo"
+],
+"takes": 2,
+"secs": 1.2,
+"kb": 11.1,
+"loud": [
+-23.0,
+-23.0
+],
+"peak": [
+-15.2,
+-13.0
+]
+},
+"laughf": {
+"bank": "people",
+"kind": "one",
+"from": [
+"laugh_f.E.93cHRID5s1vYaqyD2sU7",
+"laugh_f.E.fgNvg0FEKIYGqZELGJLK"
+],
+"takes": 2,
+"secs": 2.8,
+"kb": 18.0,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-10.8,
+-10.9
+]
+},
+"laughm": {
+"bank": "people",
+"kind": "one",
+"from": [
+"laugh_m.E.HIsx9i5RvgphyeELovlA",
+"laugh_m.E.O3BsM47orHCKdHlniGpq"
+],
+"takes": 2,
+"secs": 2.8,
+"kb": 20.4,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-11.6,
+-5.5
+]
+},
+"grumblem": {
+"bank": "people",
+"kind": "one",
+"from": [
+"grumble_m.K.QX8kvnKUCe5VhlHJJ7cp",
+"grumble_m.K.EbBhVPXzepbCMaDFsSZy"
+],
+"takes": 2,
+"secs": 3.4,
+"kb": 24.3,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-17.6,
+-10.6
+]
+},
+"grumblef": {
+"bank": "people",
+"kind": "one",
+"from": [
+"grumble_f.E.iyBaW183MHG87273AKjD",
+"grumble_f.K.qj1JN7pSTnmUiCcMhjfE"
+],
+"takes": 2,
+"secs": 2.07,
+"kb": 16.2,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-16.0,
+-13.6
+]
+},
+"gasp": {
+"bank": "people",
+"kind": "one",
+"from": [
+"gasp.E.bytgzn8O5acpOMqxPJ7H",
+"gasp.M.ESMyooPK5bFs9QdYuxbs"
+],
+"takes": 2,
+"secs": 2.69,
+"kb": 20.6,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-10.9,
+-12.1
+]
+},
+"panic": {
+"bank": "people",
+"kind": "one",
+"from": [
+"panic.G.ecutQ7AsTe3iuSWFGK7U",
+"panic.long.hQbFg6W98n6Vj5yAN3H7"
+],
+"takes": 2,
+"secs": 6.4,
+"kb": 45.1,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-11.7,
+-11.5
+]
+},
+"cheer": {
+"bank": "people",
+"kind": "one",
+"from": [
+"cheer.G.sNDFQYdOQQ975hsQgOgC",
+"cheer.G.yOZswfYssKRxoA0jk9R7"
+],
+"takes": 2,
+"secs": 6.8,
+"kb": 47.2,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-9.5,
+-11.4
+]
+},
+"whistle": {
+"bank": "people",
+"kind": "one",
+"from": [
+"whistle.E.AOvGYKeyuani9IcyqMZ4"
+],
+"takes": 1,
+"secs": 1.05,
+"kb": 8.3,
+"loud": [
+-22.0
+],
+"peak": [
+-17.2
+]
+},
+"bite": {
+"bank": "people",
+"kind": "one",
+"from": [
+"bite.B.kmrDA7eXtzZVeO5gDz5X",
+"bite.B.BGPSP7LUvG5otLv6Li8T"
+],
+"takes": 2,
+"secs": 1.99,
+"kb": 16.7,
+"loud": [
+-21.0,
+-21.0
+],
+"peak": [
+-10.5,
+-4.7
+]
+},
+"drink": {
+"bank": "people",
+"kind": "one",
+"from": [
+"drink.K.Ft4M7jP6Twz8ejbxn8tw"
+],
+"takes": 1,
+"secs": 1.6,
+"kb": 7.6,
+"loud": [
+-22.0
+],
+"peak": [
+-6.3
+]
+},
+"growl": {
+"bank": "people",
+"kind": "one",
+"from": [
+"growl.D.qCF2JVfdhdCOowHICynZ",
+"growl.M.Ux3KGckL9tzgKL1SYM9K"
+],
+"takes": 2,
+"secs": 3.49,
+"kb": 26.1,
+"loud": [
+-17.0,
+-17.0
+],
+"peak": [
+-9.1,
+-7.0
+]
+},
+"flamingo": {
+"bank": "people",
+"kind": "one",
+"from": [
+"flamingo.B.RjIT8LCZkMJuPCqQNo7w",
+"flamingo.B.XdPjMrvLHzNsWUgfHb5R"
+],
+"takes": 2,
+"secs": 2.6,
+"kb": 19.7,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-13.4,
+-11.2
+]
+},
+"gull": {
+"bank": "people",
+"kind": "one",
+"from": [
+"gull.D.kqy9eVrYag3bizlnSv2K",
+"gull.M.DSvS9v9HvqsouNFhMopQ"
+],
+"takes": 2,
+"secs": 3.97,
+"kb": 22.2,
+"loud": [
+-23.0,
+-23.0
+],
+"peak": [
+-15.8,
+-16.6
+]
+},
+"dooropen": {
+"bank": "places",
+"kind": "one",
+"from": [
+"door_open.A.P1MxekMmwyQVJ1GgrCLd",
+"door_open.A.CPEyYiqlk21kQ8qINF3L"
+],
+"takes": 2,
+"secs": 2.2,
+"kb": 17.2,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-8.5,
+-2.7
+]
+},
+"doorshut": {
+"bank": "places",
+"kind": "one",
+"from": [
+"door_close.D.BpzXlr6HR8GRtpjSN2Ws",
+"door_close.D.sGvh58BBhzhgLLslyGyj"
+],
+"takes": 2,
+"secs": 1.55,
+"kb": 11.3,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-4.0,
+-2.2
+]
+},
+"slidedoor": {
+"bank": "places",
+"kind": "one",
+"from": [
+"slidedoor.D.IMZtebCYZkKQyBFD8SPn"
+],
+"takes": 1,
+"secs": 1.6,
+"kb": 13.0,
+"loud": [
+-23.0
+],
+"peak": [
+-11.0
+]
+},
+"shopbell": {
+"bank": "places",
+"kind": "one",
+"from": [
+"shopbell.D.Z8wvrQ6iAy58sybRKEKd",
+"shopbell.D.VOhB6xDGfIT9zeDIDkBW"
+],
+"takes": 2,
+"secs": 2.0,
+"kb": 14.2,
+"loud": [
+-25.0,
+-25.0
+],
+"peak": [
+-14.2,
+-13.9
+]
+},
+"shutter": {
+"bank": "places",
+"kind": "one",
+"from": [
+"shutter.J.8nJaacipoQT3rt5KM70H",
+"shutter.D.QQbL0OgVxu1D3JxwvHfB"
+],
+"takes": 2,
+"secs": 4.02,
+"kb": 28.9,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-7.9,
+-6.9
+]
+},
+"steeldoor": {
+"bank": "places",
+"kind": "one",
+"from": [
+"steeldoor.D.xbquad3FTU5Awg3r95cT"
+],
+"takes": 1,
+"secs": 1.9,
+"kb": 12.9,
+"loud": [
+-19.0
+],
+"peak": [
+-1.8
+]
+},
+"lift": {
+"bank": "places",
+"kind": "one",
+"from": [
+"lift.D.W3mFhfyOm4qiVOqEs8cK"
+],
+"takes": 1,
+"secs": 1.3,
+"kb": 8.2,
+"loud": [
+-23.0
+],
+"peak": [
+-16.2
+]
+},
+"crate": {
+"bank": "places",
+"kind": "one",
+"from": [
+"crate.J.SXg7mJKKICoJzRYT3zqL",
+"crate.J.EeeVEcigePPuJGCNUVvf"
+],
+"takes": 2,
+"secs": 1.96,
+"kb": 17.2,
+"loud": [
+-17.0,
+-17.0
+],
+"peak": [
+-9.0,
+-10.7
+]
+},
+"wrench": {
+"bank": "places",
+"kind": "one",
+"from": [
+"wrench.K.Yhsjfs9qccJjb89k9Vlm",
+"wrench.K.JjyfYfsxNSoycqWqyO19"
+],
+"takes": 2,
+"secs": 3.0,
+"kb": 24.8,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-8.5,
+-10.5
+]
+},
+"spray": {
+"bank": "places",
+"kind": "one",
+"from": [
+"spray.D.3NQ7zESG2v2OHQ39k4HX",
+"spray.D.A3qlgtqPBWFA26skYjrv"
+],
+"takes": 2,
+"secs": 3.4,
+"kb": 30.6,
+"loud": [
+-23.0,
+-23.0
+],
+"peak": [
+-14.5,
+-14.7
+]
+},
+"till": {
+"bank": "places",
+"kind": "one",
+"from": [
+"till.K.cSfBqjFxqBk12GuJgMln"
+],
+"takes": 1,
+"secs": 1.0,
+"kb": 7.8,
+"loud": [
+-19.0
+],
+"peak": [
+-9.8
+]
+},
+"coins": {
+"bank": "places",
+"kind": "one",
+"from": [
+"coins.J.w39decgbF8CuJKfBcc8J",
+"coins.short.AIvPnviEK91Cye5yPokn"
+],
+"takes": 2,
+"secs": 1.3,
+"kb": 13.2,
+"loud": [
+-21.0,
+-21.0
+],
+"peak": [
+-8.8,
+-9.0
+]
+},
+"cash": {
+"bank": "places",
+"kind": "one",
+"from": [
+"cash.N.P71VA4ftbmcMqlRpR9cs",
+"cash.N.8aLBsvb5xjgSZ4CaidID"
+],
+"takes": 2,
+"secs": 1.6,
+"kb": 15.8,
+"loud": [
+-24.0,
+-24.0
+],
+"peak": [
+-7.2,
+-8.7
+]
+},
+"buzz": {
+"bank": "places",
+"kind": "one",
+"from": [
+"buzz.D.P54NJx5QcF7O1vvDl8w9"
+],
+"takes": 1,
+"secs": 1.54,
+"kb": 9.9,
+"loud": [
+-23.0
+],
+"peak": [
+-18.8
+]
+},
+"tune": {
+"bank": "places",
+"kind": "one",
+"from": [
+"tune.D.GZdvMb7PQKaj61iHlwyC",
+"tune.medium.NKuBpl2afRFsx6KhlPvC"
+],
+"takes": 2,
+"secs": 2.2,
+"kb": 16.2,
+"loud": [
+-24.0,
+-24.0
+],
+"peak": [
+-15.0,
+-13.4
+]
+},
+"camera": {
+"bank": "places",
+"kind": "one",
+"from": [
+"camera.A.DyCJ4HaYg5KJ7o0HChH8",
+"camera.A.ml8umHLFRETO0T87INtj"
+],
+"takes": 2,
+"secs": 0.72,
+"kb": 7.7,
+"loud": [
+-21.0,
+-21.0
+],
+"peak": [
+-9.4,
+-6.1
+]
+},
+"ball": {
+"bank": "places",
+"kind": "cut",
+"from": [
+"ball.A.TavRgShBbh6q53t2d3qL",
+"ball.J.inRyL3wCvMfja27NYTJ6"
+],
+"takes": 4,
+"secs": 1.68,
+"kb": 14.8,
+"loud": [
+-17.0,
+-17.6,
+-17.1,
+-17.0
+],
+"peak": [
+-1.5,
+-1.0,
+-1.0,
+-3.1
+]
+},
+"rim": {
+"bank": "places",
+"kind": "one",
+"from": [
+"rim.B.iQXI0w9VBCtOqtAaLSpW",
+"rim.B.rGMePgcnmml0mWa1dW2R"
+],
+"takes": 2,
+"secs": 1.54,
+"kb": 11.5,
+"loud": [
+-18.0,
+-18.0
+],
+"peak": [
+-4.9,
+-9.0
+]
+},
+"swish": {
+"bank": "places",
+"kind": "one",
+"from": [
+"swish.B.fuZyQc1qJIKPL24CCF3u"
+],
+"takes": 1,
+"secs": 0.5,
+"kb": 3.7,
+"loud": [
+-21.0
+],
+"peak": [
+-12.8
+]
+},
+"cast": {
+"bank": "places",
+"kind": "one",
+"from": [
+"cast.J.lutY9CIMvYQqujw5cqQa"
+],
+"takes": 1,
+"secs": 0.9,
+"kb": 7.3,
+"loud": [
+-20.0
+],
+"peak": [
+-8.4
+]
+},
+"reel": {
+"bank": "places",
+"kind": "one",
+"from": [
+"reel.E.lKY2X7nQJZ8qMt7p5vf1",
+"reel.E.N6ikwjJ0x01iIIULcQSU"
+],
+"takes": 2,
+"secs": 2.8,
+"kb": 32.1,
+"loud": [
+-24.0,
+-24.0
+],
+"peak": [
+-8.4,
+-15.9
+]
+},
+"vault": {
+"bank": "places",
+"kind": "one",
+"from": [
+"vault.G.qn62pClw6fkZllRf31gq",
+"vault.G.hfkRK2IR26OrtIsZGqMv"
+],
+"takes": 2,
+"secs": 5.88,
+"kb": 41.6,
+"loud": [
+-15.0,
+-15.0
+],
+"peak": [
+-5.6,
+-3.8
+]
+},
+"dial": {
+"bank": "places",
+"kind": "cut",
+"from": [
+"dial.J.LlQ07zOo8hzrF1hPEBZV",
+"dial.J.Kx68WzkmGLPiYmLBQfVu"
+],
+"takes": 5,
+"secs": 0.75,
+"kb": 9.1,
+"loud": [
+-23.0,
+-23.0,
+-23.0,
+-23.0,
+-23.0
+],
+"peak": [
+-4.7,
+-3.1,
+-1.9,
+-5.3,
+-2.5
+]
+},
+"gumpop": {
+"bank": "places",
+"kind": "one",
+"from": [
+"gum_pop.J.97B2uhFKi6DOSR3QJCKj",
+"gum_pop.J.H057jyify8MNMgt6q7pX"
+],
+"takes": 2,
+"secs": 0.26,
+"kb": 3.2,
+"loud": [
+-18.0,
+-18.0
+],
+"peak": [
+-13.1,
+-3.3
+]
+},
+"gumstick": {
+"bank": "places",
+"kind": "cut",
+"from": [
+"gum_stick.B.oaeA45okACZr6CrFSEUZ",
+"gum_stick.B.sin9oWYDTN7EORfzVdqz"
+],
+"takes": 4,
+"secs": 0.89,
+"kb": 11.3,
+"loud": [
+-18.0,
+-21.7,
+-18.7,
+-18.0
+],
+"peak": [
+-4.1,
+-1.0,
+-1.0,
+-2.7
+]
+},
+"zap": {
+"bank": "places",
+"kind": "one",
+"from": [
+"magnet_throw.C.Yccmm5dGxm78bk3gnKL8",
+"magnet_throw.medium.A1MKFwA6emSx1QR7ULwF",
+"magnet_throw.M.sW8qVoBKHN6jrHvoeL7Y"
+],
+"takes": 3,
+"secs": 3.6,
+"kb": 29.0,
+"loud": [
+-14.0,
+-14.0,
+-14.0
+],
+"peak": [
+-6.2,
+-3.6,
+-3.5
+]
+},
+"grab": {
+"bank": "places",
+"kind": "one",
+"from": [
+"magnet_on.C.MYuNb0XuWVSIKoeYWoYy"
+],
+"takes": 1,
+"secs": 1.2,
+"kb": 9.6,
+"loud": [
+-14.0
+],
+"peak": [
+-3.6
+]
+},
+"ping": {
+"bank": "places",
+"kind": "one",
+"from": [
+"ping.D.Qcl1Lb8VfAGdks4nDch9"
+],
+"takes": 1,
+"secs": 0.9,
+"kb": 5.3,
+"loud": [
+-21.0
+],
+"peak": [
+-15.2
+]
+},
+"beep": {
+"bank": "places",
+"kind": "one",
+"from": [
+"beep.D.0JDUkWfaCicU3x3gzZ1o"
+],
+"takes": 1,
+"secs": 0.22,
+"kb": 2.3,
+"loud": [
+-22.0
+],
+"peak": [
+-18.8
+]
+},
+"click": {
+"bank": "places",
+"kind": "one",
+"from": [
+"click.A.1yvhrQLv51y8jfCOvlVp",
+"click.A.YWyoEufdCKodB7gDSms7"
+],
+"takes": 2,
+"secs": 0.2,
+"kb": 3.4,
+"loud": [
+-24.0,
+-24.0
+],
+"peak": [
+-9.9,
+-10.5
+]
+},
+"arcade": {
+"bank": "places",
+"kind": "one",
+"from": [
+"arcade.P.py2iz9pQsk9E6w02ju8M",
+"arcade.P.ifgKku6KFOJZiXVgFJX4"
+],
+"takes": 2,
+"secs": 2.31,
+"kb": 15.2,
+"loud": [
+-22.0,
+-22.0
+],
+"peak": [
+-18.5,
+-16.8
+]
+},
+"gameover": {
+"bank": "places",
+"kind": "one",
+"from": [
+"gameover.P.b399WcKNPXBYer7SEs6Z"
+],
+"takes": 1,
+"secs": 1.6,
+"kb": 11.1,
+"loud": [
+-22.0
+],
+"peak": [
+-15.2
+]
+},
+"squelch": {
+"bank": "places",
+"kind": "one",
+"from": [
+"squelch.D.xJ2SsM4bof9LNSSltWYp",
+"squelch.D.OQwJM8ffhBvv63I0C5yj"
+],
+"takes": 2,
+"secs": 2.6,
+"kb": 17.0,
+"loud": [
+-24.0,
+-24.0
+],
+"peak": [
+-9.1,
+-8.1
+]
+},
+"win": {
+"bank": "places",
+"kind": "one",
+"from": [
+"win.G.e6Fa76Cb9IkwHCNQjbtl",
+"win.G.imY5xB4qbrdCIysOUO1Z"
+],
+"takes": 2,
+"secs": 5.96,
+"kb": 37.0,
+"loud": [
+-20.0,
+-20.0
+],
+"peak": [
+-14.8,
+-11.7
+]
+},
+"fail": {
+"bank": "places",
+"kind": "one",
+"from": [
+"fail.G.H0YupF0Guirw8sM7cr4V"
+],
+"takes": 1,
+"secs": 3.6,
+"kb": 19.3,
+"loud": [
+-20.0
+],
+"peak": [
+-13.9
+]
+},
+"thunder": {
+"bank": "places",
+"kind": "one",
+"from": [
+"thunder.long.yuPx03A5aL4P9TLHSKKw",
+"thunder.G.g08VR4NY7wDBVMQoQEic"
+],
+"takes": 2,
+"secs": 9.36,
+"kb": 47.7,
+"loud": [
+-12.0,
+-12.2
+],
+"peak": [
+-2.2,
+-1.0
+]
+},
+"thunderfar": {
+"bank": "places",
+"kind": "one",
+"from": [
+"thunder_far.long.TLS17QnRZn9m8yvFTeIv"
+],
+"takes": 1,
+"secs": 4.4,
+"kb": 24.8,
+"loud": [
+-16.0
+],
+"peak": [
+-2.9
+]
+},
+"v80": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"v8_idle.H.dw7HCpGpiImlFhsTE8Z7"
+],
+"period": 3.06678,
+"fit": 0.39,
+"hz": 43.5,
+"takes": 1,
+"secs": 3.31,
+"kb": 23.2,
+"loud": [
+-17.0
+],
+"peak": [
+-3.9
+]
+},
+"v81": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"v8_mid.H.1ERvAdbeLz2gvzmWO7tZ"
+],
+"period": 3.05701,
+"fit": 0.5,
+"hz": 79.3,
+"takes": 1,
+"secs": 3.3,
+"kb": 23.2,
+"loud": [
+-17.0
+],
+"peak": [
+-3.8
+]
+},
+"v82": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"v8_high.H.M6HbqG8BctSj9yXOJhd2"
+],
+"period": 3.14546,
+"fit": 0.48,
+"hz": 142,
+"takes": 1,
+"secs": 3.39,
+"kb": 23.9,
+"loud": [
+-17.0
+],
+"peak": [
+-5.5
+]
+},
+"v83": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"v8_high.H.AVAKTvmUZaOBJBlwHdaL"
+],
+"period": 3.29499,
+"fit": 0.57,
+"hz": 230,
+"takes": 1,
+"secs": 3.53,
+"kb": 24.9,
+"loud": [
+-17.0
+],
+"peak": [
+-6.2
+]
+},
+"i40": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"i4_idle.O.OSNn1Yc67vQTvDRRhHMS"
+],
+"period": 3.261,
+"fit": 0.72,
+"hz": 23.3,
+"takes": 1,
+"secs": 3.5,
+"kb": 24.7,
+"loud": [
+-17.0
+],
+"peak": [
+-1.3
+]
+},
+"i41": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"i4_mid.H.ZWhJBsJOdDnpDMGCxLRN"
+],
+"period": 3.10578,
+"fit": 0.39,
+"hz": 67.5,
+"takes": 1,
+"secs": 3.35,
+"kb": 23.4,
+"loud": [
+-17.0
+],
+"peak": [
+-4.9
+]
+},
+"i42": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"i4_high.H.a2Fbv1MPYVPKUYK5Xy9O"
+],
+"period": 3.35683,
+"fit": 0.59,
+"hz": 133,
+"takes": 1,
+"secs": 3.6,
+"kb": 25.1,
+"loud": [
+-17.0
+],
+"peak": [
+-6.6
+]
+},
+"diesel0": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"diesel_idle.H.Q6H31B6tk3R1KZbaouzY"
+],
+"period": 3.07791,
+"fit": 0.14,
+"hz": 40.3,
+"takes": 1,
+"secs": 3.32,
+"kb": 23.4,
+"loud": [
+-17.0
+],
+"peak": [
+-6.0
+]
+},
+"diesel1": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"diesel_high.H.K6QfHuzDVd1yuIv0iEU1"
+],
+"period": 3.04855,
+"fit": 0.2,
+"hz": 69,
+"takes": 1,
+"secs": 3.29,
+"kb": 23.2,
+"loud": [
+-17.0
+],
+"peak": [
+-7.2
+]
+},
+"diesel2": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"diesel_high.O.Lhh9oiIKQjJoFdt3d6eW"
+],
+"period": 3.2298,
+"fit": 0.23,
+"hz": 141,
+"takes": 1,
+"secs": 3.47,
+"kb": 24.4,
+"loud": [
+-17.0
+],
+"peak": [
+-6.1
+]
+},
+"moto0": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"moto_idle.H.IPSqzVIzWJ7stpGsvyr1"
+],
+"period": 3.21712,
+"fit": 0.8,
+"hz": 35.4,
+"takes": 1,
+"secs": 3.46,
+"kb": 24.4,
+"loud": [
+-17.0
+],
+"peak": [
+-3.9
+]
+},
+"moto1": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"moto_mid.H.MBhvA9XOW6hwunWrfcXF"
+],
+"period": 3.18063,
+"fit": 0.45,
+"hz": 100,
+"takes": 1,
+"secs": 3.42,
+"kb": 24.2,
+"loud": [
+-17.0
+],
+"peak": [
+-2.5
+]
+},
+"moto2": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"moto_high.H.Muv7EdaBqz6C5HmURJIy"
+],
+"period": 3.03664,
+"fit": 0.52,
+"hz": 152,
+"takes": 1,
+"secs": 3.28,
+"kb": 23.2,
+"loud": [
+-17.0
+],
+"peak": [
+-3.3
+]
+},
+"boat0": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"boat_idle.H.t6zy6iQagSpPnqSSaorS"
+],
+"period": 3.37512,
+"fit": 0.37,
+"hz": 39,
+"takes": 1,
+"secs": 3.62,
+"kb": 25.4,
+"loud": [
+-17.0
+],
+"peak": [
+-5.1
+]
+},
+"boat1": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"boat_mid.O.U2lGBodo30CbRYrdQLnc"
+],
+"period": 3.10059,
+"fit": 0.48,
+"hz": 72.3,
+"takes": 1,
+"secs": 3.34,
+"kb": 23.4,
+"loud": [
+-17.0
+],
+"peak": [
+-4.4
+]
+},
+"boat2": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"boat_high.H.X7aoRcwI0U6DU4N4gcqR"
+],
+"period": 3.00857,
+"fit": 0.33,
+"hz": 141,
+"takes": 1,
+"secs": 3.25,
+"kb": 22.9,
+"loud": [
+-17.0
+],
+"peak": [
+-4.6
+]
+},
+"rotor": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"rotor.H.Gh3kmcyTrT654lPxztlD"
+],
+"period": 5.13977,
+"fit": 0.41,
+"takes": 1,
+"secs": 5.38,
+"kb": 42.5,
+"loud": [
+-16.0
+],
+"peak": [
+-1.0
+]
+},
+"propeller": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"propeller.I.YH7WkD1fgiPPI6VtdDfm"
+],
+"period": 4.06771,
+"fit": 0.86,
+"takes": 1,
+"secs": 4.31,
+"kb": 30.1,
+"loud": [
+-18.0
+],
+"peak": [
+-6.1
+]
+},
+"skid": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"skid.I.QraAh3vfwVzu1LLHabZP"
+],
+"period": 3.52506,
+"fit": 0.25,
+"takes": 1,
+"secs": 3.77,
+"kb": 30.0,
+"loud": [
+-18.0
+],
+"peak": [
+-12.1
+]
+},
+"gravel": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"skid_dirt.O.Fqz3lmcfAURsSUWL7M0p"
+],
+"period": 3.6846,
+"fit": 0.1,
+"takes": 1,
+"secs": 3.92,
+"kb": 27.6,
+"loud": [
+-19.0
+],
+"peak": [
+-2.1
+]
+},
+"wetroad": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"spray_road.I.ODwxCZsL3muL0xvwbje6"
+],
+"period": 3.52905,
+"fit": 0.12,
+"takes": 1,
+"secs": 3.77,
+"kb": 22.6,
+"loud": [
+-20.0
+],
+"peak": [
+-10.2
+]
+},
+"road": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"tyres.L.X8jXj86CqJB6i1HkW2u3"
+],
+"period": 3.81127,
+"fit": 0.15,
+"takes": 1,
+"secs": 4.05,
+"kb": 24.3,
+"loud": [
+-20.0
+],
+"peak": [
+-10.0
+]
+},
+"scrape": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"scrape.O.kBjvszADCar7bXF26XEr"
+],
+"period": 2.88029,
+"fit": 0.12,
+"takes": 1,
+"secs": 3.12,
+"kb": 24.9,
+"loud": [
+-19.0
+],
+"peak": [
+-4.5
+]
+},
+"fire": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"fire.L.BOew8K1Aok1bBHmxfd9u"
+],
+"period": 4.85558,
+"fit": 0.37,
+"takes": 1,
+"secs": 5.1,
+"kb": 35.5,
+"loud": [
+-20.0
+],
+"peak": [
+-5.4
+]
+},
+"jet": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"afterburner.O.rZHDViDpNreaRNvdF9Rp"
+],
+"period": 2.92549,
+"fit": 0.26,
+"takes": 1,
+"secs": 3.17,
+"kb": 22.2,
+"loud": [
+-18.0
+],
+"peak": [
+-7.5
+]
+},
+"hum": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"magnet_hum.I.mQl3JnWTEmA1nEsv1Wks"
+],
+"period": 2.20766,
+"fit": 0.59,
+"takes": 1,
+"secs": 2.45,
+"kb": 14.8,
+"loud": [
+-20.0
+],
+"peak": [
+-9.0
+]
+},
+"boatspray": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"spray_boat.L.v5hSlk9k4p3YwKhTuYf7"
+],
+"period": 3.93732,
+"fit": 0.11,
+"takes": 1,
+"secs": 4.18,
+"kb": 25.1,
+"loud": [
+-21.0
+],
+"peak": [
+-8.6
+]
+},
+"sirenwail": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"siren_wail.I.jcBsf8JnXoexf6XKHMyB"
+],
+"period": 2.81522,
+"fit": 0.74,
+"takes": 1,
+"secs": 3.06,
+"kb": 21.5,
+"loud": [
+-18.0
+],
+"peak": [
+-14.3
+]
+},
+"sirenyelp": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"siren_yelp.I.7EhE0OYAkqlJ6SoY18Ib"
+],
+"period": 2.03701,
+"fit": 0.76,
+"takes": 1,
+"secs": 2.28,
+"kb": 16.3,
+"loud": [
+-18.0
+],
+"peak": [
+-12.6
+]
+},
+"alarm": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"alarm.I.2WwfvAog2OWjuYjXsno8"
+],
+"period": 2.81084,
+"fit": 0.15,
+"takes": 1,
+"secs": 3.05,
+"kb": 21.5,
+"loud": [
+-22.0
+],
+"peak": [
+-13.5
+]
+},
+"windrush": {
+"bank": "engines",
+"kind": "loop",
+"from": [
+"windrush.I.9gELpHfwOFBgTQEan1c4"
+],
+"period": 5.02372,
+"fit": 0.18,
+"takes": 1,
+"secs": 5.26,
+"kb": 31.5,
+"loud": [
+-20.0
+],
+"peak": [
+-11.5
+]
+},
+"sea": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_sea.ambience.kpusg5f50EP6ZDi5fxQv"
+],
+"period": 12.37578,
+"fit": 0.06,
+"takes": 1,
+"secs": 12.62,
+"kb": 74.5,
+"loud": [
+-21.0
+],
+"peak": [
+-11.5
+]
+},
+"city": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_city.L.AjeoR4IX1JKCdIFigSUa"
+],
+"period": 8.53896,
+"fit": 0.06,
+"takes": 1,
+"secs": 8.78,
+"kb": 51.9,
+"loud": [
+-22.0
+],
+"peak": [
+-16.2
+]
+},
+"night": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_night.ambience.7tKuqKG7X0QVMxunPadL"
+],
+"period": 12.1834,
+"fit": 0.13,
+"takes": 1,
+"secs": 12.42,
+"kb": 73.5,
+"loud": [
+-24.0
+],
+"peak": [
+-15.5
+]
+},
+"birds": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_birds.ambience.PPiN6eVHHmzttkG8YobB"
+],
+"period": 11.84907,
+"fit": 0.03,
+"takes": 1,
+"secs": 12.09,
+"kb": 71.3,
+"loud": [
+-25.0
+],
+"peak": [
+-16.7
+]
+},
+"swamp": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_swamp.L.YXyn81m4YyAft60FAzj6"
+],
+"period": 8.51905,
+"fit": 0.07,
+"takes": 1,
+"secs": 8.76,
+"kb": 51.9,
+"loud": [
+-23.0
+],
+"peak": [
+-14.2
+]
+},
+"rain": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_rain.ambience.hO7XijKptL71iKGWui7o"
+],
+"period": 9.978,
+"fit": 0.04,
+"takes": 1,
+"secs": 10.22,
+"kb": 60.4,
+"loud": [
+-21.0
+],
+"peak": [
+-4.2
+]
+},
+"crowd": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_crowd.ambience.ugO18gnylMM0h734Zqe8"
+],
+"period": 12.17807,
+"fit": 0.08,
+"takes": 1,
+"secs": 12.42,
+"kb": 73.2,
+"loud": [
+-25.0
+],
+"peak": [
+-16.3
+]
+},
+"shop": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"shop.I.PVb1NTQGFa2y78z5Hh3E"
+],
+"period": 5.06367,
+"fit": 0.19,
+"takes": 1,
+"secs": 5.3,
+"kb": 31.7,
+"loud": [
+-28.0
+],
+"peak": [
+-16.9
+]
+},
+"marina": {
+"bank": "air",
+"kind": "loop",
+"from": [
+"amb_marina.ambience.XINUjVeslAjcRAwR1KST"
+],
+"period": 12.04068,
+"fit": 0.09,
+"takes": 1,
+"secs": 12.28,
+"kb": 72.6,
+"loud": [
+-25.0
+],
+"peak": [
+-6.3
+]
+}
+}

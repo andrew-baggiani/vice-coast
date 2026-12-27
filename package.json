@@ -23,6 +23,8 @@
     "fx": "cd gen/fx && python3 bake.py",
     "pace": "node tools/pace.mjs",
     "screens": "node tools/screens.mjs",
+    "sound": "node tools/sound.mjs",
+    "sounds": "cd gen/sound && python3 pack.py",
     "inputs": "node tools/inputs.mjs"
   },
   "dependencies": {

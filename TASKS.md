@@ -23,6 +23,13 @@
 
 # Log (newest first)
 
+**2026-12-27, Claude (eighth session): real sound effects.** On `main`. Read "Sound" in `HANDOFF.md`.
+- Andrew asked for accurate sound effects from his ElevenLabs account. About 760 takes were made (roughly 5,100 credits), 362 are in the game: guns, impacts, people popping, crashes in three sizes, glass, tyres, trees, doors by kind, every vehicle's engine, sirens, helicopter, footsteps on five surfaces, animals, screams and chatter, shops, minigames, weather and eight kinds of background.
+- Takes were chosen by a sound-recognition model, spectrograms and level checks, because no agent can listen. **Andrew's ears decide:** if something sounds wrong, take the next one from `python3 pick.py <name>`, change the pick in `pack.py` and run it again.
+- New: `sfx.js`, `js/sfx/`, `gen/sound/`, `tools/sound.mjs`. `Audio.burst` and `Audio.tone` are now only stand-ins and beeps; use `Audio.fx` for anything new.
+- Sounds now have a place: left or right, near or far, a siren that rises as it comes at you, a distant explosion you see before you hear.
+- Weakest recordings, first to replace: scraping metal, tyres on gravel, bin lids, a phone buzzing.
+
 **2026-12-26, Claude (seventh session): the graphics rebuild.** On `main`. Read "The look" in `HANDOFF.md` first.
 - **Streets:** one new road surface with lanes, coloured bike lanes, arrows, painted crossings, drains and wear; five kinds of paving, one per district.
 - **Buildings:** tropical paint, pilasters, cornices, striped awnings, flower boxes, blade signs, fire escapes (`trim.js`); sunset murals on port sheds and blank shop walls; clearer tower glass.

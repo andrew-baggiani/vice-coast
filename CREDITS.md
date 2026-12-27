@@ -1,6 +1,6 @@
 # Credits
 
-Vice Coast's story, characters, city, vehicles, weapons, effects, sounds and code are original. These free resources went into it:
+Vice Coast's story, characters, city, vehicles, weapons, effects, music and code are original. These free resources went into it:
 
 | What | From | Licence |
 |---|---|---|
@@ -10,6 +10,7 @@ Vice Coast's story, characters, city, vehicles, weapons, effects, sounds and cod
 | Motion clips | Quaternius, Universal Animation Library 1 and 2 | CC0 1.0 |
 | Ground and wall surfaces | ambientCG (list in `site/tex/CREDITS.txt`) | CC0 1.0 |
 | Voices | Kokoro 82M text to speech, stock voices | Apache 2.0 |
+| Sound effects | Made for this game with ElevenLabs, on Andrew's paid plan | ElevenLabs sound effects terms: fine inside the game, commercial use included, but not to be taken out and shared as loose sounds or a sound library |
 | 3D engine | three.js 0.180 | MIT |
 | Mesh simplifier (build tool) | meshoptimizer, Arseny Kapoulkine | MIT |
 | Lettering | Outfit, Anton, Bangers, Righteous; Archivo Black and Inter on cars and signs | SIL Open Font License |

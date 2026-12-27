@@ -1,0 +1,1710 @@
+{
+"One single submachine gun shot, tight dry 9mm crack, close, no echo": [
+"smg",
+"short"
+],
+"One bullet hitting a concrete wall, sharp crack and stone chips": [
+"hit_stone",
+"short"
+],
+"One bullet punching through a car door, hard metallic clank": [
+"hit_metal",
+"short"
+],
+"Empty gun, one metallic trigger click": [
+"dry",
+"short"
+],
+"Pump-action shotgun racked once, metallic chk-chk": [
+"pump",
+"short"
+],
+"Handgun drawn from a holster and cocked, quick metal click": [
+"draw",
+"short"
+],
+"Thick wet slime splattering on a wall, one gooey splat": [
+"slime",
+"short"
+],
+"Rubber squeaky toy squeezed once": [
+"squeak",
+"short"
+],
+"Sticky chewing gum slapped onto metal, one gooey smack": [
+"gum_stick",
+"short"
+],
+"Hard punch impact, one meaty smack": [
+"punch",
+"short"
+],
+"Fast fist swing, short air whoosh": [
+"swing",
+"short"
+],
+"Heavy soft body thud against a car hood, dull metal thump": [
+"bodyhit",
+"short"
+],
+"Person jumping down and landing with both sneakers on concrete, one thud": [
+"foot_land",
+"short"
+],
+"Person jumping, quick cloth rustle and light shoe scuff": [
+"cloth",
+"short"
+],
+"Sneakers sliding across pavement, short gritty scrape": [
+"foot_slide",
+"short"
+],
+"Person rolling on the ground, jacket rustle and soft thumps": [
+"roll",
+"short"
+],
+"Car door opening, handle click": [
+"cardoor_open",
+"short"
+],
+"Car door slamming shut, solid thunk": [
+"cardoor_close",
+"short"
+],
+"Sports car gear shift with a short exhaust pop": [
+"shift",
+"short"
+],
+"Car landing hard on its suspension after a jump, heavy thud and rattle": [
+"car_land",
+"short"
+],
+"Car horn, one short honk": [
+"horn",
+"short"
+],
+"Truck horn, one short deep honk": [
+"horn_truck",
+"short"
+],
+"Motorcycle horn, one short high beep": [
+"horn_moto",
+"short"
+],
+"Basketball bouncing once on a wooden court": [
+"ball",
+"short"
+],
+"Basketball swishing through a net, no rim": [
+"swish",
+"short"
+],
+"Basketball clanging off the metal rim": [
+"rim",
+"short"
+],
+"Camera shutter click": [
+"camera",
+"short"
+],
+"Small stone dropped into water, one plop": [
+"plop",
+"short"
+],
+"Alligator jaws snapping shut, one loud bite": [
+"chomp",
+"short"
+],
+"Flamingo honking once": [
+"flamingo",
+"short"
+],
+"Handful of coins dropped into a hand, quick jingle": [
+"coins",
+"short"
+],
+"Person biting into a crunchy sandwich": [
+"bite",
+"short"
+],
+"Bank safe dial turning, mechanical clicks and one solid clunk": [
+"dial",
+"short"
+],
+"Soft short button click, user interface": [
+"click",
+"short"
+],
+"Clean bright marimba note, single hit": [
+"ping",
+"short"
+],
+"Short electronic beep, single": [
+"beep",
+"short"
+],
+"Cartoon metal spring boing": [
+"boing",
+"short"
+],
+"Bubble gum bubble popping, one small pop": [
+"gum_pop",
+"short"
+],
+"Woman lets out one short scream of fright": [
+"scream_f1",
+"short"
+],
+"Man shouts in panic, one short yell": [
+"scream_m1",
+"short"
+],
+"Man annoyed, short angry 'hey!'": [
+"hey_m",
+"short"
+],
+"Woman annoyed, short angry 'hey!'": [
+"hey_f",
+"short"
+],
+"Young man grunts in pain, short 'ugh'": [
+"ugh",
+"short"
+],
+"Young man short effort grunt while jumping": [
+"effort",
+"short"
+],
+"Woman laughs briefly, friendly chuckle": [
+"laugh_f",
+"short"
+],
+"Man laughs briefly, friendly chuckle": [
+"laugh_m",
+"short"
+],
+"Wooden door opening, handle click and short creak": [
+"door_open",
+"short"
+],
+"Wooden door closing shut with a latch click": [
+"door_close",
+"short"
+],
+"Brass bullet casing bouncing on concrete, light tinkling": [
+"shell",
+"short"
+],
+"Single powerful handgun shot outdoors, loud sharp crack with a short echo": [
+"pistol",
+"medium"
+],
+"Single shotgun blast outdoors, huge deep boom with echo": [
+"shotgun",
+"medium"
+],
+"Grenade launcher fired once, deep hollow tube thump": [
+"launcher",
+"medium"
+],
+"Pistol reload, magazine out, magazine in, slide snaps forward": [
+"reload",
+"medium"
+],
+"Punchy explosion bursting a huge blob of slime, boom then wet goo splattering": [
+"slime",
+"medium"
+],
+"Giant slime balloon exploding, deep pop, wet chunks splattering on the ground": [
+"melon",
+"medium"
+],
+"Minor car collision, plastic bumper crunch": [
+"crash_light",
+"medium"
+],
+"Car crash, loud metal crunch with broken headlight glass": [
+"crash_med",
+"medium"
+],
+"Car window smashing, glass pieces falling on asphalt": [
+"glass",
+"medium"
+],
+"Car tire bursting, loud bang then hiss of air": [
+"blowout",
+"medium"
+],
+"Metal trash can hit by a car, clatter tumbling on the street": [
+"can",
+"medium"
+],
+"Wooden fence smashed by a car, planks breaking": [
+"fence",
+"medium"
+],
+"Tree trunk snapping, loud wood crack and splinters": [
+"tree_crack",
+"medium"
+],
+"Lowrider car hydraulics hopping, pneumatic hiss and metal bounce": [
+"hop",
+"medium"
+],
+"Nitrous oxide boost in a race car, gas burst and jet whoosh": [
+"nitro",
+"medium"
+],
+"Car passing very close at high speed, doppler whoosh": [
+"passby",
+"medium"
+],
+"Giant electromagnet switching on, electric hum and heavy metal clank": [
+"magnet_on",
+"medium"
+],
+"Powerful electric discharge blast with a deep whoosh": [
+"magnet_throw",
+"medium"
+],
+"Parachute opening, fabric snap and whoosh": [
+"chute",
+"medium"
+],
+"Person jumping into the sea, big splash": [
+"splash",
+"medium"
+],
+"Police radio squelch, beep and static burst": [
+"squelch",
+"medium"
+],
+"Automatic sliding glass door opening, soft motor and air whoosh": [
+"slidedoor",
+"medium"
+],
+"Small brass shop bell ringing as a door opens": [
+"shopbell",
+"medium"
+],
+"Metal garage roller shutter rattling up": [
+"shutter",
+"medium"
+],
+"Heavy steel warehouse door opening, deep metal groan": [
+"steeldoor",
+"medium"
+],
+"Elevator arriving, one clear ding": [
+"lift",
+"medium"
+],
+"Wooden crate pried open with a crowbar, wood cracking": [
+"crate",
+"medium"
+],
+"Impact wrench tightening bolts in a garage, short bursts": [
+"wrench",
+"medium"
+],
+"Spray paint can spraying paint on metal": [
+"spray",
+"medium"
+],
+"Old cash register opening, bell and drawer, ka-ching": [
+"till",
+"medium"
+],
+"Mobile phone vibrating on a table, buzzing twice": [
+"buzz",
+"medium"
+],
+"Car radio tuning between stations, static sweep": [
+"tune",
+"medium"
+],
+"Fishing rod cast, line whizzing out from the reel": [
+"cast",
+"medium"
+],
+"Fishing reel winding fast, rapid clicking": [
+"reel",
+"medium"
+],
+"Speedboat air horn, one blast": [
+"horn_boat",
+"medium"
+],
+"Two seagull cries on a beach": [
+"gull",
+"medium"
+],
+"Alligator low hissing growl": [
+"growl",
+"medium"
+],
+"Frightened woman screaming in panic": [
+"scream_f",
+"medium"
+],
+"Frightened man yelling in panic": [
+"scream_m",
+"medium"
+],
+"Small crowd gasping in shock": [
+"gasp",
+"medium"
+],
+"Muscle car engine starting, starter motor then V8 roar": [
+"start_v8",
+"medium"
+],
+"Motorcycle engine starting and revving once": [
+"start_moto",
+"medium"
+],
+"Boots climbing a metal ladder, a few clanging steps": [
+"ladder",
+"medium"
+],
+"Man grumbling and complaining angrily, no clear words": [
+"grumble_m",
+"medium"
+],
+"Woman complaining angrily, no clear words": [
+"grumble_f",
+"medium"
+],
+"Beach coconut falling and knocking on wood": [
+"coconut",
+"medium"
+],
+"Metal street sign pole hit by a car, ringing clang": [
+"signpost",
+"medium"
+],
+"Fire hydrant breaking, water gushing up": [
+"hydrant",
+"medium"
+],
+"Huge car explosion close up, deep blast with a fireball roar and falling debris": [
+"boom",
+"long"
+],
+"Explosion far away in a city, low rolling thud": [
+"boom_far",
+"long"
+],
+"Violent high speed car crash, heavy metal crumpling and glass shattering": [
+"crash_heavy",
+"long"
+],
+"Metal and glass debris raining onto asphalt after a blast": [
+"debris",
+"long"
+],
+"Tall palm tree falling, leaves rushing, heavy thud on the ground": [
+"tree_fall",
+"long"
+],
+"Car plunging into deep water, massive splash and bubbles": [
+"car_splash",
+"long"
+],
+"Bank vault door unlocking, heavy bolts retracting, deep metal groan": [
+"vault",
+"long"
+],
+"Small crowd cheering and clapping": [
+"cheer",
+"long"
+],
+"Short victorious tropical fanfare, bright brass and steel drums": [
+"win",
+"long"
+],
+"Short comedic sad trombone, four falling notes": [
+"fail",
+"long"
+],
+"Crowd of people screaming in panic on a street": [
+"panic",
+"long"
+],
+"Loud thunder crack, then a long rolling rumble": [
+"thunder",
+"long"
+],
+"Distant thunder, low rolling rumble": [
+"thunder_far",
+"long"
+],
+"One person walking in sneakers on a concrete sidewalk, steady separate footsteps, dry close recording": [
+"steps_stone",
+"long"
+],
+"One person running in sneakers on a concrete sidewalk, steady separate footsteps, dry close recording": [
+"steps_run",
+"long"
+],
+"One person walking on dry beach sand, soft crunchy separate footsteps, close recording": [
+"steps_sand",
+"long"
+],
+"One person walking in shoes on a wooden boardwalk, hollow separate footsteps, close recording": [
+"steps_wood",
+"long"
+],
+"One person walking through grass, soft rustling separate footsteps, close recording": [
+"steps_grass",
+"long"
+],
+"One person wading through ankle deep water, separate splashing steps, close recording": [
+"steps_water",
+"long"
+],
+"Person swimming front crawl, separate splashing strokes, close recording": [
+"swim",
+"long"
+],
+"V8 muscle car engine idling, steady deep exhaust burble, close recording": [
+"v8_idle",
+"machine"
+],
+"V8 muscle car engine held at one constant medium RPM, steady growl, close recording": [
+"v8_mid",
+"machine"
+],
+"V8 muscle car engine held at one constant high RPM, loud steady roar, close recording": [
+"v8_high",
+"machine"
+],
+"Small four cylinder car engine idling, steady quiet hum, close recording": [
+"i4_idle",
+"machine"
+],
+"Four cylinder car engine held at one constant medium RPM, steady drone": [
+"i4_mid",
+"machine"
+],
+"Four cylinder car engine held at one constant high RPM, steady loud buzz": [
+"i4_high",
+"machine"
+],
+"Diesel pickup truck engine idling, steady clatter": [
+"diesel_idle",
+"machine"
+],
+"Diesel pickup truck engine held at one constant medium RPM, steady rumble": [
+"diesel_mid",
+"machine"
+],
+"Diesel pickup truck engine held at one constant high RPM, steady loud rumble": [
+"diesel_high",
+"machine"
+],
+"Sport motorcycle engine idling, steady": [
+"moto_idle",
+"machine"
+],
+"Sport motorcycle engine held at one constant medium RPM, steady": [
+"moto_mid",
+"machine"
+],
+"Sport motorcycle engine held at one constant high RPM, steady scream": [
+"moto_high",
+"machine"
+],
+"Outboard boat motor idling in water, steady gurgle": [
+"boat_idle",
+"machine"
+],
+"Outboard speedboat motor at full throttle, steady roar over water": [
+"boat_high",
+"machine"
+],
+"Helicopter hovering close, steady chopping rotor blades and turbine": [
+"rotor",
+"machine"
+],
+"Car tires screeching in one long drift on dry asphalt, continuous squeal": [
+"skid",
+"machine"
+],
+"Car tires sliding on gravel and sand, continuous rough grinding": [
+"skid_dirt",
+"machine"
+],
+"Car tires rolling fast on a wet road, continuous water hiss": [
+"spray_road",
+"machine"
+],
+"Car body grinding along a concrete wall, continuous metal scraping": [
+"scrape",
+"machine"
+],
+"Large fire burning, steady roar and crackle": [
+"fire",
+"machine"
+],
+"American police car siren, continuous slow wail": [
+"siren_wail",
+"machine"
+],
+"American police car siren, continuous fast yelp": [
+"siren_yelp",
+"machine"
+],
+"Bank alarm bell ringing continuously": [
+"alarm",
+"machine"
+],
+"Huge electromagnet humming, steady electrical buzz": [
+"magnet_hum",
+"machine"
+],
+"Jet afterburner roaring, steady": [
+"afterburner",
+"machine"
+],
+"Small propeller plane cabin, steady engine drone": [
+"propeller",
+"machine"
+],
+"Car driving at speed heard from inside, steady tire noise on asphalt": [
+"tyres",
+"machine"
+],
+"Strong wind rushing past at high speed, steady": [
+"windrush",
+"machine"
+],
+"Spray of a speedboat hull skipping over water, continuous splashing": [
+"spray_boat",
+"machine"
+],
+"Air conditioning and fridge hum inside a small shop, steady quiet room tone": [
+"shop",
+"machine"
+],
+"Ocean waves rolling onto a sandy beach, gentle steady surf, no birds, no music": [
+"amb_sea",
+"ambience"
+],
+"Downtown street by day, steady distant traffic and faint city hum, no voices, no music": [
+"amb_city",
+"ambience"
+],
+"Warm tropical night, steady crickets and a few tree frogs, no music": [
+"amb_night",
+"ambience"
+],
+"Tropical birds chirping in palm trees on a sunny morning, no music": [
+"amb_birds",
+"ambience"
+],
+"Swamp at dusk, frogs croaking and insects buzzing, no music": [
+"amb_swamp",
+"ambience"
+],
+"Heavy rain falling on a street, steady downpour, no thunder": [
+"amb_rain",
+"ambience"
+],
+"Busy boardwalk, many people chatting and laughing in the distance, no clear words, no music": [
+"amb_crowd",
+"ambience"
+],
+"Marina, water lapping against moored boats, ropes creaking softly, no music": [
+"amb_marina",
+"ambience"
+],
+"9mm submachine gun, single shot, close, dry": [
+"smg",
+"A"
+],
+"Pistol gunshot, single shot, loud, outdoors": [
+"pistol",
+"A"
+],
+"Shotgun blast, single shot, loud, outdoors": [
+"shotgun",
+"A"
+],
+"Bullet ricochet off concrete": [
+"hit_stone",
+"A"
+],
+"Bullet impact on car metal, clank": [
+"hit_metal",
+"A"
+],
+"Gun trigger click, empty, dry fire": [
+"dry",
+"A"
+],
+"Shotgun pump action cocking": [
+"pump",
+"A"
+],
+"Pistol reload, magazine insert and slide rack": [
+"reload",
+"A"
+],
+"Big wet gooey splat, slime": [
+"slime",
+"A"
+],
+"Punch impact, hit, movie fight": [
+"punch",
+"A"
+],
+"Fast whoosh, swing through air": [
+"swing",
+"A"
+],
+"Car door opening": [
+"cardoor_open",
+"A"
+],
+"Car door closing, slam": [
+"cardoor_close",
+"A"
+],
+"Car horn honking once": [
+"horn",
+"A"
+],
+"Basketball bounce, single, indoor court": [
+"ball",
+"A"
+],
+"Camera shutter, DSLR, single click": [
+"camera",
+"A"
+],
+"Button click, mechanical, single": [
+"click",
+"A"
+],
+"Wooden door opening, creak": [
+"door_open",
+"A"
+],
+"Window glass shattering": [
+"glass",
+"A"
+],
+"Grenade launcher shot, hollow thump": [
+"launcher",
+"B"
+],
+"Handgun slide racking, cocking": [
+"draw",
+"B"
+],
+"Body fall thud, heavy": [
+"bodyhit",
+"B"
+],
+"Landing from a jump on concrete, both feet, single thud": [
+"foot_land",
+"B"
+],
+"Clothing rustle, quick movement": [
+"cloth",
+"B"
+],
+"Shoe sliding on gritty pavement, scrape": [
+"foot_slide",
+"B"
+],
+"Wet sticky squish, slap": [
+"gum_stick",
+"B"
+],
+"Rubber duck squeak toy, single squeeze": [
+"squeak",
+"B"
+],
+"Cartoon spring boing": [
+"boing",
+"B"
+],
+"Bubble gum pop, small dry pop": [
+"gum_pop",
+"B"
+],
+"Bullet shell casing dropping on concrete": [
+"shell",
+"B"
+],
+"Basketball hitting the metal rim, clang": [
+"rim",
+"B"
+],
+"Basketball net swish": [
+"swish",
+"B"
+],
+"Stone dropped in water, plop": [
+"plop",
+"B"
+],
+"Crocodile jaw snap, bite": [
+"chomp",
+"B"
+],
+"Flamingo honk call": [
+"flamingo",
+"B"
+],
+"Coins jingling in hand": [
+"coins",
+"B"
+],
+"Biting a crunchy apple, chewing": [
+"bite",
+"B"
+],
+"Safe combination lock dial turning, clicks": [
+"dial",
+"B"
+],
+"Car exhaust backfire, single pop": [
+"shift",
+"C"
+],
+"Car suspension bottoming out, heavy metal thud": [
+"car_land",
+"C"
+],
+"Truck air horn, one short blast": [
+"horn_truck",
+"C"
+],
+"Boat horn, one blast": [
+"horn_boat",
+"C"
+],
+"Car crash, small impact, bumper": [
+"crash_light",
+"C"
+],
+"Car crash, metal crunch and glass": [
+"crash_med",
+"C"
+],
+"Tire blowout, bang and air hiss": [
+"blowout",
+"C"
+],
+"Metal trash can falling over, clatter": [
+"can",
+"C"
+],
+"Wooden planks breaking, smash": [
+"fence",
+"C"
+],
+"Tree trunk snapping, loud wood crack": [
+"tree_crack",
+"C"
+],
+"Hydraulic hiss, pneumatic release": [
+"hop",
+"C"
+],
+"Turbo blow-off and jet whoosh, nitrous boost": [
+"nitro",
+"C"
+],
+"Fast car passing by, doppler whoosh": [
+"passby",
+"C"
+],
+"Heavy metal clank with electric buzz": [
+"magnet_on",
+"C"
+],
+"Electric zap, energy blast": [
+"magnet_throw",
+"C"
+],
+"Parachute opening, fabric flap and whoosh": [
+"chute",
+"C"
+],
+"Person jumping into water, big splash": [
+"splash",
+"C"
+],
+"Metal pole hit, ringing clang": [
+"signpost",
+"C"
+],
+"Water gushing from a burst pipe": [
+"hydrant",
+"C"
+],
+"Police radio squelch, static and beep": [
+"squelch",
+"D"
+],
+"Automatic sliding door opening": [
+"slidedoor",
+"D"
+],
+"Shop door bell, small bell ring": [
+"shopbell",
+"D"
+],
+"Roller shutter garage door opening, rattle": [
+"shutter",
+"D"
+],
+"Heavy metal door opening, creak": [
+"steeldoor",
+"D"
+],
+"Elevator ding, single chime": [
+"lift",
+"D"
+],
+"Wooden crate pried open, crowbar, wood splintering": [
+"crate",
+"D"
+],
+"Impact wrench, pneumatic tool, garage": [
+"wrench",
+"D"
+],
+"Spray paint can spraying": [
+"spray",
+"D"
+],
+"Cash register, ka-ching": [
+"till",
+"D"
+],
+"Cell phone vibrating on a table": [
+"buzz",
+"D"
+],
+"Radio tuning, static between stations": [
+"tune",
+"D"
+],
+"Fishing rod cast, reel line whizz": [
+"cast",
+"D"
+],
+"Seagull calls": [
+"gull",
+"D"
+],
+"Crocodile growl": [
+"growl",
+"D"
+],
+"Footsteps on a metal ladder": [
+"ladder",
+"D"
+],
+"Wooden door closing": [
+"door_close",
+"D"
+],
+"Glockenspiel, single bright note": [
+"ping",
+"D"
+],
+"Electronic beep, single short tone": [
+"beep",
+"D"
+],
+"Woman screaming in fear": [
+"scream_f",
+"E"
+],
+"Man screaming in fear": [
+"scream_m",
+"E"
+],
+"Woman startled, short scream": [
+"scream_f1",
+"E"
+],
+"Man startled, short yell": [
+"scream_m1",
+"E"
+],
+"Man shouting 'Hey!'": [
+"hey_m",
+"E"
+],
+"Woman shouting 'Hey!'": [
+"hey_f",
+"E"
+],
+"Man grunt of pain, short": [
+"ugh",
+"E"
+],
+"Man effort grunt, short": [
+"effort",
+"E"
+],
+"Woman laughing, short chuckle": [
+"laugh_f",
+"E"
+],
+"Man laughing, short chuckle": [
+"laugh_m",
+"E"
+],
+"Crowd gasp, shocked": [
+"gasp",
+"E"
+],
+"Man grumbling, annoyed mumble": [
+"grumble_m",
+"E"
+],
+"Woman annoyed groan, exasperated sigh": [
+"grumble_f",
+"E"
+],
+"Loud finger whistle, person whistling for a taxi": [
+"whistle",
+"E"
+],
+"Drinking, a few gulps": [
+"drink",
+"E"
+],
+"Man shouting 'Whoa!'": [
+"whoa",
+"E"
+],
+"Fishing reel winding, fast clicking": [
+"reel",
+"E"
+],
+"Motorcycle horn, short beep": [
+"horn_moto",
+"E"
+],
+"Button click, soft, user interface": [
+"click",
+"E"
+],
+"Watermelon exploding, juicy wet splat": [
+"melon",
+"F"
+],
+"Big water balloon bursting, splash": [
+"waterballoon",
+"F"
+],
+"Pumpkin smashing on the ground, wet crunch and splat": [
+"pumpkin",
+"F"
+],
+"Slime splatter, wet squelch": [
+"slime",
+"F"
+],
+"Mud thrown at a wall, wet splat": [
+"mud",
+"F"
+],
+"Small explosion, punchy boom": [
+"boomlet",
+"F"
+],
+"Cartoon explosion, boom and pop": [
+"cartoon",
+"F"
+],
+"Confetti cannon, sharp pop": [
+"confetti",
+"F"
+],
+"Wet chunks falling on pavement, several plops": [
+"plops",
+"F"
+],
+"Fabric ripping, pillow tearing open": [
+"rip",
+"F"
+],
+"Explosion, close, massive blast and debris": [
+"boom",
+"G"
+],
+"Explosion, distant, low rumble": [
+"boom_far",
+"G"
+],
+"Car crash, high speed, heavy impact, metal and glass": [
+"crash_heavy",
+"G"
+],
+"Metal debris falling on the ground, clattering": [
+"debris",
+"G"
+],
+"Large tree falling, branches crashing, heavy thud": [
+"tree_fall",
+"G"
+],
+"Car falling into water, huge splash": [
+"car_splash",
+"G"
+],
+"Vault door opening, heavy metal bolts and mechanism": [
+"vault",
+"G"
+],
+"Small crowd cheering and applauding, loud": [
+"cheer",
+"G"
+],
+"Trumpet fanfare, short, victory": [
+"win",
+"G"
+],
+"Sad trombone, wah wah wah": [
+"fail",
+"G"
+],
+"Crowd screaming in panic": [
+"panic",
+"G"
+],
+"Thunder clap, close, loud": [
+"thunder",
+"G"
+],
+"Running on concrete, footsteps": [
+"steps_run",
+"G"
+],
+"Walking on sand, footsteps, loud and close": [
+"steps_sand",
+"G"
+],
+"Walking on a wooden floor in boots, footsteps": [
+"steps_wood",
+"G"
+],
+"Walking in dry grass, footsteps, loud and close": [
+"steps_grass",
+"G"
+],
+"Walking in shallow water, splashing footsteps": [
+"steps_water",
+"G"
+],
+"Swimming, arm strokes, splashing": [
+"swim",
+"G"
+],
+"V8 car engine starting and revving": [
+"start_v8",
+"G"
+],
+"V8 muscle car engine idle, steady loop": [
+"v8_idle",
+"H"
+],
+"V8 muscle car engine, constant medium RPM, steady loop": [
+"v8_mid",
+"H"
+],
+"V8 muscle car engine, constant high RPM, roaring, steady loop": [
+"v8_high",
+"H"
+],
+"Small car engine idle, steady loop": [
+"i4_idle",
+"H"
+],
+"Car engine, constant medium RPM, steady loop": [
+"i4_mid",
+"H"
+],
+"Car engine, constant high RPM, steady loop": [
+"i4_high",
+"H"
+],
+"Diesel truck engine idle, steady loop": [
+"diesel_idle",
+"H"
+],
+"Diesel truck engine, constant medium RPM, steady loop": [
+"diesel_mid",
+"H"
+],
+"Diesel truck engine, constant high RPM, steady loop": [
+"diesel_high",
+"H"
+],
+"Motorcycle engine idle, steady loop": [
+"moto_idle",
+"H"
+],
+"Motorcycle engine, constant medium RPM, steady loop": [
+"moto_mid",
+"H"
+],
+"Motorcycle engine, constant high RPM, steady loop": [
+"moto_high",
+"H"
+],
+"Outboard boat motor idle, steady loop": [
+"boat_idle",
+"H"
+],
+"Speedboat engine, full throttle, steady loop": [
+"boat_high",
+"H"
+],
+"Helicopter rotor, hovering, close, steady loop": [
+"rotor",
+"H"
+],
+"Car tires screeching, long drift, continuous": [
+"skid",
+"I"
+],
+"Tires sliding on gravel, continuous": [
+"skid_dirt",
+"I"
+],
+"Car tires on a wet road, continuous": [
+"spray_road",
+"I"
+],
+"Metal scraping on concrete, continuous": [
+"scrape",
+"I"
+],
+"Large fire burning, roaring and crackling": [
+"fire",
+"I"
+],
+"Police siren wail, continuous": [
+"siren_wail",
+"I"
+],
+"Police siren yelp, fast, continuous": [
+"siren_yelp",
+"I"
+],
+"Alarm bell ringing, continuous": [
+"alarm",
+"I"
+],
+"Electrical hum, buzzing transformer": [
+"magnet_hum",
+"I"
+],
+"Jet engine afterburner roar, continuous": [
+"afterburner",
+"I"
+],
+"Propeller plane, engine drone, continuous": [
+"propeller",
+"I"
+],
+"Road noise, car interior at speed, continuous": [
+"tyres",
+"I"
+],
+"Strong wind rushing, continuous": [
+"windrush",
+"I"
+],
+"Speedboat wake, water spray, continuous": [
+"spray_boat",
+"I"
+],
+"Refrigerator and air conditioning hum, room tone": [
+"shop",
+"I"
+],
+"Empty metal garbage can knocked over on asphalt, lid rattling, realistic recording": [
+"can",
+"J"
+],
+"Person climbing a metal ladder in boots, realistic foley": [
+"ladder",
+"J"
+],
+"Breaking a wooden crate with a crowbar, planks cracking, realistic foley": [
+"crate",
+"J"
+],
+"Bullet impact on a concrete wall with debris, realistic recording": [
+"hit_stone",
+"J"
+],
+"Bullet hitting sheet metal, realistic recording": [
+"hit_metal",
+"J"
+],
+"Finger popping out of a mouth, one pop": [
+"gum_pop",
+"J"
+],
+"Casting a fishing rod, whoosh of the rod and spinning reel": [
+"cast",
+"J"
+],
+"Tire explosion, loud bang followed by air leaking, realistic recording": [
+"blowout",
+"J"
+],
+"Dribbling a basketball on an indoor court, realistic recording": [
+"ball",
+"J"
+],
+"Basketball shot hitting the rim and bouncing, gym, realistic recording": [
+"rim",
+"J"
+],
+"Basketball going through the net, swoosh, gym, realistic recording": [
+"swish",
+"J"
+],
+"Tree cracking and falling in a forest, crash, realistic recording": [
+"tree_fall",
+"J"
+],
+"Shoes skidding on gravel, realistic foley": [
+"foot_slide",
+"J"
+],
+"Coins dropping on a table, realistic recording": [
+"coins",
+"J"
+],
+"Heavy car dropped onto its wheels, suspension thud, realistic recording": [
+"car_land",
+"J"
+],
+"Combination safe dial clicking as it turns, realistic foley": [
+"dial",
+"J"
+],
+"Metal roller shutter door being rolled up, realistic recording": [
+"shutter",
+"J"
+],
+"Group of people gasping in surprise": [
+"gasp",
+"J"
+],
+"DSLR camera shutter, a few photos, realistic recording": [
+"camera",
+"J"
+],
+"Ripe watermelon dropped from a height and bursting, juicy splat, realistic foley": [
+"melon",
+"K"
+],
+"Rotten tomatoes splatting against a wall, realistic foley": [
+"slime",
+"K"
+],
+"Bucket of thick slime slapped onto the floor, gooey, realistic foley": [
+"slime",
+"K"
+],
+"Wet mud splattering, realistic foley": [
+"mud",
+"K"
+],
+"Balloon popping loudly": [
+"balloon",
+"K"
+],
+"Firework mortar launch and boom": [
+"mortar",
+"K"
+],
+"Punch to the body, movie foley": [
+"punch",
+"K"
+],
+"Loud slap in the face, realistic foley": [
+"slap",
+"K"
+],
+"Angry man shouting 'Hey, you!'": [
+"hey_m",
+"K"
+],
+"Angry woman shouting 'Hey!'": [
+"hey_f",
+"K"
+],
+"Surprised man yelling 'Whoa!'": [
+"whoa",
+"K"
+],
+"Grumpy man muttering angrily": [
+"grumble_m",
+"K"
+],
+"Annoyed woman tutting and sighing": [
+"grumble_f",
+"K"
+],
+"Drinking water, gulping, realistic foley": [
+"drink",
+"K"
+],
+"Phone vibrating on a wooden table, realistic recording": [
+"buzz",
+"K"
+],
+"Old cash register, drawer opening with a bell, realistic recording": [
+"till",
+"K"
+],
+"Impact wrench loosening lug nuts, car workshop, realistic recording": [
+"wrench",
+"K"
+],
+"Parachute canopy snapping open in the sky, realistic recording": [
+"chute",
+"K"
+],
+"Pump action shotgun, racking the slide, realistic recording": [
+"pump",
+"K"
+],
+"Burglar alarm bell ringing non-stop, loud, realistic recording": [
+"alarm",
+"L"
+],
+"Dragging metal along a concrete wall, harsh grinding, continuous, realistic recording": [
+"scrape",
+"L"
+],
+"Car sliding on a gravel road, stones crunching under the tires, continuous, realistic recording": [
+"skid_dirt",
+"L"
+],
+"Water rushing along a boat hull at speed, continuous, no engine, realistic recording": [
+"spray_boat",
+"L"
+],
+"Wind rushing past an open car window at high speed, continuous, realistic recording": [
+"windrush",
+"L"
+],
+"Swamp at night, many frogs croaking and crickets, nature recording": [
+"amb_swamp",
+"L"
+],
+"Tires on a wet highway, continuous hiss of water, realistic recording": [
+"spray_road",
+"L"
+],
+"Car tires squealing continuously during a drift, realistic recording": [
+"skid",
+"L"
+],
+"Burning wreck, steady flames roaring and crackling, realistic recording": [
+"fire",
+"L"
+],
+"City ambience, busy street with traffic and distant car horns, realistic recording": [
+"amb_city",
+"L"
+],
+"Crowded boardwalk, many people talking and laughing, realistic recording": [
+"amb_crowd",
+"L"
+],
+"Highway driving, tire and road noise inside a car, realistic recording": [
+"tyres",
+"L"
+],
+"9mm pistol firing one shot outdoors, realistic recording": [
+"pistol",
+"M"
+],
+"Shotgun firing one shot in an open field, deep boom, realistic recording": [
+"shotgun",
+"M"
+],
+"Submachine gun firing one shot, close, realistic recording": [
+"smg",
+"M"
+],
+"Bullet ricochet, whine off stone, realistic recording": [
+"hit_stone",
+"M"
+],
+"Grenade launcher firing, thump, realistic recording": [
+"launcher",
+"M"
+],
+"Trash can tipping over on a street, garbage and metal clattering, realistic foley": [
+"can",
+"M"
+],
+"Climbing an aluminum ladder, footsteps, realistic foley": [
+"ladder",
+"M"
+],
+"Big tree crashing down through branches, timber, realistic recording": [
+"tree_fall",
+"M"
+],
+"Smartphone vibrating on a desk, realistic recording": [
+"buzz",
+"M"
+],
+"Race car nitrous purge, loud gas burst, realistic recording": [
+"nitro",
+"M"
+],
+"Sports car passing by at high speed, realistic recording": [
+"passby",
+"M"
+],
+"Large sail snapping open in the wind, realistic recording": [
+"chute",
+"M"
+],
+"Industrial electromagnet switching on, loud electrical hum and metal clank, realistic recording": [
+"magnet_on",
+"M"
+],
+"Big electric spark discharge, crack and zap, realistic recording": [
+"magnet_throw",
+"M"
+],
+"Car exhaust pops and crackles, realistic recording": [
+"shift",
+"M"
+],
+"Seagulls crying at the seaside, realistic recording": [
+"gull",
+"M"
+],
+"Alligator bellowing, deep growl, realistic recording": [
+"growl",
+"M"
+],
+"Audience gasping in shock, realistic recording": [
+"gasp",
+"M"
+],
+"Boxing punch hitting a heavy bag, realistic recording": [
+"punch",
+"M"
+],
+"Low speed car accident, bumper crunch, realistic recording": [
+"crash_light",
+"N"
+],
+"Car crashing into a wall, metal crumpling and glass breaking, realistic recording": [
+"crash_med",
+"N"
+],
+"High speed car crash, massive metal impact and glass, realistic recording": [
+"crash_heavy",
+"N"
+],
+"Smashing a car window, glass shards falling, realistic recording": [
+"glass",
+"N"
+],
+"Smashing a watermelon with a hammer, wet juicy splat, realistic recording": [
+"melon",
+"N"
+],
+"Throwing a wet sponge full of jelly at a wall, splat, realistic foley": [
+"slime",
+"N"
+],
+"Squelching thick wet goo, realistic foley": [
+"slime",
+"N"
+],
+"Short powerful explosion with debris, realistic recording": [
+"boomlet",
+"N"
+],
+"Brass bullet casings falling on concrete, tinkling, realistic recording": [
+"shell",
+"N"
+],
+"Dropping a heavy sandbag onto a car hood, realistic recording": [
+"bodyhit",
+"N"
+],
+"Jumping into a swimming pool, big splash, realistic recording": [
+"splash",
+"N"
+],
+"Slamming a car door shut, realistic recording": [
+"cardoor_close",
+"N"
+],
+"Paper money being counted, realistic foley": [
+"cash",
+"N"
+],
+"Low fast whoosh, something big flying past, realistic recording": [
+"whoosh",
+"N"
+],
+"Hitting a metal pole with a hammer, ringing, realistic recording": [
+"signpost",
+"N"
+],
+"Car smashing through wooden boards, realistic recording": [
+"fence",
+"N"
+],
+"Plastic car bumper cracking and breaking, realistic recording": [
+"crash_light",
+"N"
+],
+"Crashing through bushes, branches and leaves, realistic recording": [
+"bush",
+"N"
+],
+"Thunder strike nearby, loud crack and rumble, realistic recording": [
+"thunder",
+"N"
+],
+"Old mechanical school bell ringing continuously, realistic recording": [
+"alarm",
+"O"
+],
+"Metal grinding against stone, harsh scraping, constant, realistic recording": [
+"scrape",
+"O"
+],
+"Car wheels spinning in loose gravel, constant, realistic recording": [
+"skid_dirt",
+"O"
+],
+"Motorboat cruising at medium speed, constant engine, realistic recording": [
+"boat_mid",
+"O"
+],
+"Helicopter hovering overhead, constant, realistic recording": [
+"rotor",
+"O"
+],
+"Sedan engine idling close to the exhaust pipe, constant, realistic recording": [
+"i4_idle",
+"O"
+],
+"Big truck engine at constant high RPM, loud, realistic recording": [
+"diesel_high",
+"O"
+],
+"Beach waves, constant gentle surf, realistic recording": [
+"amb_sea",
+"O"
+],
+"Songbirds in a park, constant chirping, realistic recording": [
+"amb_birds",
+"O"
+],
+"Heavy rain on a city street, constant, realistic recording": [
+"amb_rain",
+"O"
+],
+"Electric transformer humming and buzzing loudly, constant, realistic recording": [
+"magnet_hum",
+"O"
+],
+"Rocket flame burning, constant loud roar, realistic recording": [
+"afterburner",
+"O"
+],
+"Man chatting casually, short mumbled sentence, unintelligible, realistic recording": [
+"talk_m",
+"P"
+],
+"Man talking on a street, short relaxed murmur, no clear words, realistic recording": [
+"talk_m",
+"P"
+],
+"Woman chatting casually, short mumbled sentence, unintelligible, realistic recording": [
+"talk_f",
+"P"
+],
+"Woman talking on a street, short relaxed murmur, no clear words, realistic recording": [
+"talk_f",
+"P"
+],
+"Friendly man saying hello, short, realistic recording": [
+"hi_m",
+"P"
+],
+"Friendly woman saying hello, short, realistic recording": [
+"hi_f",
+"P"
+],
+"Annoyed man shouting 'Hey, watch it!'": [
+"hey_m",
+"P"
+],
+"Annoyed woman shouting 'Hey, watch it!'": [
+"hey_f",
+"P"
+],
+"Terrified woman screaming and running away, realistic recording": [
+"scream_f",
+"P"
+],
+"Terrified man shouting and running away, realistic recording": [
+"scream_m",
+"P"
+],
+"Car alarm going off, realistic recording": [
+"caralarm",
+"P"
+],
+"Retro arcade machine, short happy bleeps": [
+"arcade",
+"P"
+],
+"Retro arcade machine, short game over sound": [
+"gameover",
+"P"
+],
+"Palm tree crashing to the ground, leaves and trunk thud, realistic recording": [
+"tree_fall",
+"P"
+],
+"Metal garbage can hit hard and rolling on asphalt, realistic recording": [
+"can",
+"P"
+],
+"Plastic traffic cone hit by a car, realistic recording": [
+"cone",
+"P"
+],
+"Bicycle bell": [
+"bikebell",
+"P"
+],
+"Motorcycle engine starting, realistic recording": [
+"start_moto",
+"P"
+]
+}

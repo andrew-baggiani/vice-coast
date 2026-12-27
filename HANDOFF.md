@@ -52,7 +52,8 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
 | `fun.js` | Rides, clerks, robbery, talking, snacks, arcade, fishing, hoops, benches, photo mode |
-| `ui.js`, `audio.js`, `fx.js`, `state.js` | Screen, sound, small particles, the shared `G` object |
+| `ui.js`, `fx.js`, `state.js` | Screen, small particles, the shared `G` object |
+| `audio.js`, `sfx.js`, `sfx/` | Sound: what plays when, the sample player, the packed recordings (see "Sound") |
 
 ## World (metres)
 +Z is forward for a character or car, and +X is its left. City blocks: x -315..315, z -1080..360, one road every 90. `RX(i)` for i 0..7 and `RZ(j)` for j -8..8 give the road lines. Beach x 335..392. Causeway along z = -90 to Flamingo Key at (700, -90). Pier at (335..522, -640). Swamp and airport x -1000..-326. Sea level y = -1. `northDist(i, j)` and `SPECIAL` in `north.js` say what each northern block is.
@@ -67,6 +68,17 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 - **District style:** pavement in `slab()`, road colours in `bakeMaps()`, tree kinds in `WHICH` in `verge.js`, wall colours where each district calls `mid()`.
 - **Plants are one draw each.** The trunk takes its colour from the bark corner of the leaf sheet (`join`, `BARK`, `PATCH` in `nature.js`). A new tree is a colour triple in `BLOOM` or a new pair of shapes for `lodPut`.
 - **Mirrors.** The reflection pass skips still things beyond `reflFar` in `mirrorCull()`, because the slanted clipping plane switches off three's own check.
+
+## Sound
+Effects are recordings made in ElevenLabs; the radio is still synthesised in `audio.js`; voices are Kokoro.
+- **Files:** seven banks in `js/sfx/` (`guns`, `moves`, `cars`, `engines`, `places`, `people`, `air`), 161 sounds, 362 recordings, 5.6 MB. They load in the background after the player presses start. Until a sound is there, `audio.js` plays its old computer-made version, and once all banks are in, those old machines are switched off.
+- **Playing one:** `Audio.fx(name, loudness, { x, z, ref, r, at, jit, gap, lp })`. With `x, z` it gets quieter, duller and later with distance and comes from the right side; `ref` is the distance at which it is half as loud, `r` speed and pitch, `gap` the shortest time between two. Each call picks another recording than last time. In slow motion everything drops in pitch.
+- **Something that lasts:** call `Audio.hold(name, loudness, { id, x, z, ref, r })` every frame. It fades out by itself when you stop calling. Loops only (`p` in the bank).
+- **Events** (`crash`, `prop`, `gun`, `hit`, `blam`, `boom`, `door`, `person`, `step`, `horn`, `siren`, `rotor` ...) are at the bottom of `audio.js` and decide which recordings make up an event. A person blowing up is a bang, a splat, four drops and now and then a squeaky toy.
+- **Engines** (`motor()` in `sfx.js`): 3 or 4 loops per engine at known firing rates (`hz`). The two nearest are mixed and both tuned to the same rate, so gear changes and revs slide without a jump. `MOTOR` has idle and top rate per engine, `KIND` says which vehicle uses which.
+- **Levels:** quiet street about -30 dB, driving -22, a shot -20, an explosion -12 at its loudest. The limiter in `init()` catches the rest.
+- **Adding a sound:** write a short plain prompt ending in "realistic recording" (that helped most), 2 to 3 seconds, prompt influence .85, several takes with both sound models. Save the finished run's status as JSON and add the names to `names.py`, then `fetch.py` downloads, `pick.py` ranks the takes by what an open sound-recognition model hears (`targets.py` says what it should hear), and `pack.py` trims, levels and writes the banks. Then `npm run sound`. `node tools/sound.mjs folder` also records real gameplay as wav files.
+- **Not in the repo:** the loose recordings. ElevenLabs allows the sounds inside the game but not as separate files, so they stay in Andrew's account (the flow with the lists "Vice Coast - ...").
 
 ## Characters
 Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site/js/folk/*.js` and `site/tex/p/*.webp`. `gen/humans/setup.sh` fetches the sources. A full build takes about seven minutes; `python3 build.py miko,coral` builds two.
@@ -97,6 +109,7 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - **Text that names a button:** never write a key into a string. Use `G.ui.say(touch, keys, pad)`; `{A}`, `{B}`, `{X}`, `{Y}` in the pad text turn into the right symbol for Xbox, PlayStation or Switch.
 - **Anything new on screen:** messages go inside `#msg` in `index.html`, which stacks them. A new overlay with buttons goes in `ROOTS` in `nav.js`. Then add it to `SC` in `tools/screens.mjs` and run `npm run screens`.
 - **A touch button:** one line in `PADS` and one icon in `ICON` (`controls.js`), its place in `game.css` as `#pad .b-name`. Hold buttons set `G.input`, tap buttons call `action()` in `ui.js`.
+- **A sound:** see "Sound". For something you can already hear in the game, `Audio.fx('name', .5, { x, z })` is all it takes; `npm run sound` fails if the name does not exist.
 - **A gadget:** an entry in `GUNS` (`combat.js`) with `tool: 1`, its model in `gen/guns.py`, what it does in `use()` in `gadgets.js`.
 - **Damage a person:** `target.bullet(amount, dx, dy, dz, by, weapon)`; anything from the player is one hit. `blast(x, y, z, radius, power, by)` hits people, cars, props and animals.
 

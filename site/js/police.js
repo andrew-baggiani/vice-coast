@@ -19,7 +19,7 @@ export class Police {
       if (o.cop) { if (G.heat > 0 || v > 9) this.crime(.35, 'Hit a patrol car', 1); } else if (o.traffic && v > 9) this.crime(.28, 'Hit and run');
       if (o.traffic && o.ai) o.ai.scared = 5;
     });
-    on('steal', c => { if (c.owned || c.mine) return; if (c.traffic) this.crime(.7, 'Car taken'); else if (c.S.heli) this.crime(.9, 'Helicopter taken'); else if (R() < .35) this.crime(.4, 'Car alarm'); });
+    on('steal', c => { if (c.owned || c.mine) return; if (c.traffic) this.crime(.7, 'Car taken'); else if (c.S.heli) this.crime(.9, 'Helicopter taken'); else if (R() < .35) { this.crime(.4, 'Car alarm'); Audio.fx('caralarm', .5, { x: c.x, z: c.z, ref: 16 }); } });
   }
   // ---- crimes and witnesses. Small crimes only count if somebody sees them and finishes the phone call.
   crime(k, why, sure) {
@@ -31,7 +31,7 @@ export class Police {
   raise(k, why, at) {
     const h0 = Math.ceil(G.heat), p = G.player; G.heat = Math.min(5, G.heat + k); this.seen = Math.max(this.seen, 9); this.lost = 0;
     if (!this.known) this.known = { x: at?.x ?? p.x, z: at?.z ?? p.z, car: at ? at.car : p.car, look: at?.look ?? lookKey() };
-    if (!at) this.eye = Math.max(this.eye, .6); if (Math.ceil(G.heat) > h0) { G.ui.toast(why, 'Heat level ' + Math.ceil(G.heat)); Audio.tone(520, .2, .1, 'square', 380); }
+    if (!at) this.eye = Math.max(this.eye, .6); if (Math.ceil(G.heat) > h0) { G.ui.toast(why, 'Heat level ' + Math.ceil(G.heat)); Audio.fx('squelch', .5, { gap: 1 }); }
   }
   pick() {
     const p = G.player; let b = null, m = 36;
@@ -40,7 +40,7 @@ export class Police {
   }
   call(q, k, why) {
     const p = G.player; q.act(); q.stand(); q.st = 'act'; q.v = 0; q.a.phone = 1; q.h = Math.atan2(p.x - q.x, p.z - q.z) + .6; q.p.express('scared', 1, 7); q.sT = 0; q.say('Police? Yes. Right now!');
-    this.wit = { q, k, why, t: 6.5, T: 6.5, x: p.x, z: p.z, car: p.car, look: lookKey() }; G.ui.toast('Someone’s calling the police', 'Get to them before the call ends'); Audio.tone(1320, .09, .08, 'square'); Audio.tone(1320, .09, .08, 'square', 0, .16);
+    this.wit = { q, k, why, t: 6.5, T: 6.5, x: p.x, z: p.z, car: p.car, look: lookKey() }; G.ui.toast('Someone’s calling the police', 'Get to them before the call ends'); Audio.fx('beep', .4, { r: 1.2 }); Audio.fx('beep', .4, { r: 1.2, at: .16, gap: 0 });
   }
   witness(dt) {
     const w = this.wit, e = this.el; if (!w) { if (e && !e.hidden) e.hidden = true; return; }
@@ -59,7 +59,7 @@ export class Police {
   sees(x, y, z, r) { const p = G.player, dx = p.x - x, dy = p.y + 1 - y, dz = p.z - z, d = Math.hypot(dx, dy, dz) || 1; return d < r && rayBlock(x, y, z, dx / d, dy / d, dz / d, d) > d - 1.8; }
   memory(see, dt) {
     const p = G.player, h = G.heat, k = this.known; if (h <= 0) { this.eye = 0; this.rad = 0; this.lost = 0; if (!this.wit) this.known = null; return; }
-    if (see) { if (this.lost) { this.lost = 0; G.ui.toast('Spotted', 'They have eyes on you again'); Audio.tone(700, .12, .1, 'square', 500); } this.eye = 1.1; this.seen = 8; this.rad = 0; this.known = { x: p.x, z: p.z, car: p.car, look: lookKey() }; return; }
+    if (see) { if (this.lost) { this.lost = 0; G.ui.toast('Spotted', 'They have eyes on you again'); Audio.fx('squelch', .5, { gap: 1 }); } this.eye = 1.1; this.seen = 8; this.rad = 0; this.known = { x: p.x, z: p.z, car: p.car, look: lookKey() }; return; }
     this.seen -= dt; if ((this.eye -= dt) > 0 && k) { k.x = p.x; k.z = p.z; return; }
     this.rad = Math.min(150, (this.rad || 24) + 8 * dt); if (this.seen < 4 && !this.lost) { this.lost = 1; G.ui.toast('They lost you', p.car ? 'Leave the red circle, swap cars or find a garage' : 'Leave the red circle, hide or change clothes'); }
     if (this.seen >= 0) return; const out = k && Math.hypot(p.x - k.x, p.z - k.z) > this.rad; this.rate = .12 + (out ? .17 : 0) + (G.indoor || this.hid ? .17 : 0); G.heat = Math.max(0, h - dt * this.rate); if (G.heat <= 0) { G.ui.toast('Heat’s off', 'Nobody’s looking for you now'); emit('cool'); }
@@ -90,7 +90,7 @@ export class Police {
       const c = this.cars[i], d = G.dist(c.x, c.z); if (c.dead) { this.cars.splice(i, 1); continue; } this.flash(c, h > 0); if (c.held || c.thrown) { c.gas = 0; continue; } const drop = () => { c.kill(); this.cars.splice(i, 1); };
       if (c.hp <= 0) { c.gas = c.steer = 0; c.brake = 1; if (d > 90) drop(); continue; }
       if (h <= 0) { c.gas = .5; c.brake = 0; if (d > 110) drop(); else { const [x, z] = streetPath(c.x, c.z, clamp(c.x * 2 - p.x, -315, 315), clamp(c.z * 2 - p.z, RZ(J0), 360)); steerTo(c, x, z, dt, { max: 14 }); } continue; }
-      if (d > 260) { drop(); continue; } if ((c.eT = (c.eT || 0) - dt) < 0) { c.eT = .1 + R() * .1; c.los = this.sees(c.x, c.y + 1.3, c.z, r); } if (c.los) see = 1; if (c.los || d < 9) close = Math.min(close, d); this.hunt(c, i, d, dt); Audio.siren(d);
+      if (d > 260) { drop(); continue; } if ((c.eT = (c.eT || 0) - dt) < 0) { c.eT = .1 + R() * .1; c.los = this.sees(c.x, c.y + 1.3, c.z, r); } if (c.los) see = 1; if (c.los || d < 9) close = Math.min(close, d); this.hunt(c, i, d, dt); Audio.siren(d, c);
     }
     if (h > 0) { for (const f of G.foes) if (f.team == 'cop' && f.on && f.los && !f.gone && G.dist(f.x, f.z) < r + 6) { see = 1; break; } if (G.chase?.eye(r)) see = 1; } this.memory(see, dt);
     if (h > 0) { const slow = p.car ? p.car.speed < 1.3 && !p.car.S.heli : p.v < 5.2, T = p.car ? 7 : 4.6; this.bust = close < (p.car ? 5.5 : 4.2) && slow && !(G.mag?.q) ? this.bust + dt : Math.max(0, this.bust - dt * 1.5); G.ui.bust(this.bust / T); if (this.bust > T) { this.bust = 0; emit('busted'); } } else if (this.bust || !this.b0) { this.b0 = 1; this.bust = 0; G.ui.bust(0); }
