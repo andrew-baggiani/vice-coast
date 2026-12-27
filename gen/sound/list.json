@@ -1706,5 +1706,97 @@
 "Motorcycle engine starting, realistic recording": [
 "start_moto",
 "P"
+],
+"Trash can lid clattering on the ground, metal, realistic recording": [
+"can",
+"Q"
+],
+"Metal bucket kicked down a street, clattering, realistic recording": [
+"can",
+"Q"
+],
+"Aluminum trash can crashing over, tin clatter, realistic recording": [
+"can",
+"Q"
+],
+"Car backfiring, two loud exhaust pops, realistic recording": [
+"shift",
+"Q"
+],
+"Basketball bouncing off the rim and backboard, realistic recording": [
+"rim",
+"Q"
+],
+"Basketball net swish, nothing but net, realistic recording": [
+"swish",
+"Q"
+],
+"Cell phone vibrating, bzzz bzzz, realistic recording": [
+"buzz",
+"Q"
+],
+"Handful of coins poured onto a table, realistic recording": [
+"coins",
+"Q"
+],
+"Counting banknotes quickly, paper rustling, realistic recording": [
+"cash",
+"Q"
+],
+"Car hits a parked car at low speed, crunch, realistic recording": [
+"crash_light",
+"Q"
+],
+"Fender bender, plastic and metal crunch, realistic recording": [
+"crash_light",
+"Q"
+],
+"Running through dense bushes, leaves and twigs, realistic recording": [
+"bush",
+"Q"
+],
+"Falling tree hits the ground, big crash of branches and leaves, realistic recording": [
+"tree_fall",
+"Q"
+],
+"Bullet hits a brick wall, sharp crack and debris, realistic recording": [
+"hit_stone",
+"Q"
+],
+"Water balloon hitting a person, wet splat, realistic recording": [
+"slime",
+"Q"
+],
+"Ketchup squirting and splattering, wet, realistic recording": [
+"slime",
+"Q"
+],
+"Big bag of jelly dropped on concrete, wet burst, realistic recording": [
+"melon",
+"Q"
+],
+"Shoe scraping on asphalt, short skid, realistic recording": [
+"foot_slide",
+"Q"
+],
+"Person gulping down a drink, realistic recording": [
+"drink",
+"Q"
+],
+"Car scraping along a metal guardrail, long screech, continuous, realistic recording": [
+"scrape",
+"R"
+],
+"Heavy metal dragged across concrete, screeching, continuous, realistic recording": [
+"scrape",
+"R"
+],
+"Car driving on a gravel road, continuous crunching stones, realistic recording": [
+"skid_dirt",
+"R"
+],
+"Quiet store interior, ventilation fan and air conditioning, realistic recording": [
+"shop",
+"R"
 ]
 }

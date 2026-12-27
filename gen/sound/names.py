@@ -21,6 +21,8 @@ N = {'short sounds': 'smg hit_stone hit_metal dry pump draw slime squeak gum_sti
  'set N': 'crash_light crash_med crash_heavy glass melon slime slime boomlet shell bodyhit splash cardoor_close cash whoosh signpost fence crash_light bush thunder',
  'set O': 'alarm scrape skid_dirt boat_mid rotor i4_idle diesel_high amb_sea amb_birds amb_rain magnet_hum afterburner',
  'set P': 'talk_m talk_m talk_f talk_f hi_m hi_f hey_m hey_f scream_f scream_m caralarm arcade gameover tree_fall can cone bikebell start_moto',
+ 'set Q': 'can can can shift rim swish buzz coins cash crash_light crash_light bush tree_fall hit_stone slime slime melon foot_slide drink',
+ 'set R': 'scrape scrape skid_dirt shop',
  'set I': 'skid skid_dirt spray_road scrape fire siren_wail siren_yelp alarm magnet_hum afterburner propeller tyres windrush spray_boat shop'}
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__)); o = here + '/list.json'; L = json.load(open(o)) if os.path.exists(o) else {}
