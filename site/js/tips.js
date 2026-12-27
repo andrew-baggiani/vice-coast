@@ -1,19 +1,19 @@
 // One-time hints, shown at the moment they are useful. What has been shown is saved with the game.
 import { G, on } from './state.js';
-const TIPS = { // id: [when, touch text, keyboard text]
-  drive: [s => s.car && !s.car.S.heli && !s.car.S.boat && s.t > 1.2, 'Push the stick to go', 'Pull it back to brake', 'You’re driving', 'W and S go and stop. Shift is nitro'],
-  drift: [s => s.car?.q && s.car.speed > 17 && s.t > 9, 'Hold Drift in a corner', 'Let go for a boost. It fills your nitro too', 'Hold Space in a corner', 'Let go for a boost. It fills your nitro too'],
-  hop: [s => s.car?.q && s.t > 26 && s.car.speed > 10, 'Hop jumps the whole car', 'Over traffic, spikes, even roadblocks', 'C jumps the whole car', 'Over traffic, spikes, even roadblocks'],
-  fly: [s => s.car?.S.heli && s.t > .8, 'Hold Up to take off', 'The stick flies it. Hold Down to land', 'Hold Space to take off', 'W, A, S, D fly it. Hold Shift to land'],
-  boots: [s => !s.car && s.t > 14 && s.foot, 'Jump twice', 'Spring boots. Keep holding to glide down', 'Press Space twice', 'Spring boots. Keep holding to glide down'],
-  magnet: [s => !s.car && s.t > 34 && s.foot && G.cars.some(c => G.dist(c.x, c.z) < 16 && c !== s.car), 'Try the Big Magnet', 'Tap Weapons, grab a car, then throw it', 'Press 5 for the Big Magnet', 'Grab a car, then throw it'],
-  heli: [s => !s.car && s.foot && s.t > 5 && G.chase.pads.some(p => p.c && G.dist(p.x, p.z) < 45), 'That helicopter is yours to take', 'Walk up to it and get in', 'That helicopter is yours to take', 'Walk up to it and press F'],
-  gum: [s => G.gad.gums.length > 0, 'Tap the pink button', 'It blows up everything you’ve stuck', 'Press B', 'It blows up everything you’ve stuck']
+const TIPS = { // id: [when, then a title and a line for touch, for keyboard, for a controller]
+  drive: [s => s.car && !s.car.S.heli && !s.car.S.boat && s.t > 1.2, 'Push the stick to go', 'Pull it back to brake', 'You’re driving', 'W and S go and stop. Shift is nitro', 'You’re driving', 'Right trigger goes, left trigger stops. Right bumper is nitro'],
+  drift: [s => s.car?.q && s.car.speed > 17 && s.t > 9, 'Hold Drift in a corner', 'Let go for a boost. It fills your nitro too', 'Hold Space in a corner', 'Let go for a boost. It fills your nitro too', 'Hold {A} in a corner', 'Let go for a boost. It fills your nitro too'],
+  hop: [s => s.car?.q && s.t > 26 && s.car.speed > 10, 'Hop jumps the whole car', 'Over traffic, spikes, even roadblocks', 'C jumps the whole car', 'Over traffic, spikes, even roadblocks', '{B} jumps the whole car', 'Over traffic, spikes, even roadblocks'],
+  fly: [s => s.car?.S.heli && s.t > .8, 'Hold Up to take off', 'The stick flies it. Hold Down to land', 'Hold Space to take off', 'W, A, S, D fly it. Hold Shift to land', 'Hold the right trigger to take off', 'Left stick flies it. Left trigger lands it'],
+  boots: [s => !s.car && s.t > 14 && s.foot, 'Jump twice', 'Spring boots. Keep holding to glide down', 'Press Space twice', 'Spring boots. Keep holding to glide down', 'Press {A} twice', 'Spring boots. Keep holding to glide down'],
+  magnet: [s => !s.car && s.t > 34 && s.foot && G.cars.some(c => G.dist(c.x, c.z) < 16 && c !== s.car), 'Try the Big Magnet', 'Tap Weapons, grab a car, then throw it', 'Press 5 for the Big Magnet', 'Grab a car, then throw it', 'Try the Big Magnet', 'Bumpers switch. Grab a car, then throw it'],
+  heli: [s => !s.car && s.foot && s.t > 5 && G.chase.pads.some(p => p.c && G.dist(p.x, p.z) < 45), 'That helicopter is yours to take', 'Walk up to it and get in', 'That helicopter is yours to take', 'Walk up to it and press F', 'That helicopter is yours to take', 'Walk up to it and press {Y}'],
+  gum: [s => G.gad.gums.length > 0, 'Tap the pink button', 'It blows up everything you’ve stuck', 'Press B', 'It blows up everything you’ve stuck', 'Press down on the D-pad', 'It blows up everything you’ve stuck']
 };
 export class Tips {
   constructor(seen) { this.seen = new Set(seen || []); this.t = 0; this.w = 0; on('enter', () => this.t = 0); on('exit', () => this.t = 0); }
   update(dt) {
     if (!G.started || G.cine || G.paused) return; this.t += dt; if ((this.w -= dt) > 0 || G.mission || G.heat > 0 && !this.car || G.ui.tq > 0) return; const P = G.player, s = { car: P.st == 'drive' ? P.car : null, foot: P.st == 'foot' && !P.busy, t: this.t };
-    for (const k in TIPS) { if (this.seen.has(k) || !TIPS[k][0](s)) continue; this.seen.add(k); this.w = 7; const T = TIPS[k], o = G.ui.touch ? 1 : 3; G.ui.toast(T[o], T[o + 1]); G.ui.tq = 5; break; }
+    for (const k in TIPS) { if (this.seen.has(k) || !TIPS[k][0](s)) continue; this.seen.add(k); this.w = 7; const T = TIPS[k], o = G.ui.touch ? 1 : G.ui.how == 'pad' ? 5 : 3; G.ui.toast(G.ui.glyph(T[o]), G.ui.glyph(T[o + 1])); G.ui.tq = 5; break; }
   }
 }

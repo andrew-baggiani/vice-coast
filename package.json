@@ -20,7 +20,10 @@
     "heli": "python3 gen/heli.py",
     "guns": "cd gen && python3 guns.py",
     "voices": "cd gen/voice && python3 make.py",
-    "fx": "cd gen/fx && python3 bake.py"
+    "fx": "cd gen/fx && python3 bake.py",
+    "pace": "node tools/pace.mjs",
+    "screens": "node tools/screens.mjs",
+    "inputs": "node tools/inputs.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

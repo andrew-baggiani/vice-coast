@@ -1,7 +1,7 @@
 // Controls: keyboard and mouse, gamepad, and touch. Everything ends up in G.input; ui.js only draws.
 // Touch: left thumb is a floating stick (on foot: walk, push to the edge to sprint; in a car: go, steer, pull back to brake),
 // right thumb looks around, and every button on the right can be dragged to look while it is held.
-import { clamp } from './core.js'; import { G, on } from './state.js'; import { Audio } from './audio.js'; import { gunIcon, GUNS } from './combat.js';
+import { clamp } from './core.js'; import { G, on } from './state.js'; import { Audio } from './audio.js'; import { gunIcon, GUNS } from './combat.js'; import { menu, move, press, tab, focus } from './nav.js';
 const $ = s => document.querySelector(s), svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, p_ = d => `<path d="${d}"/>`;
 export const ICON = {
   fire: svg('<circle cx="12" cy="12" r="6.2"/>' + p_('M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5')), jump: svg(p_('M12 20V7M6 12.5 12 6l6 6.5') + p_('M7 21.5h10')), crouch: svg(p_('M12 4v13M6 11.5 12 18l6-6.5') + p_('M7 21.5h10')),
@@ -10,25 +10,47 @@ export const ICON = {
   radio: svg(p_('M9 18V5l11-2v13') + '<circle cx="6.500" cy="18" r="2.600"/><circle cx="17.500" cy="16" r="2.600"/>'), gas: svg(p_('M12 20V6M6 11l6-6 6 6')), brake: svg('<rect x="6" y="6" width="12" height="12" rx="2"/>'), up: svg(p_('M5 14.500 12 7l7 7.500')), down: svg(p_('M5 9.500 12 17l7-7.500')), boom: svg('<circle cx="11" cy="14" r="7"/>' + p_('M15.500 8.500 18 6M18 6l2.500-1M18 6l1.500 2'))
 };
 const PADS = [['fire', 'foot drive fly', 'h', 'Fire'], ['jump', 'foot', 'h', 'Jump'], ['crouch', 'foot', 'a', 'Duck'], ['swap', 'foot', 'a', 'Weapons'], ['boost', 'drive', 'h', 'Nitro'], ['hand', 'drive', 'h', 'Drift'], ['hop', 'drive', 'h', 'Hop'], ['gas', 'pedal', 'h', 'Gas'], ['brake', 'pedal', 'h', 'Brake'], ['up', 'fly', 'h', 'Up'], ['down', 'fly', 'h', 'Down'], ['car', 'drive boat fly', 'a', 'Get out'], ['view', 'drive boat fly', 'a', 'Camera'], ['horn', 'drive boat', 'a', 'Horn'], ['radio', 'drive boat', 'a', 'Radio'], ['boom', 'foot drive fly', 'a', 'Detonate']];
-export const buzz = ms => { if (G.ui?.touch && G.opt?.haptic !== false) try { navigator.vibrate?.(ms); } catch (e) { } };
+export const buzz = ms => { const U = G.ui; if (G.opt?.haptic !== false) try { if (U?.touch) navigator.vibrate?.(ms); else if (U?.how == 'pad') U.ctl.gp?.vibrationActuator?.playEffect?.('dual-rumble', { startDelay: 0, duration: Math.min(400, ms * 2.5), weakMagnitude: clamp(ms / 40), strongMagnitude: clamp(ms / 75) })?.catch?.(() => { }); } catch (e) { } };
 const typing = e => e.target.closest?.('input,select,textarea');
 
 export class Controls {
-  constructor(ui) { this.ui = ui; this.K = {}; this.H = {}; this.st = { id: null, dx: 0, dy: 0, m: 0, t: 0, run: 0 }; this.lk = { id: null }; this.gl = {}; this.padT = 0; G.buzz = buzz; this.keys(); this.mouse(); this.touch(); }
+  constructor(ui) { this.ui = ui; this.K = {}; this.H = {}; this.st = { id: null, dx: 0, dy: 0, m: 0, t: 0, run: 0 }; this.lk = { id: null }; this.gl = {}; this.mute = {}; this.padT = 0; this.nx = 0; G.buzz = buzz; this.keys(); this.mouse(); this.touch(); this.who(); }
+  // whoever touched the game last decides which buttons and hints are on screen: fingers, keyboard and mouse, or a controller
+  who() {
+    const f = e => { if (e.type == 'pointerdown') { document.body.classList.remove('nav'); Audio.wake(); } if (e.pointerType == 'touch' || e.pointerType == 'pen') this.ui.setMode('touch'); else if (e.pointerType == 'mouse' && (e.type == 'pointerdown' || Math.abs(e.movementX) + Math.abs(e.movementY) > 3)) this.ui.setMode('keys'); };
+    addEventListener('pointerdown', f, true); addEventListener('pointermove', f, { capture: true, passive: true }); addEventListener('keydown', () => Audio.wake(), true);
+  }
   // ---- keyboard
   keys() {
     const K = this.K, I = G.input, U = this.ui, do1 = {
       KeyF: () => U.action('car'), Enter: () => U.action('car'), KeyE: () => U.action('use'), KeyG: () => U.action('use2'), KeyV: () => U.action('view'), KeyH: () => U.action('horn'), KeyB: () => U.action('boom'), KeyZ: () => G.camc.side *= -1, KeyC: () => { if (!G.player.car) I.crouch ^= 1; }, KeyR: () => G.player.car ? U.action('radio') : G.arsenal.reload(), KeyX: () => G.arsenal.out ? G.arsenal.stow() : G.arsenal.equip(G.arsenal.cur), KeyQ: () => G.arsenal.last(), Tab: () => G.arsenal.next(), KeyM: () => U.open('map'), KeyT: () => G.R.time = (G.R.time + 3) % 24
     };
-    addEventListener('keydown', e => { if (typing(e)) return; const k = e.code; if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(k)) e.preventDefault(); if (K[k]) return; K[k] = 1; if (G.photo && k == 'Escape') return G.fun.photo(0); if (k == 'KeyO' && !G.paused) return G.fun.photo(G.photo ? 0 : 1); if (k == 'Escape' || k == 'KeyP') return U.panel ? U.close() : U.open('pause'); if (G.paused) return; if (/^Digit[1-9]$/.test(k)) { const g = Object.keys(GUNS)[+k[5] - 1]; if (g) G.arsenal.equip(g); } do1[k]?.(); });
+    addEventListener('keydown', e => {
+      const k = e.code, m = menu(); if (/^(Key|Digit|Arrow|Space|Shift|Control|Tab|Enter|Escape)/.test(k)) U.setMode('keys'); if (typing(e)) { if (k == 'Escape') e.target.blur(); return; }
+      if (m) { // a menu is up: arrows move, Enter and Space press the highlighted button by themselves, numbers answer in a conversation
+        const d = m.id != 'photo' && { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k]; if (d) { e.preventDefault(); move(...d); return; } if (/^Digit[1-9]$/.test(k) && m.id != 'panel') { m.querySelectorAll('button')[+k[5] - 1]?.click(); return; } if (k == 'Tab' || (k == 'Enter' || k == 'Space') && m.contains(document.activeElement)) return; if (m.id == 'title' || m.id == 'plan') return;
+      } else if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(k)) e.preventDefault();
+      if (K[k]) return; K[k] = 1; if (k == 'Escape' && !$('#snap').hidden) { $('#snap').hidden = true; return; } if (G.photo && k == 'Escape') return G.fun.photo(0); if (k == 'KeyO' && !G.paused) return G.fun.photo(G.photo ? 0 : 1); if (k == 'Escape' || k == 'KeyP') return U.panel ? U.close() : U.open('pause'); if (G.paused) return; if (/^Digit[1-9]$/.test(k)) { const g = Object.keys(GUNS)[+k[5] - 1]; if (g) G.arsenal.equip(g); } do1[k]?.(); });
     addEventListener('keyup', e => K[e.code] = 0); addEventListener('blur', () => { for (const k in K) K[k] = 0; for (const k in this.H) this.H[k] = 0; });
   }
   // ---- mouse
   mouse() {
-    const cv = $('#c'), I = G.input; let drag = 0; cv.addEventListener('click', () => { if (!this.ui.touch && !G.paused) cv.requestPointerLock?.()?.catch?.(() => { }); });
-    addEventListener('mousemove', e => { if (G.paused || this.ui.touch) return; if (document.pointerLockElement == cv || drag) { const s = .0023 * G.opt.sens; I.lx += e.movementX * s; I.ly += e.movementY * s * (G.opt.inv ? -1 : 1); } });
+    const cv = $('#c'), I = G.input; let drag = 0, was = 0; cv.addEventListener('click', () => this.lock()); document.addEventListener('pointerlockerror', () => { if (!this.locked) this.free = 1; });
+    document.addEventListener('pointerlockchange', () => { const on_ = document.pointerLockElement == cv; if (on_) { this.locked = 1; this.free = 0; } else if (was && G.started && !G.paused && !G.cine && !G.photo && !menu()) this.ui.open('pause'); was = on_; }); document.addEventListener('mouseleave', () => { this.ex = this.ey = 0; });
+    addEventListener('mousemove', e => { if (G.paused || this.ui.touch) return; if (this.free) { this.ex = e.clientX < 26 ? -1 : e.clientX > innerWidth - 26 ? 1 : 0; this.ey = e.clientY < 14 ? -1 : e.clientY > innerHeight - 14 ? 1 : 0; } if (document.pointerLockElement == cv || drag || this.free && !menu()) { const s = .0023 * G.opt.sens; I.lx += e.movementX * s; I.ly += e.movementY * s * (G.opt.inv ? -1 : 1); } });
     cv.addEventListener('mousedown', e => { if (this.ui.touch) return; drag = 1; if (e.button == 2) this.mAim = 1; if (e.button == 0 && (document.pointerLockElement == cv || G.arsenal?.out)) this.mFire = 1; }); addEventListener('mouseup', e => { drag = 0; if (e.button == 2) this.mAim = 0; if (e.button == 0) this.mFire = 0; });
     cv.addEventListener('wheel', e => { if (G.arsenal?.out && !G.player.car) { if (!(this.wt > performance.now())) { this.wt = performance.now() + 150; G.arsenal.next(e.deltaY > 0 ? 1 : -1); } return; } G.camc.dist = clamp(G.camc.dist + e.deltaY * .0008, .6, 1.9); }, { passive: true }); document.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  // some viewers refuse to lock the mouse; then moving it looks around anyway and the edges of the screen keep turning
+  lock() { const cv = $('#c'); if (this.ui.how != 'keys' || G.paused || G.photo || this.free || !G.started || document.pointerLockElement == cv) return; if (!cv.requestPointerLock) { this.free = 1; return; } try { cv.requestPointerLock()?.catch?.(() => { if (!this.locked) this.free = 1; }); } catch (e) { this.free = 1; } }
+  // ---- controller
+  pad() { // the controller somebody is holding, not the first thing that calls itself one
+    const A = [...(navigator.getGamepads?.() || [])].filter(p => p && p.connected !== false), L = A.some(p => p.mapping == 'standard') ? A.filter(p => p.mapping == 'standard') : A; const hot = L.find(p => p.buttons.some(b => b.pressed) || p.axes.slice(0, 4).some(v => Math.abs(v) > .5)); if (hot) { this.gi = hot.index; const id = hot.id.toLowerCase(); this.ui.brand(/054c|dualsense|dualshock|playstation|sony/.test(id) ? 'ps' : /057e|nintendo|joy-con|switch/.test(id) ? 'nin' : 'xb'); this.ui.setMode('pad'); } return this.gp = L.find(p => p.index === this.gi) || L[0] || null;
+  }
+  padMenu(gp, m, dt) { // stick or D-pad moves, A presses, B goes back, bumpers change tab
+    const b = i => gp.buttons[i]?.pressed ? 1 : 0, hit = i => { const v = b(i) && !this.gl[i] && !this.mute[i]; if (b(i)) this.mute[i] = 1; this.gl[i] = b(i); return v; }; if (m !== this.lastM) { this.lastM = m; if (this.ui.how == 'pad' && !m.contains(document.activeElement)) press(); }
+    const w = m.id == 'photo', ax = w ? 0 : gp.axes[0] || 0, ay = w ? 0 : gp.axes[1] || 0, dx = b(15) - b(14) || (Math.abs(ax) > .55 && Math.abs(ax) > Math.abs(ay) ? Math.sign(ax) : 0), dy = dx ? 0 : b(13) - b(12) || (Math.abs(ay) > .55 ? Math.sign(ay) : 0), key = dx + ',' + dy; if (!dx && !dy) { this.nk = ''; this.nx = 0; } else if (key != this.nk) { this.nk = key; this.nx = .38; move(dx, dy); } else if ((this.nx -= dt) <= 0) { this.nx = .12; move(dx, dy); }
+    if (hit(0) || m.id == 'title' && hit(9)) press(); else if (hit(1)) { if (m.id == 'panel') this.ui.close(); else if (m.id == 'photo') G.fun.photo(0); else (m.querySelector('[data-k=x],[data-p=shut]'))?.click(); } else if (hit(9) && m.id == 'panel') this.ui.close(); else if (hit(4)) tab(-1); else if (hit(5)) tab(1); const sy = gp.axes[3] || 0, s = $('#pbody'); if (m.id == 'panel' && Math.abs(sy) > .25) s.scrollTop += sy * 900 * dt;
   }
   // ---- touch
   look(dx, dy, dt = 16) { const sp = Math.hypot(dx, dy) / Math.max(dt, 6), s = .0056 * G.opt.sens * (1 + clamp((sp - .5) * .7, 0, 1.1)); G.input.lx += dx * s; G.input.ly += dy * s * .72 * (G.opt.inv ? -1 : 1); }
@@ -47,10 +69,11 @@ export class Controls {
   }
   // ---- once a frame: blend all sources
   poll(dt) {
-    const I = G.input, K = this.K, H = this.H, s = this.st, p = G.player, car = p.car, fly = car?.S.heli, z = v => Math.abs(v) < .14 ? 0 : v; let gx = 0, gy = 0, rt = 0, lt = 0, b = i => 0; const gp = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!$('#arm').hidden && performance.now() > this.trT) this.tray(0);
-    if (gp) {
-      b = i => gp.buttons[i]?.pressed ? 1 : 0; if (gp.axes.some(v => Math.abs(v) > .3) || gp.buttons.some(q => q.pressed)) this.padT = this.ui.padT = G.t + 6; gx = z(gp.axes[0]); gy = -z(gp.axes[1]); const cx = z(gp.axes[2] || 0), cy = z(gp.axes[3] || 0), sl = G.arsenal?.track && G.arsenal.lock ? .5 : 1; I.lx += cx * Math.abs(cx) ** .4 * 3.1 * sl * dt; I.ly += cy * Math.abs(cy) ** .4 * 1.9 * sl * dt * (G.opt.inv ? -1 : 1); rt = gp.buttons[7]?.value || 0; lt = gp.buttons[6]?.value || 0;
-      const U = this.ui, map = [[3, () => U.action('car')], [2, () => U.action('use')], [11, () => { if (!car) I.crouch ^= 1; }], [12, () => U.action('view')], [8, () => U.open('map')], [9, () => U.panel ? U.close() : U.open('pause')], [13, () => U.action('boom')], [14, () => car ? U.action('radio') : U.action('use2')], [15, () => car ? U.action('horn') : U.action('use2')], [4, () => { if (!car) G.arsenal.next(-1); }], [5, () => { if (!car) G.arsenal.next(1); }]]; for (const [i, f] of map) { if (b(i) && !this.gl[i]) f(); this.gl[i] = b(i); }
+    const I = G.input, K = this.K, H = this.H, s = this.st, p = G.player, car = p.car, fly = car?.S.heli, z = v => Math.abs(v) < .14 ? 0 : v; let gx = 0, gy = 0, rt = 0, lt = 0, b = i => 0; const m = menu(), over = m && (G.paused || m.id != 'title'), gp = this.pad(); if (gp && over) { this.padMenu(gp, m, dt); if (m.id != 'photo') { gx = gy = 0; } } else this.lastM = null; if (!G.started) return; if (!$('#arm').hidden && performance.now() > this.trT) this.tray(0);
+    if (this.free && this.ui.how == 'keys' && !G.paused && !m) { I.lx += (this.ex || 0) * 2.4 * dt; I.ly += (this.ey || 0) * .9 * dt; }
+    if (gp && (!over || m.id == 'photo')) {
+      for (const i in this.mute) if (!gp.buttons[i]?.pressed) delete this.mute[i]; b = i => gp.buttons[i]?.pressed && !this.mute[i] ? 1 : 0; if (gp.axes.some(v => Math.abs(v) > .3) || gp.buttons.some(q => q.pressed)) this.padT = this.ui.padT = G.t + 6; gx = z(gp.axes[0]); gy = -z(gp.axes[1]); const cx = z(gp.axes[2] || 0), cy = z(gp.axes[3] || 0), sl = G.arsenal?.track && G.arsenal.lock ? .5 : 1; I.lx += cx * Math.abs(cx) ** .4 * 3.1 * sl * dt; I.ly += cy * Math.abs(cy) ** .4 * 1.9 * sl * dt * (G.opt.inv ? -1 : 1); rt = gp.buttons[7]?.value || 0; lt = gp.buttons[6]?.value || 0;
+      const U = this.ui, map = over ? [] : [[3, () => U.action('car')], [2, () => U.action('use')], [11, () => { if (!car) I.crouch ^= 1; }], [12, () => U.action('view')], [8, () => U.open('map')], [9, () => U.panel ? U.close() : U.open('pause')], [13, () => U.action('boom')], [14, () => car ? U.action('radio') : U.action('use2')], [15, () => car ? U.action('horn') : U.action('use2')], [4, () => { if (!car) G.arsenal.next(-1); }], [5, () => { if (!car) G.arsenal.next(1); }]]; for (const [i, f] of map) { if (b(i) && !this.gl[i]) f(); this.gl[i] = b(i); }
     }
     const kx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), ky = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0), easy = G.opt.drive !== 'pedals';
     // sprint lives in the stick: hold it at the edge for a moment

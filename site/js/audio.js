@@ -3,6 +3,7 @@ import { G } from './state.js'; import { clamp, lerp, damp } from './core.js';
 let C, M, SFX, MUS, REV, NB, eng, loops = {}, pool = [];
 export const Audio = {
   on: false, vol: .8, music: .55, station: 0,
+  wake() { if (C && C.state != 'running' && !document.hidden) C.resume?.()?.catch?.(() => { }); }, sleep(v) { if (C) (v ? C.suspend?.() : C.resume?.())?.catch?.(() => { }); },
   init() {
     if (C) { C.resume(); return; } try { C = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } this.on = true; M = C.createGain(); M.gain.value = this.vol; const lim = C.createDynamicsCompressor(); lim.threshold.value = -12; M.connect(lim).connect(C.destination); SFX = C.createGain(); SFX.connect(M); MUS = C.createGain(); MUS.gain.value = 0; this.mf = C.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.frequency.value = 18000; MUS.connect(this.mf).connect(M);
     NB = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = NB.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = b * .97 + w * .03; d[i] = w * .5 + b * 3; } const ir = C.createBuffer(2, C.sampleRate * 1.6, C.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++)q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.2); } REV = C.createConvolver(); REV.buffer = ir; this.rg = C.createGain(); this.rg.gain.value = .12; SFX.connect(this.rg).connect(REV).connect(M);
