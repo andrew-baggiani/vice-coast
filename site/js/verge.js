@@ -1,6 +1,6 @@
 // Street life: flowering trees, flower beds, café tables, menu boards, scooters, sail flags, festoon lights and bunting.
 // Runs once the streets are laid out, with its own random numbers, so nothing else in the city moves when this changes.
-import { pick, rng, lin } from './core.js'; import { RX, RZ, NX, NZ, J0, near, addCol } from './world.js'; import { tube } from './north.js';
+import { pick, rng, lin } from './core.js'; import { RX, RZ, NX, NZ, J0, near, addCol, terrain, distSwamp, SEA } from './world.js'; import { tube } from './north.js';
 // kinds of tree: [blossom, second blossom, leaf]
 export const BLOOM = [['#e2321c', '#f2702a', '#3f6a26'], ['#8268d6', '#b49be8', '#4c6a40'], ['#ea6aa2', '#f7b3cf', '#4a6e34'], ['#e6a818', '#f5cf55', '#5a7a28'], ['#5f8f3a', '#86ad4c', '#3a6026']];
 const WHICH = { night: [1, 1, 2], shops: [0, 0, 3], old: [2, 2, 0], fin: [4, 3, 4], downtown: [4, 1, 3], condo: [2, 3], marina: [0, 3], ocean: [0, 2] }, FLAG = ['#ff4f7d', '#ffd23f', '#21c7c1', '#fff6e6', '#ff8a3d'];
@@ -21,6 +21,14 @@ export function verge(C) {
       if (['shops', 'marina', 'ocean'].includes(D) && r() < .4) { const a = -28 + r() * 50; for (const q of [0, 5]) { const [x, z] = P(a + q, 36.4); prop('flag', x, z, along, .9); } }
     }
   }
+  // the beach: parasols in three colours, towels, coolers, boards, cabanas
+  { const S = C.props.filter(p => p.t == 'umbrella'), TW = ['#ff6f91', '#21b7c9', '#ffc53d', '#7a63c4', '#ff8a3d', '#3d8f4e'], wet = (x, z) => terrain(x, z) < SEA + .14, sand = (t, x, z, a, R) => { if (wet(x, z) || !free(x, z, R)) return; C.prop(t, x, z, a); put(x, z); };
+    S.forEach((p, n) => { p.t = ['umbrella', 'umbrella2', 'umbrella3'][Math.floor(r() * 3)]; C.chunk('b' + Math.floor((p.z + 368) / 82)); for (let k = 0; k < 2; k++) if (r() < .7) { const a = r() * 6.28, d = 2.2 + r() * 1.6, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (wet(x, z) || !free(x, z, 1.0)) continue; put(x, z); const y = terrain(x, z), t = -Math.PI / 2 + (r() - .5) * .9; C.box(x, y + .012, z, .92, .018, 1.86, TW[Math.floor(r() * 6)], r() < .7 ? 30 : 0, { a: t, ao: 1 }); } const q = r(), a = r() * 6.28, x = p.x + Math.sin(a) * 1.5, z = p.z + Math.cos(a) * 1.5; if (q < .36) sand('cooler', x, z, a, .7); else if (q < .56) sand('ball', x + 1, z, a, .7); else if (q < .66) sand('castle', x + 1.6, z + .8, a, 1.2); });
+    for (let k = 0; k < 30; k++) { const z = -1040 + k * 43 + r() * 12; if (z > 225 || Math.abs(z + 90) < 16 || Math.abs(z + 640) < 38) continue; const x = 340 + r() * 3; if (r() < .62) for (let q = 0; q < 3; q++) sand('cabana', x, z + q * 3.3, Math.PI / 2, 1.9); else sand('boards', x + 2, z, Math.PI / 2, 1.6); } }
+  // the swamp: more trees, reeds at the water's edge, lily pads on it
+  { const L = C.inst.lily = []; let n = 0; for (let k = 0; k < 9000 && n < 170; k++) { const x = -345 - r() * 600, z = -430 + r() * 780, h = terrain(x, z); if (h < -2.2 || distSwamp(x, z) < 9 || !free(x, z, 3.4)) continue; n++; put(x, z); C.inst.cyp.push([x, z, .8 + r() * .9, r() * 6.28]); addCol(x - .4, x + .4, z - .4, z + .4, 5, { thin: 1, nofloor: 1 }); }
+    for (let k = 0, m = 0; k < 40000 && m < 1300; k++) { const x = -335 - r() * 640, z = -440 + r() * 805, h = terrain(x, z); if (h > -.62 || h < -1.32) continue; m++; C.inst.grass.push([x, z, 1.25 + r() * .8, r() * 6.28]); }
+    for (let k = 0; k < 9000 && L.length < 620; k++) { const x = -345 - r() * 620, z = -430 + r() * 780, h = terrain(x, z); if (h > -1.25) continue; const c = 3 + Math.floor(r() * 6); for (let q = 0; q < c; q++) { const a = r() * 6.28, d = .5 + r() * 2.2, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (terrain(X, Z) < -1.12) L.push([X, Z, .7 + r() * .9, r() * 6.28]); } } }
   // wires over the road between buildings on both sides
   const wire = (a, b, kind) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = 10, at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - L * .055 * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; for (let k = 0; k < n; k++) tube(C, at(k / n), at((k + 1) / n), .016, '#1f2224', 3, 3);
     if (kind) { const m = Math.round(L / 1.05); for (let k = 1; k < m; k++) { const p = at(k / m); C.box(p[0], p[1] - .19, p[2], .15, .17, .15, '#ffdf9e', 7, { nb: 1 }); } C.light((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, 13, '#ffc983', .55); }
