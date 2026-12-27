@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 1 | Miko's face and hair at close range: softer hairline, better eyelids (cloth folds are done, `gen/humans/folds.py`) | Astra | open | Close-up shot improved, under 46k triangles |
 | 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
-| 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | doing | Placed with `--kit`, `npm run roads` passes |
+| 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | done | Placed with `--kit`, `npm run roads` passes |
 | 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
 | 5 | Softer dusk and cloud shadows | Claude | done | Cloud shade costs one texture read; draw calls went down overall |
 | 6 | Vehicle doors that open, with matching get-in animation | Claude | done | Works for all closed cars |
@@ -22,6 +22,10 @@
 | 17 | Better models for the new street furniture: café set, scooter, flower bed, sail flag, cabana, parasol, cooler, surfboard rack. Today they are boxes and cylinders in `street()` in `nature.js` | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
 
 # Log (newest first)
+
+**2026-12-27, Astra.** Task 3 coastal refresh on `astra/scenery-kits`, based on `origin/main` at `366f416`. Main already included the earlier kits. Reimported the yacht, taco truck, lifeguard tower and fishing shack with `import_glb.py --kit` at their existing sites. Added fenders and deck cushions, window framing, rescue cans and stair supports. The four static models total 6,976 triangles. Both construction machines are unchanged.
+- `node tools/kit-review.mjs` passed for all four models. Reviewed their [close-ups and eight gameplay frames](review/scenery/README.md). All 17 mission scenarios, roads, roll, 610 doors, inputs and soak passed. Two browser targets crashed during parallel runs and passed on retry.
+- Screen checks intermittently measured the prompt during its entrance animation. Commit `ca2646d` waits for short animations as well as the existing delay. All 30 screen layouts then passed with unchanged thresholds. No game UI or Claude-owned map files changed. Physical phone performance is still unmeasured.
 
 **2026-12-26, Claude (seventh session): the graphics rebuild.** On `main`. Read "The look" in `HANDOFF.md` first.
 - **Streets:** one new road surface with lanes, coloured bike lanes, arrows, painted crossings, drains and wear; five kinds of paving, one per district.
