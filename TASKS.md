@@ -20,7 +20,7 @@
 | 15 | A delivery van and a city bus. Shapes in `gen/cars.py`, paint in `gen/carart.py` | Either, say so in the log first | open | `npm run cars`, then `npm test` |
 
 | 17 | Better models for what is still boxes and cylinders in `street()` in `nature.js`: scooter, sail flag, cabana, parasol, cooler, surfboard rack (café sets, benches, bins, crates, planters, hydrants, signals and lamps are done) | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
-| 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | open | Fits beside the scanned street furniture in a close-up |
+| 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | doing | Fits beside the scanned street furniture in a close-up |
 | 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | done | Every room looks like the ones behind the shop windows |
 | 20 | Venice, Florida as a second place, from the real street map | Claude | in progress | Drive the island's real streets, travel both ways |
 
