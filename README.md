@@ -4,6 +4,8 @@ An original third-person cartoon crime game that runs in a web browser, on a pho
 
 You play Miko, who lost a yacht and now works for everybody. The city has a beach, a skyline, an Old Town, a port, a swamp with alligators, an airport and a pier with a coaster. One hit from anything makes a person explode into goo and stuffing. There is no blood.
 
+There is a second place to go: **Venice, Florida**, with its real streets, shoreline, waterway and drawbridges. Pick it on the title screen or on the Map page.
+
 ## Play it
 ```
 npm install
@@ -12,11 +14,12 @@ npm run dev
 Open http://localhost:5173 in Chrome. Any static file server pointed at `site/` works too.
 
 **Keyboard:** WASD and mouse, Shift sprint, Space jump (again in the air for spring boots, hold to glide), F enter or leave a car, E interact, left click shoot, right click lock on, 1 to 7 weapons and gadgets. In a car: Shift nitro, Space drift, C hop. In a helicopter: Space up, Shift down. Everything else is in Settings.
-**Phone:** one thumb is enough. The left stick walks, sprints at the edge, and in a car it steers, drives and brakes. The right thumb looks, shoots, and has nitro, drift and hop. Tap a person to shoot them.
+On the water: Shift nitro, C hop, F to jump across to a boat beside you. **Phone:** one thumb is enough. The left stick walks, sprints at the edge, and in a car it steers, drives and brakes. The right thumb looks, shoots, and has nitro, drift and hop. Tap a person to shoot them.
 
 ## What is in it
 - 13 jobs with voiced scenes, plus an arena against seven AI rivals, taxi shifts, fishing, hoops, arcade cabinets, sunken treasure, stunt jumps, a coaster and a big wheel
 - 610 doors, and every one of them opens: homes, hotels, offices, warehouses you can drive into, garages with cars in them, a mall, a packed arena, an airport with a sightseeing flight, a police station, and banks with a vault to crack
+- Venice, Florida, 3.6 by 4.8 km from the real street map: beach, fishing pier, main street, airport, more than 6,000 doors that open. Three drawbridges stop the traffic for tall boats and can be jumped. Boats run up and down the waterway: race past them, or pull alongside, jump across and take one. Five kinds of boat, from a jet ski to a 42-foot yacht. Forty fossil shark teeth along the waterline
 - Street events every minute or so: a cash van to crack open, a race, a robber who needs a driver, a purse thief
 - People you can talk to, insult, rob or hold up
 - Police that rely on witnesses, search where they last saw you, box you in, and use roadblocks, spike strips and a helicopter. Lose them by hiding, changing clothes, swapping cars or driving into a garage for a respray

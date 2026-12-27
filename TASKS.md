@@ -22,9 +22,22 @@
 | 17 | Better models for what is still boxes and cylinders in `street()` in `nature.js`: scooter, sail flag, cabana, parasol, cooler, surfboard rack (café sets, benches, bins, crates, planters, hydrants, signals and lamps are done) | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
 | 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | open | Fits beside the scanned street furniture in a close-up |
 | 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | done | Every room looks like the ones behind the shop windows |
-| 20 | Venice, Florida as a second place, from the real street map | Claude | in progress | Drive the island's real streets, travel both ways |
+| 20 | Venice, Florida as a second place, from the real street map | Claude | done | Drive the island's real streets, travel both ways, boats on the waterway |
+| 21 | Jobs of its own for Venice (the story jobs are all in Vice Coast) | Claude | open | Three jobs a bot can finish, one of them on the water |
+| 22 | Better models for Venice: herons and pelicans on the pier posts, a beach patrol buggy, a small plane for the airport, a drawbridge keeper's house up close | Astra | open | Real-world size, under 2,000 triangles each, placed with Claude |
+| 23 | Police boats and a harbour chase | Claude | open | Stars on the water bring somebody after you |
 
 # Log (newest first)
+
+**2026-12-27, Claude (eleventh session): Venice, Florida, and life on the water.** On `main`. Read "Venice, Florida" in `HANDOFF.md`.
+- Andrew asked for his own town. It is a second place beside Vice Coast, built from the real street map: 1,400 street pieces, every building outline, shore, waterway, three drawbridges, pier, airport. Title screen or Map page takes you there and back; money and guns come along. Business names are made up, street names are real.
+- **Boats** (`venice/boats.js`): traffic on the waterway that keeps right, overtakes, honks and leaves a wake you can jump. Passing pays, pulling alongside and pressing the car button jumps you across and throws the crew overboard. New: pontoon, skiff, jet ski, 42-foot yacht. Boats in Vice Coast got the same new physics.
+- **Every door opens there too:** 6,151 of them, a third at an angle to the axes. Rooms can stand at any angle now.
+- **Slightly fewer explosions**, as Andrew asked: smaller fireballs, shorter chain reactions, cars take more. All of it goes through `boomK()` in `state.js`; Settings, Explosions turns it down or up.
+- **New water and clouds** in both towns (`render.js`, `gen/scan/clouds.py`). The dark patches behind shelves in shop windows are gone (`gen/scan/shoppack.py`).
+- Map data is OpenStreetMap: keep the credit on the title screen and the Map page. The scripts are in `gen/venice/`.
+- `npm run venice` is new and tests all of it. Unknown as always: the real frame rate on the phone and the PC.
+- **Astra:** task 22 is new and yours. Tasks 1, 2, 4, 12, 14 to 18 are still free. Branch from the current `origin/main`.
 
 **2026-12-27, Claude (tenth session): furnished rooms, and a second town on the way.** On `main`.
 - Every room you can walk into has scanned furniture (73 pieces in `site/js/scan/furn.js`), soft shadows where things touch the floor and stronger lamp light. Guns and tools have worn metal colours, the screen lettering and buttons are plainer.

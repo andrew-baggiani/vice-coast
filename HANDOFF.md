@@ -8,6 +8,7 @@
 | `npm test` | A bot plays all 15 jobs, the heist in three versions. Must print PASS for each. |
 | `npm run roads` | Fails if anything solid stands in a lane or a job marker cannot be reached. |
 | `npm run doors` | Walks in and out of every door (610 of them, about eight minutes). `node tools/doors.mjs 200 garage` checks one kind. |
+| `npm run venice` | The same for the second town, about ten minutes: traffic, bridges, boats, boarding, jobs list, all 6,151 doorways checked and 40 of them walked through. `node tools/venice.mjs 40 boat` runs only the checks with that word in their name. |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
 | `npm run screens` | Lays the HUD and every menu out on 30 screen sizes, from a small phone to 4K. Fails on anything cut off, overlapping or too small to tap. |
 | `npm run inputs` | Plays with a made-up controller, then keyboard, mouse and fingers: menus, hints, driving, switching between them. |
@@ -57,10 +58,26 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `ui.js`, `fx.js`, `state.js` | Screen, small particles, the shared `G` object |
 | `audio.js`, `sfx.js`, `sfx/` | Sound: what plays when, the sample player, the packed recordings (see "Sound") |
 
+## Venice, Florida (`site/js/venice/`)
+The second place, 3.6 by 4.8 km, built from the real map: 1,400 street pieces, every building outline, the shore, the Intracoastal Waterway and its three drawbridges. `place.js` says which town is loaded (`VENICE`); `?town=venice` opens it, `goTown(t)` switches and reloads. Both towns share one save, one player and every system; only the world differs. When you change a shared file, test both.
+- **Coordinates:** x east, z south, 0, 0 is West Venice Avenue at Harbor Drive. Ground is flat at 0, sea at -1. `land.js` answers what is where: `shore(x, z)` metres to the water (minus = in it), `kind(x, z)`, `road(x, z)` metres to the nearest road edge, `terrain`, `deckAt` for bridges.
+- **Real or made up:** street names, shape and places are real. Business names are invented, and that rule stays: the restaurant at the pier is The Salty Tooth.
+| File | Holds |
+|---|---|
+| `data.js`, `land.js`, `net.js` | The packed map, the ground, the street network. Rebuild the map with `gen/venice/` |
+| `town.js`, `yard.js`, `shops.js`, `rooms.js` | Buildings: a plain shell always, details and rooms near the player; porch, garage, drive, pool, dock, paths; main street; small room plans |
+| `ground.js`, `verge.js`, `plants.js` | Ground shader maps, seawalls, pavements, road paint; street signs, wires, parked cars; planting |
+| `bridges.js`, `sights.js` | Drawbridges that open for tall boats; pier, pavilion, depot, gazebo, airport |
+| `streets.js`, `map.js`, `things.js` | Traffic, lights, walkers, routes; the paper map and place names; shark teeth, bridge button, list on the Jobs page |
+| `boats.js`, `hulls.js` | Boat traffic on the waterway, wakes, overtaking points, jumping across to take a boat, races, delivery of your own boat; the hulls (`gen/boats.py`) |
+- **Rooms at any angle:** a record in `C.halls` may have any `q` (quarter turns, so 0.5 is 45 degrees). `h.turn` is true when it is not square to the axes. Use `within(R, P, margin)` from `shops.js`, never `Math.abs(P.x - R.x)`, to ask whether someone is inside. `C.obb()` adds a turned wall.
+- **Boats** are entries in `CARS` with `boat: 1`: `hull`, `crew` (seats), `cam`, `turn`, `lean`. The route down the waterway is `RAW` in `boats.js`; a boat's place on it is one number, metres from the inlet (`at(s)`, `nearest(x, z)`).
+- **How big the bangs are:** `boomK()` in `state.js`. Andrew asked for slightly less, so everything passes through it: fireballs, chain reactions, damage to cars. Settings, Explosions has Small, Normal and Huge.
+
 ## World (metres)
 +Z is forward for a character or car, and +X is its left. City blocks: x -315..315, z -1080..360, one road every 90. `RX(i)` for i 0..7 and `RZ(j)` for j -8..8 give the road lines. Beach x 335..392. Causeway along z = -90 to Flamingo Key at (700, -90). Pier at (335..522, -640). Swamp and airport x -1000..-326. Sea level y = -1. `northDist(i, j)` and `SPECIAL` in `north.js` say what each northern block is.
 
-**Surface ids** for `C.box` and friends: 0 paint, 1 paving, 2 grass, 3 metal, 4 wood, 5 roof tile, 6 neon, 7 warm lamp at night, 9 asphalt, 10 dark glass, 11 water, 12 corrugated, 13 concrete, 15 clear panel, 16 LED screen, 17 hedge, 18 railing, 19 mural, 20 chain link, 21 window pane, 22 always-on lamp, 23 checker tile, 24 ceiling tile, 25 arcade carpet, 26 wave paving, 27 herringbone brick, 28 granite with bands, 29 tiles with teal diamonds, 30 striped canvas (the box colour with cream), 31 flowers, 32 lamp-post banner, 33 sunset mural for a 10 m wall, 34 the same for a 4 m wall, 35 soil in tree pits, 36 poured concrete pavement with stains, 37 plain awning canvas. Add 64 for a surface that is indoors.
+**Surface ids** for `C.box` and friends: 0 paint, 1 paving, 2 grass, 3 metal, 4 wood, 5 roof tile, 6 neon, 7 warm lamp at night, 9 asphalt, 10 dark glass, 11 water, 12 corrugated, 13 concrete, 15 clear panel, 16 LED screen, 17 hedge, 18 railing, 19 mural, 20 chain link, 21 window pane, 22 always-on lamp, 23 checker tile, 24 ceiling tile, 25 arcade carpet, 26 wave paving, 27 herringbone brick, 28 granite with bands, 29 tiles with teal diamonds, 30 striped canvas (the box colour with cream), 31 flowers, 32 lamp-post banner, 33 sunset mural for a 10 m wall, 34 the same for a 4 m wall, 35 soil in tree pits, 36 poured concrete pavement with stains, 37 plain awning canvas, 38 standing-seam metal roof, 39 shingles, 41 brick pavers. Add 64 for a surface that is indoors.
 
 ## The look
 **Direction since 27 December: realistic.** Andrew said the city looked "too close to Roblox". So: photographed or scanned surfaces and objects, faded paint, stains, clutter, natural trees and bodies, real shop fittings. No flat-coloured boxes, no candy colours, no thick outlines or toy proportions. Only the violence stays a cartoon.
@@ -75,6 +92,8 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 - **Bodies** have natural proportions (`SOFT` in `gen/humans/cast.py`), cloth is dyed with natural dyes (`nat()`).
 - **Light.** `K` in `render.js` lists colours by sun height. The sun travels on diagonals (`real`), so streets always have a lit side and a shaded side. What cars and windows mirror is a second version of the sky (`#define ENV`) with a street and a ring of buildings in it.
 - **Shade.** `mat()` in `core.js` takes most of the blue out of shaded daylight and adds the shade of passing clouds (`cloudSh`).
+- **Water** is one shader, `ocean()` in `render.js`: four layers of a small wind sea (`waves()`), the mirror picture smeared upwards, sun sparkle, a waterline that comes and goes. Inland water is dark (`bay`), the gulf is clear.
+- **Clouds** are a photographed sky; `clouds.py` fills in their shaded middles, otherwise they look like rings.
 - **Shine.** `U.uWet` is how wet the ground looks. `G.R.wet` is how wet it is. Streets shine every night like a film set; only `G.R.wet` changes grip, spray and tyre noise.
 - **Roads** are one shader, `ground` in `world.js`: lanes, bike lanes, arrows, crossings, tar, drains. `U.uDist` holds one colour per block; its alpha says whether crossings are painted by artists (1), junctions get a yellow box (.6) or neither (0).
 - **District style:** pavement in `slab()`, road colours in `bakeMaps()`, tree kinds in `WHICH` in `verge.js`, wall colours where each district calls `mid()`.

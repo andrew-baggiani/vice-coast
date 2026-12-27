@@ -25,7 +25,8 @@
     "screens": "node tools/screens.mjs",
     "sound": "node tools/sound.mjs",
     "sounds": "cd gen/sound && python3 pack.py",
-    "inputs": "node tools/inputs.mjs"
+    "inputs": "node tools/inputs.mjs",
+    "venice": "node tools/venice.mjs 40"
   },
   "dependencies": {
     "three": "0.180.0"
