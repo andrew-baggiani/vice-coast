@@ -5,10 +5,13 @@
 
 | Command | What it does |
 |---|---|
-| `npm test` | A bot plays all 14 jobs. Must print PASS for each. |
+| `npm test` | A bot plays all 15 jobs, the heist in three versions. Must print PASS for each. |
 | `npm run roads` | Fails if anything solid stands in a lane or a job marker cannot be reached. |
 | `npm run doors` | Walks in and out of every door (610 of them, about eight minutes). `node tools/doors.mjs 200 garage` checks one kind. |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
+| `npm run screens` | Lays the HUD and every menu out on 30 screen sizes, from a small phone to 4K. Fails on anything cut off, overlapping or too small to tap. |
+| `npm run inputs` | Plays with a made-up controller, then keyboard, mouse and fingers: menus, hints, driving, switching between them. |
+| `npm run pace` | Tests the smoothness governor against made-up devices. No browser needed. |
 | `npm run soak` | Seven minutes of random play in 12 districts. Fails on script errors, NaN or leaks. |
 | `npm run shots`, `npm run bench` | Pictures to look at; handling and crash numbers. |
 | `npm run people` / `cars` / `fx` / `voices` | Rebuild characters, vehicles, explosion sheets, recorded lines. |
@@ -34,11 +37,13 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `vehicles.js`, `automodels.js`, `autos.js`, `crumple.js` | Driving physics with steering help (`aid`), flat tyres (`puncture`); car materials, painted detail, dials and doors; car models; crash damage |
 | `arcade.js`, `mayhem.js` | What makes driving fun: nitro, drift boost, hop, air tricks, near misses; the combo counter that pays for all of it (`G.mayhem.add(name, points)`) |
 | `heli.js`, `helimesh.js` | Helicopter: model (`gen/heli.py`), painted livery and windows, flight, the police autopilot |
-| `controls.js` | All input: keyboard, mouse, gamepad, touch buttons and icons, weapon tray, vibration. Everything lands in `G.input` |
+| `controls.js`, `nav.js` | All input: keyboard, mouse, controller, touch buttons and icons, weapon tray, vibration. Everything lands in `G.input`. Whatever was used last sets `G.ui.how` (`touch`, `keys` or `pad`). `nav.js` moves the highlight in menus for controllers and arrow keys |
+| `pace.js` | Keeps it smooth: lowers resolution, then the graphics level, undoes both if they did not help. Caps 120 Hz phones at 60 |
 | `police.js`, `chase.js` | Witnesses, sight, search circle, patrol car tactics; roadblocks, spike strips, helicopter unit, respray garages, helipads |
 | `gadgets.js` | Magnet, gum bombs, spring boots, umbrella |
 | `events.js` | Street events in free roam: cash van, race, getaway passenger, purse thief. Add one as a method returning `{ step(dt, e), off(), items }` and list it in `update()` |
-| `tips.js` | One-time hints |
+| `heist.js`, `planboard.js` | The Solstice Job and its planning table. Plans, crew and their cuts are the three lists at the top of `planboard.js` |
+| `tips.js` | One-time hints, worded for touch, keys and controller |
 | `player.js`, `ai.js`, `beasts.js` | Miko's moves; townspeople and traffic; gators and flamingos |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
@@ -75,6 +80,8 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - **A poster:** draw it in `art.js`, then `C.art(name, x, y, z, w, h, yaw, { glow, in })`.
 - **Something to do:** `this.use(x, z, reach, title, detail, fn)` in `fun.js`.
 - **A crime:** `G.police.crime(amount, 'What happened')`. Under 1.15 it only counts if a witness finishes the phone call; pass a third argument of 1 to skip that.
+- **Text that names a button:** never write a key into a string. Use `G.ui.say(touch, keys, pad)`; `{A}`, `{B}`, `{X}`, `{Y}` in the pad text turn into the right symbol for Xbox, PlayStation or Switch.
+- **Anything new on screen:** messages go inside `#msg` in `index.html`, which stacks them. A new overlay with buttons goes in `ROOTS` in `nav.js`. Then add it to `SC` in `tools/screens.mjs` and run `npm run screens`.
 - **A touch button:** one line in `PADS` and one icon in `ICON` (`controls.js`), its place in `game.css` as `#pad .b-name`. Hold buttons set `G.input`, tap buttons call `action()` in `ui.js`.
 - **A gadget:** an entry in `GUNS` (`combat.js`) with `tool: 1`, its model in `gen/guns.py`, what it does in `use()` in `gadgets.js`.
 - **Damage a person:** `target.bullet(amount, dx, dy, dz, by, weapon)`; anything from the player is one hit. `blast(x, y, z, radius, power, by)` hits people, cars, props and animals.

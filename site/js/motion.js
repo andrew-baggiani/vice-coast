@@ -20,7 +20,7 @@ const q0 = [0, 0, 0, 1]; function eul(x, y, z) { const a = Math.cos(x / 2), b = 
 function pre(b, q) { const k = b * 4, x = A[k], y = A[k + 1], z = A[k + 2], w = A[k + 3]; const [a, c, d, e] = q; A[k] = e * x + a * w + c * z - d * y; A[k + 1] = e * y - a * z + c * w + d * x; A[k + 2] = e * z + a * y - c * x + d * w; A[k + 3] = e * w - a * x - c * y - d * z; }
 function post(b, q) { const k = b * 4, x = A[k], y = A[k + 1], z = A[k + 2], w = A[k + 3]; const [a, c, d, e] = q; A[k] = w * a + x * e + y * d - z * c; A[k + 1] = w * c - x * d + y * e + z * a; A[k + 2] = w * d + x * c - y * a + z * e; A[k + 3] = w * e - x * a - y * c - z * d; }
 export const newAnim = () => ({ ph: Math.random(), v: 0, air: 0, crouch: 0, sit: 0, swim: 0, lean: 0, roll: 0, look: 0, lookP: 0, land: 0, vy: 0, wave: 0, talk: 0, tumble: 0, cheer: 0, ride: 0, t: Math.random() * 9, step: 0, steer: 0, flee: 0, aim: 0, aimP: 0, strafe: 0, dir: 1, kick: 0, one: 0, lastFoot: 0, acts: [], stance: 'idle', stW: 0, hands: 'relax', turn: 0, up: 0, sWalk: 'walk', ps: 0,
-  play(k, o = {}) { if (!CL[k]) return null; const q = { c: CL[k], t: o.at || 0, w: 0, s: o.speed || 1, f: o.fade ?? .14, fo: o.out ?? o.fade ?? .18, m: MASK[o.mask || 'full'], loop: o.loop ?? CL[k].loop, hold: o.hold, end: o.end ?? (CL[k].loop ? 1e9 : CL[k].d), cb: o.cb, k, hand: o.hand, id: o.id }; if (o.id) for (const a of this.acts) if (a.id == o.id) a.stop = 1; this.acts.push(q); return q; },
+  play(k, o = {}) { if (!CL[k]) return null; const q = { c: CL[k], t: o.at || 0, w: 0, s: o.speed || 1, f: o.fade ?? .14, fo: o.out ?? o.fade ?? .18, m: MASK[o.mask || 'full'], loop: o.loop ?? CL[k].loop, hold: o.hold, to: o.to, end: o.end ?? (CL[k].loop ? 1e9 : CL[k].d), cb: o.cb, k, hand: o.hand, id: o.id }; if (o.id) for (const a of this.acts) if (a.id == o.id) a.stop = 1; this.acts.push(q); return q; },
   halt(k) { for (const a of this.acts) if (!k || a.k == k || a.id == k) a.stop = 1; }, playing(k) { return this.acts.some(a => (a.k == k || a.id == k) && !a.stop); } });
 const W8 = [0, 0, 0, 0];
 export function animate(R, a, dt) {
@@ -37,7 +37,7 @@ export function animate(R, a, dt) {
   // actions
   for (let i = a.acts.length - 1; i >= 0; i--) { const q = a.acts[i]; q.t += dt * q.s; const done = q.t >= q.end - q.fo * q.s && !q.hold; q.w = damp(q.w, q.stop || done ? 0 : 1, 4.2 / (q.stop || done ? q.fo : q.f), dt); if (q.t >= q.end && !q.fired) { q.fired = 1; q.cb?.(); } if ((q.stop || q.t >= q.end && !q.hold) && q.w < .02) { a.acts.splice(i, 1); if (!q.fired) { q.fired = 1; q.cb?.(q.stop); } } }
   let fu = 0; for (const q of a.acts) if (q.m === FULL) fu = Math.max(fu, q.w); a.still = 1 - fu;
-  for (const q of a.acts) if (q.w > .01) mix(A, one(q.c, q.loop ? q.t : Math.min(q.t, q.c.d)), q.w, q.m);
+  for (const q of a.acts) if (q.w > .01) mix(A, one(q.c, q.loop ? q.t : Math.min(q.t, q.to ?? q.c.d)), q.w, q.m);
   if (a.talk > .01) mix(A, one(a.sit > .5 ? CL.sitT : CL.talk, a.t), a.talk * .9, a.sit > .5 ? MASK.up : v > .3 ? MASK.arms : MASK.up); if (a.phone > .01) mix(A, one(CL.phone, a.t), a.phone, MASK.up); if (a.cheer > .01) mix(A, one(CL.dance, a.t * 1.05), a.cheer);
   if (a.carry > .01) mix(A, one(CL.carry, a.t), a.carry, MASK.arms);
   // aiming: chest faces the target whatever the hips are doing

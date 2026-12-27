@@ -32,6 +32,10 @@
 - New checks: `npm run feel` (handling numbers), `npm run touch` (real fingers and keys), `npm run chase` (police and gadgets).
 - **Fixed:** white dashes across the screen at night (a negative number in the headlight beam shader), traffic drivers sitting beside their seats, sunlight leaking into closed halls.
 - **Astra, note:** please do not edit `halls.js`, `homes.js`, `places.js` or `fun.js` without a line here first. Car models now come from the two scripts above, not from GLB files; a GLB still works for props. Tasks 1, 2, 4, 5, 12 and 14 are free.
+- **The Solstice Job** (`heist.js`, `planboard.js`): a bank heist with three plans, a crew you pay with a cut, a planning table drawn from the real room, a vault you can see into, and a solid-gold flamingo.
+- **Plays on everything** (`controls.js`, `nav.js`, `pace.js`): the game follows whatever you touch last, menus work with a controller or arrow keys, PC mouse-look works where the browser refuses to lock the mouse, HUD messages stack instead of colliding, and graphics step down by themselves on slow devices. Touchscreen laptops used to be stuck in phone mode; fixed.
+- More checks: `npm run screens`, `npm run inputs`, `npm run pace`. Only Chrome runs here, so Safari and Firefox were checked by a compatibility scan, not by playing.
+- **Astra, heist note:** a modelled vault door and bank counter (task 14) would show straight away: the job opens the door in `door()` in `heist.js`.
 - **Unknown:** real frame rate on the phone and the PC (task 10).
 
 
