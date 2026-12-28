@@ -22,6 +22,7 @@ export function sow(C) {
   for (let j = 1; j < L.H - 1; j++) for (let i = 0; i < L.W; i++) { const k = L.K[j * L.W + i]; if (HARD.has(k) || k == L.DUNE) continue; const x = L.X0 + (i + r()) * ST, z = L.Z0 + (j + r()) * ST, d = shore(x, z); if (d < .7 || d > 7 || x < 330 || L.sandy(x, z) || road(x, z) < 3.5 || L.raised(x, z)) continue; const wild = free(x, z, 9); if (!wild) { if (d > 2 && d < 5 && r() < .030 && free(x, z, 2)) T('sabal', x, z, .9, 9); continue; } if (d < 3) { if (r() < .62) T(r() < .7 ? 'isle' : 'gnarl', x, z, .50 + r() * .22, 2.7); if (r() < .30) S(x, z, 1.15); } else if (r() < .16) T(pickK(['isle', 'isle', 'gnarl', 'sabal', 'broad']), x, z, .62 + r() * .3, 3.6); }
   // sea oats on the dunes
   for (let j = 0; j < L.H; j += 1) for (let i = 0; i < 700; i += 1) if (L.K[j * L.W + i] == L.DUNE && r() < .42) { const x = L.X0 + (i + r()) * ST, z = L.Z0 + (j + r()) * ST; if (road(x, z) > .8 && shore(x, z) > 9) C.inst.grass.push([x, z, .55 + r() * .5, r() * 6]); }
+  for (const [x, z, s, k] of C.hedge || []) B[k].push([x, z, s * (.93 + r() * .14), r() * 6.283]); // clipped ones, planted last so nothing else moves
 }
 const CELL = 24;
 export class Plants {

@@ -1,4 +1,4 @@
-// Things to do in Venice: shark teeth along the waterline, the bridge keeper's button, and the list on the Jobs page.
+// Things to do in Venice: shark teeth along the waterline, the bridge keeper's button, and their part of the Jobs page (the jobs themselves are in jobs.js).
 import { THREE, mat, rng, U } from '../core.js'; import { G } from '../state.js'; import { near, groundH } from '../world.js'; import { Audio } from '../audio.js'; import * as L from './land.js'; import { PIER } from './sights.js';
 const N = 40, esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const edge = z => { const e = L.beachEdge(z) - 330; for (let x = e; x < e + 380; x++) if (L.shore(x, z) > .6 && L.kind(x, z) == L.SAND) return x; return null; }; // where the sand comes out of the water
@@ -20,6 +20,6 @@ export class Things {
   list() { // the Jobs page
     const P = G.player, D = G.draws.L[0].B, k = L.pt(D, D.mid - D.leaf - 4.2), t = this.near(P), dock = G.city.docks.filter(d => d.k > .3).map(d => [d.x, d.z]).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z))[0], pad = G.city.pads[0], R = [
       ['Jump an open drawbridge', '+$500 a time. Wait for a tall boat, or open it yourself at the keeper’s house.', [k.x, k.z]], ['Shark teeth', `${this.got.size} of ${this.A.length} found. They glint along the waterline, $25 each and more for every ten.`, t], ['Venice Fishing Pier', 'Walk out over the water and cast a line. The Salty Tooth is at the foot of it.', [PIER.x, PIER.z]], ['Main street', 'Every shop opens: buy, browse or rob the till.', [150, 4]], ['Out on the water', 'Boats lie at the docks. Overtake the others for points, or pull up alongside and jump across to take theirs. Now and then somebody wants a race.', dock], ['Take the helicopter', 'By the beach pavilion.', pad && [pad[0], pad[1]]], ['On the streets', 'Races, thieves and cash vans turn up by themselves while you drive.', null]];
-    return R.map(([a, b, p]) => `<div class="row"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p ? `<div class="end"><button data-pin="${p[0].toFixed(1)},${p[1].toFixed(1)}">Show me</button></div>` : ''}</div>`).join('') + '<p class="note">The big jobs are in Vice Coast. You can go back there from the Map page.</p>';
+    return R.map(([a, b, p]) => `<div class="row"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p ? `<div class="end"><button data-pin="${p[0].toFixed(1)},${p[1].toFixed(1)}">Show me</button></div>` : ''}</div>`).join('') + '<p class="note">More jobs are waiting in Vice Coast. You can go back there from the Map page.</p>';
   }
 }

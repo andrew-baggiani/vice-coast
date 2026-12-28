@@ -8,6 +8,9 @@ SWB[SWB.sum(1) == 0, BI['spine_03']] = 1; SWB /= SWB.sum(1, keepdims=True)
 _f = lambda *a: sum(mh.faceunit(n) * k for n, k in a); LR = lambda n, k=1.: ((n + 'Left', k), (n + 'Right', k))
 MORPHS = ['blink', 'jaw', 'smile', 'frown', 'browUp', 'browDown', 'oo', 'ee', 'press', 'teeth', 'squint', 'wide', 'sneer']
 SHAPES = np.stack([_f(*LR('eyeBlink')), _f(('jawOpen', 1)), _f(*LR('mouthSmile'), *LR('cheekSquint', .6), *LR('mouthDimple', .4)), _f(*LR('mouthFrown'), ('mouthShrugLower', .4)), _f(('browInnerUp', 1), *LR('browOuterUp', .8)), _f(*LR('browDown')), _f(('mouthFunnel', .7), ('mouthPucker', .6)), _f(*LR('mouthStretch', .7), *LR('mouthSmile', .25)), _f(*LR('mouthPress'), ('mouthRollLower', .4), ('mouthRollUpper', .4)), _f(*LR('mouthUpperUp', .8), *LR('mouthLowerDown', .9)), _f(*LR('eyeSquint'), *LR('cheekSquint', .5)), _f(*LR('eyeWide')), _f(*LR('noseSneer'))], 1)
+_p = mh.BP; _c = np.exp(-((_p[:, 1] - 6.614) / .085) ** 2) * np.clip(1 - (_p[:, 0] / .22) ** 2, 0, 1) * (_p[:, 2] > 1.30) * (SHAPES[:, 1, 1] > -.13) * (np.arange(len(_p)) < 13380) # the upper lip: it rises a little when the jaw drops, so the upper teeth show
+for _k, _y in ((1, .055), (2, .012)): SHAPES[:, _k, 1] += _y * _c
+SHAPES[:, 1, 2] += .008 * _c
 class Mesh:
     def __init__(s, V, F, UV, SW, MD=None, kind='cloth', part=0, tex=None):
         s.V, s.F, s.UV, s.SW, s.MD, s.kind, s.tex = np.asarray(V, float), np.asarray(F, int).reshape(-1, 3), np.asarray(UV, float).reshape(-1, 3, 2), SW, MD, kind, tex; s.part = np.full(len(s.F), part) if np.isscalar(part) else np.asarray(part); s.tag = ''

@@ -85,16 +85,18 @@ def finish(name, B, ms, skin_alb, S=1024, budgets=(14000, 4500, 1300, 420), dens
     V, N, UVv, SW, MD, PT, A0 = map(np.concatenate, (P, No, Uv, Sw, Md, Pt, Ao)); T = np.concatenate(Tr); solid = np.concatenate([np.full(len(t), k[2].kind in ('skin', 'cloth', 'shoes', 'hat', 'extra')) for t, k in zip(Tr, Kd)]); O = ao(V, N, T, T[solid]); O = np.where(PT == PART['mouth'], np.maximum(O, .5) , O); O = np.clip(O, .05, 1) * A0
     for lo, hi_, m in Kd:
         if m.kind in ('brow', 'lash'): O[lo:hi_] = 1
+        if m.kind == 'mouth': z = V[lo:hi_, 2]; O[lo:hi_] = (.30 + .66 * mh.sst(z.max() - .62, z.max() - .10, z)) * (1 if m.tag == 'teeth' else .8) # light only reaches the front
         if m.kind == 'eye': r = np.abs(V[lo:hi_, 1] - B.J['eye_l'][1]); O[lo:hi_] = np.clip(1.05 - mh.sst(.02, .16, V[lo:hi_, 1] - B.J['eye_l'][1]) * .55 - r * .5, .3, 1)
     # detail levels are index lists into the same vertices
     att = np.hstack([N * .6, UVv * 1.5]).astype(np.float32); wt = np.array([1, 1, 1, 1, 1], np.float32); L = []; pos = V.astype(np.float32)
     share = {0: dict(head=1., limb=.7, cloth=1., hair=1., shoes=.5, mouth=.10, eye=1., brow=1., lash=1., hat=1., metal=1., glass=1.), 1: dict(head=.9, limb=.5, cloth=1., hair=.8, shoes=.45, mouth=0, eye=.6, brow=.5, lash=0, hat=.7, metal=.2, glass=.7), 2: dict(head=.7, limb=.5, cloth=1., hair=.7, shoes=.5, mouth=0, eye=0, brow=0, lash=0, hat=.7, metal=0, glass=.5), 3: dict(head=.6, limb=.4, cloth=1., hair=.6, shoes=.4, mouth=0, eye=0, brow=0, lash=0, hat=.7, metal=0, glass=0)}
     for lv, bud in enumerate(budgets):
-        cnt = [len(t) * share[lv][m.tag or m.kind if (m.tag or m.kind) in share[lv] else 'cloth'] for t, (_, _, m) in zip(Tr, Kd)]; whole = [lv == 0 and m.kind == 'cloth' and len(t) <= 4300 for t, (_, _, m) in zip(Tr, Kd)]; f = min(1, max(bud - .55 * sum(len(t) for t, w in zip(Tr, whole) if w), bud * .5) / max(sum(c for c, w in zip(cnt, whole) if not w), 1)); R = [] # small garments stay as they are up close
+        cnt = [len(t) * share[lv]['mouth' if m.kind == 'mouth' else m.tag or m.kind if (m.tag or m.kind) in share[lv] else 'cloth'] for t, (_, _, m) in zip(Tr, Kd)]; whole = [lv == 0 and m.kind == 'cloth' and len(t) <= 4300 for t, (_, _, m) in zip(Tr, Kd)]; f = min(1, max(bud - .55 * sum(len(t) for t, w in zip(Tr, whole) if w), bud * .5) / max(sum(c for c, w in zip(cnt, whole) if not w), 1)); R = [] # small garments stay as they are up close
         for t, c, (lo, hi_, m), w in zip(Tr, cnt, Kd, whole):
             if c <= 0: continue
             k = max(8, int(c * f)); ix = t.reshape(-1).astype(np.uint32)
             if w: k = len(t)
+            if m.kind == 'mouth': k = min(len(t), (1300 if m.tag == 'teeth' else 260) if bud > 20000 else (700 if m.tag == 'teeth' else 120)); ix = simp(ix, pos, att[:, 3:].copy(order='C'), np.array([.2, .2], np.float32), k * 3, .02); R.append(vcache(ix, len(V))); continue
             if k < len(t) * .98:
                 if m.kind == 'hair' and hasattr(m, 'ao') and lv < 3: # generated cards: thin out whole cards, not corners
                     seg = next((q for q in range(2, min(41, len(t)), 2) if t[q:].min() > t[:q].max()), 8 if len(t) % 8 == 0 else 6); nc = len(t) // seg; t = t[:nc * seg]; keep = np.sort(np.random.default_rng(3).permutation(nc)[:max(6, int(nc * k / len(t)))]); ix = t.reshape(nc, seg, 3)[keep].reshape(-1).astype(np.uint32)

@@ -1,10 +1,10 @@
 // The places people know: the fishing pier with its restaurant and tiki bar, the beach pavilion, the depot, the gazebo, the airport, the bridges.
 // Real streets and spots, made-up names over the doors.
-import { clamp, lerp, rng, pick } from '../core.js'; import { addObb, addCol, near, SEA } from '../world.js'; import { tube } from '../north.js'; import * as L from './land.js'; import { Frame } from './town.js'; import { buildBridge } from './bridges.js';
+import { clamp, lerp, rng, pick } from '../core.js'; import { addObb, addCol, near, SEA } from '../world.js'; import { tube } from '../north.js'; import * as L from './land.js'; import { Frame } from './town.js'; import { buildBridge } from './bridges.js'; import { pool } from './yard.js';
 const { shore, kind, road, terrain } = L, Pi = Math.PI, WOOD = '#a58a68', WOOD2 = '#8d7353', POST = '#7d6a52';
 export const PIER = { x: -70, z: 2992, yaw: Math.atan2(-203.8, 53.6), len: 210.7, w: 4.9, y: 3.3 }; // root, direction (seaward), length to the middle of the T
 const drop = (C, x, z, r, ok = () => 1) => { for (const b of C.L) if (Math.hypot(b.x - x, b.z - z) < r && ok(b)) b.skip = 1; };
-export function sights(C) { for (const B of L.BRIDGES) buildBridge(C, B); pier(C); beach(C); depot(C); gazebo(C); airport(C); }
+export function sights(C) { for (const B of L.BRIDGES) buildBridge(C, B); pier(C); beach(C); depot(C); gazebo(C); airport(C); estate(C); plinth(C); }
 // ---- the fishing pier: posts in the surf, a T at the end, lamps, benches, cutting tables, and pelicans who know what those are for
 function pier(C) {
   const { len, w, y } = PIER, F = C.pierF = new Frame(C, PIER.x, PIER.z, PIER.yaw), plank = (u0, u1, v0, v1, k) => { C.chunk('pier' + k); const W = u1 - u0, D = v1 - v0, u = (u0 + u1) / 2, v = (v0 + v1) / 2; F.box(u, y - .1, v, W, .1, D, WOOD, 4, { side: 4 }); F.box(u, y - .42, v, W - .3, .32, .24, WOOD2, 4); for (const s of [-1, 1]) F.box(u + s * (W / 2 - .3), y - .42, v, .22, .32, D, WOOD2, 4); };
@@ -70,3 +70,23 @@ function airport(C) {
   RUNWAYS.forEach((R, k) => { const F = new Frame(C, R.x, R.z, R.yaw), l = R.len; for (let v = -l / 2; v < l / 2; v += 250) { C.chunk('rw' + k + (v | 0)); for (let q = v; q < Math.min(v + 250, l / 2 - 30); q += 46) if (Math.abs(q) < l / 2 - 70) F.rect(-.25, .25, q, q + 26, .02, '#e9e6dc', 0); for (const s of [-1, 1]) F.rect(s * 14.6 - .2, s * 14.6 + .2, v, Math.min(v + 250, l / 2), .02, '#e9e6dc', 0); } for (const s of [-1, 1]) { C.chunk('rwe' + k + s); const E = F.sub(0, s * (l / 2 - 8), s > 0 ? Pi : 0); for (let i = 0; i < 4; i++) for (const q of [-1, 1]) E.rect(q * (2.6 + i * 3) - .8, q * (2.6 + i * 3) + .8, 2, 24, .02, '#e9e6dc', 0); const p = E.P(0, 34), a = Math.round(((Math.atan2(Math.sin(E.yaw), -Math.cos(E.yaw)) * 180 / Pi + 360) % 360) / 10) || 36; C.ground2 ||= []; C.ground2.push([String(a).padStart(2, '0'), p[0], p[1], E.yaw, 11]); } });
   { const R = RUNWAYS[0], F = new Frame(C, R.x, R.z, R.yaw); C.chunk('sock'); const w = F.sub(38, 60), y = 0; w.cyl(0, y, 0, .09, 6, '#e8e4da', 3, { n: 7 }); tube(C, [w.x, 5.8, w.z], [w.x + 2.7, 5.2, w.z + .9], .42, '#e8712a', 37, 10, .2); C.spots.air = F.P(40, 40); C.pads.push([...F.P(52, 0), F.yaw, 1]); }
 }
+// ---- a glass case on a pedestal. The tooth inside comes and goes with the story (jobs.js)
+function vitrine(C, F, u, v, y = 0) {
+  F.box(u, y - .05, v, 1.1, .12, 1.1, '#cfc6b4', 1); F.box(u, y + .07, v, .82, .93, .82, '#efe9dc', 13); F.box(u, y + 1.0, v, .9, .05, .9, '#c9a45c', 3); const G = C.cur.g, q = .40, a = y + 1.05, b = y + 1.86, face = (p, n) => { const N = F.N(n[0], n[2]); G.quad(...p.map(([x, h, z]) => { const w = F.P(u + x, v + z); return [w[0], h, w[1]]; }), [N[0], n[1], N[1]], { r: .8, g: .9, b: .9 }, 0); };
+  face([[-q, a, q], [q, a, q], [q, b, q], [-q, b, q]], [0, 0, 1]); face([[q, a, -q], [-q, a, -q], [-q, b, -q], [q, b, -q]], [0, 0, -1]); face([[q, a, q], [q, a, -q], [q, b, -q], [q, b, q]], [1, 0, 0]); face([[-q, a, -q], [-q, a, q], [-q, b, q], [-q, b, -q]], [-1, 0, 0]); face([[-q, b, q], [q, b, q], [q, b, -q], [-q, b, -q]], [0, 1, 0]); for (const i of [-1, 1]) for (const j of [-1, 1]) F.box(u + i * q, a, v + j * q, .035, b - a, .035, '#c9a45c', 3); for (const i of [-1, 1]) { F.box(u + i * q, b - .02, v, .035, .035, q * 2, '#c9a45c', 3); F.box(u, b - .02, v + i * q, q * 2, .035, .035, '#c9a45c', 3); }
+  F.hit(u, v, .95, .95, y + 1.8, { y0: y - .1, nofloor: 1 }); const w = F.P(u, v); return [w[0], y + 1.42, w[1], F.yaw];
+}
+// ---- the developer's beach house: a pool terrace towards the water, clipped hedges, lamps along the paths and a glass case he is very proud of
+export const VALE = { id: 1725 };
+function estate(C) {
+  const b = C.L.find(q => q.i == VALE.id), F = VALE.F = b.F, D = VALE.D = -b.Dp, G = C.hedge = [], K = F.sub(-4.6, D - 3.2, Pi); C.chunk('estate'); const bare = (u, v0, v1, w) => { const p = F.P(u, v0), n = F.N(0, 1); L.addFlat({ x: p[0], z: p[1], dx: n[0], dz: n[1], l: v1 - v0, a: -w / 2, b: w / 2, y: .001 }); };
+  F.rect(-11.4, 11.4, D - 13.4, D - .02, .03, '#cdbfa9', 41); bare(0, D - 13.5, D, 23); F.rect(-1.1, 1.1, D - 22, D - 13.3, .028, '#c3b59d', 41); bare(0, D - 22, D - 13.3, 2.4); pool(K, 11.4, 8.4); K.hit(0, 4.2, 9.6, 6, .02, { pool: 1, nofloor: 1, thin: 1 }); C.light(...K.P(0, 4.2), 9, '#4fe0ff', .7);
+  VALE.box = vitrine(C, F, 7.2, D - 7.4); F.light(7.2, D - 7.4, 5, '#fff0c8', 1.6); F.box(7.2, 0, D - 9.6, .16, .22, .16, '#2f3335', 3); F.box(7.2, .16, D - 9.52, .12, .1, .05, '#fff0c8', 7);
+  const hedge = (u0, v0, u1, v1) => { const l = Math.hypot(u1 - u0, v1 - v0), n = Math.max(1, Math.round(l / .62)); for (let i = 0; i <= n; i++) { const p = F.P(lerp(u0, u1, i / n), lerp(v0, v1, i / n)); G.push([p[0], p[1], 1.12, 0]); } F.sub((u0 + u1) / 2, (v0 + v1) / 2, Math.atan2(u1 - u0, v1 - v0)).hit(0, 0, .8, l + .7, 1.18, { nofloor: 1 }); };
+  for (const s of [-1, 1]) { hedge(s * 14.2, D - 1, s * 14.2, D - 7.5); hedge(s * 14.2, D - 12, s * 14.2, D - 19.4); hedge(s * 14.2, D - 19.8, s * 3.2, D - 19.8); hedge(s * 7.2, D - 15.2, s * 2.6, D - 15.2); } hedge(2.2, D - 3, 2.2, D - 6.2); hedge(10.6, D - 12.2, 10.6, D - 9.6); hedge(-9, 5.5, -9, 10.5); hedge(9.6, 5.2, 9.6, 9.8); // gaps on both sides, one towards the sea
+  for (const [u, v] of [[-12.4, D - 9.8], [12.4, D - 9.8], [-1.8, D - 17.6], [1.8, D - 21.4], [-11.8, D - .8], [11.8, D - .8], [-3.4, 8], [4.6, 8]]) { F.box(u, 0, v, .13, .72, .13, '#33383a', 3); F.box(u, .56, v, .15, .12, .15, '#ffd9a0', 7); F.light(u, v, 6.5, '#ffcf8a', .95); }
+  for (const [u, v, a] of [[-9.6, D - 2.2, .4], [-1.2, D - 2.0, -.3]]) F.prop('lounger', u, v, a); F.box(-6.6, 0, 12.4, 4.6, .95, .34, '#efe6d2', 13); F.box(-6.6, .95, 12.4, 4.8, .1, .46, '#cfc6b4', 1); F.hit(-6.6, 12.4, 4.6, .4, 1.05, { nofloor: 1 }); const p = F.P(-6.6, 12.6); C.sign('VALE HOUSE', p[0], .5, p[1], .42, F.yaw, '#8a6a34', { dim: 1 });
+}
+// ---- and one at the foot of the pier, for when she comes home
+export const HOME = {};
+function plinth(C) { const F = C.pierF; C.chunk('pierup'); HOME.box = vitrine(C, F, PIER.w / 2 + 2.3, -7.4); F.light(PIER.w / 2 + 2.3, -7.4, 6, '#fff0c8', 1.2); }
