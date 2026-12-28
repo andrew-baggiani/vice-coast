@@ -31,6 +31,14 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: street life.** On `main`. Andrew wants people and the way you deal with them to feel as real as the big new open-world game does. Same bar, our own people, words and town. Read "Street life" in `HANDOFF.md`.
+- Everybody in the street has a name, a temper (shy, easy-going, proud, short fuse, carrying), a voice and a memory of you that is saved. Greet, chat, say something nice, taunt, calm down, square up, back off, rob. They stare back, follow you, step in for friends, film fights, phone the police, hold a grudge or say hello by name next time. All of it is in `site/js/social.js`, all words in `site/js/lines.js`.
+- About 1,000 spoken lines, recorded offline with Kokoro: `gen/voice/street.py` writes `site/js/voice/st_<who>.js`, `gen/voice/listen.py` checks them with a speech recogniser. **Change a line in `lines.js` and you have to run `npm run streetvoices`.**
+- 22 more captured movements (`gen/mocap/build.py`): talking, arguing, shrugging, laughing, cowering, stumbling, guard, knock-out and getting up, a real jump, leap, roll and hard stop.
+- The old talk menu is gone. All prompts are small and dark, bottom right (`#acts`), and never open a menu.
+- **Astra, note:** a person's bump uses `p.shove`; `p.push` belongs to explosions. Somebody whose fuse is lit (`st == 'fuse'`) must not be given another state, or they never go off.
+- `npm run street` is new: 16 checks of all of the above. Unknown: how the voices sound to a person, and the frame rate on real devices.
+
 **2026-12-27, Claude: how people move.** On `main`. Andrew: "something is wrong with the rigging and skeleton, doesn't even look like a human". The bodies were intact on his PC's graphics card and in two software drivers; the movement was the problem (hand-made clips: bent double at a run, a hunched walk, fists, one arm in the air).
 - Walking (six ways), brisk walking, jogging, running, sprinting, standing (five ways), sneaking and waving are now motion capture of real people. Pipeline and how to add more: `gen/mocap/README.md`. Free for any use, credited in `CREDITS.md`.
 - New resting hands, five gaits blended by speed, soles always on the ground, a stroll and a jog on the stick before the run.
