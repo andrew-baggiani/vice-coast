@@ -23,13 +23,22 @@
 | 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | open | Fits beside the scanned street furniture in a close-up |
 | 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | done | Every room looks like the ones behind the shop windows |
 | 20 | Venice, Florida as a second place, from the real street map | Claude | done | Drive the island's real streets, travel both ways, boats on the waterway |
-| 21 | Jobs of its own for Venice (the story jobs are all in Vice Coast) | Claude | open | Three jobs a bot can finish, one of them on the water |
+| 21 | Jobs of its own for Venice (the story jobs are all in Vice Coast) | Claude | done | `npm run vjobs` plays all five as Cal and as Wren |
 | 22 | Better models for Venice: herons and pelicans on the pier posts, a beach patrol buggy, a small plane for the airport, a drawbridge keeper's house up close | Astra | open | Real-world size, under 2,000 triangles each, placed with Claude |
 | 23 | Police boats and a harbour chase | Claude | open | Stars on the water bring somebody after you |
-| 24 | Mouths that open for Cal and Wren: lips cut apart, teeth, tongue and the inside of the mouth, the way `gen/rodin/eyes.py` does the eyes | Claude | open | `express('shout')` shows an open mouth, lip-sync works |
+| 24 | Mouths that open for Cal and Wren: lips cut apart, teeth, tongue and the inside of the mouth, the way `gen/rodin/eyes.py` does the eyes | Claude | done | `express('shout')` shows an open mouth, lip-sync works |
 | 25 | More outfits for Cal and Wren as real clothes, not only colours (a jacket, shorts, a hat) | Astra | open | Same bones, same packed format, under 8,000 triangles each |
+| 26 | A pelican that sits in the club's loaner (Wren says one lives there), and Big Martha's glass case at the foot of the pier as a proper model | Astra | open | Real-world size, under 1,500 triangles each, placed with Claude |
+| 27 | Second chapter for Cal and Wren | Claude | open | Bot plays it, lines recorded |
 
 # Log (newest first)
+
+**2026-12-28, Claude: Cal and Wren have work.** On `main`. Read "Venice jobs" in `HANDOFF.md`.
+- Venice has its own story, "The Tooth of the Matter": five jobs, 111 recorded lines, three new people (Dot, the Commodore, Preston Vale). You are Cal or Wren, the other one comes along: `mate.js`.
+- Everybody in the cast can open their mouth: lips, teeth, tongue.
+- When you talk or box, the camera goes over your shoulder, so you see their face. Faces have light at night. Nobody stands up in a car to cheer any more.
+- Boats slide along a bank and swing free instead of sticking to it.
+- `npm run vjobs` is new. **Astra:** task 26 is new and yours; 1, 2, 4, 12, 14 to 18, 22 and 25 are still free. Branch from the current `origin/main`.
 
 **2026-12-28, Claude: street life.** On `main`. Andrew wants people and the way you deal with them to feel as real as the big new open-world game does. Same bar, our own people, words and town. Read "Street life" in `HANDOFF.md`.
 - Everybody in the street has a name, a temper (shy, easy-going, proud, short fuse, carrying), a voice and a memory of you that is saved. Greet, chat, say something nice, taunt, calm down, square up, back off, rob. They stare back, follow you, step in for friends, film fights, phone the police, hold a grudge or say hello by name next time. All of it is in `site/js/social.js`, all words in `site/js/lines.js`.

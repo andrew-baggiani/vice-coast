@@ -9,6 +9,8 @@
 | `npm run roads` | Fails if anything solid stands in a lane or a job marker cannot be reached. |
 | `npm run doors` | Walks in and out of every door (610 of them, about eight minutes). `node tools/doors.mjs 200 garage` checks one kind. |
 | `npm run venice` | The same for the second town, about ten minutes: traffic, bridges, boats, boarding, jobs list, all 6,151 doorways checked and 40 of them walked through. `node tools/venice.mjs 40 boat` runs only the checks with that word in their name. |
+| `npm run vjobs` | Plays the five Venice jobs with the controls a player has, then gives each one up and tries again. `WHO=wren npm run vjobs` plays as Wren, `node tools/vjobs.mjs pier` one job, `SCENES=1 PICS=folder` also plays the conversations and takes a picture of every line. |
+| `npm run street` | Every situation with people in the street, 16 checks. `TOWN=venice` for the other town. |
 | `npm run leads` | Half a minute with Miko, Cal and Wren: the choice on the title screen, outfits, standing, driving, holding guns, blinking, a job that borrows Miko, blowing up, saving, no connection |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
 | `npm run screens` | Lays the HUD and every menu out on 30 screen sizes, from a small phone to 4K. Fails on anything cut off, overlapping or too small to tap. |
@@ -54,6 +56,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `heist.js`, `planboard.js` | The Solstice Job and its planning table. Plans, crew and their cuts are the three lists at the top of `planboard.js` |
 | `tips.js` | One-time hints, worded for touch, keys and controller |
 | `player.js`, `ai.js`, `beasts.js` | The player's moves; townspeople and traffic; gators and flamingos |
+| `mate.js` | The other half of the pair: whichever of Cal and Wren you are not comes along on the Venice jobs, stands in the scenes, rides with you, jumps from boat to boat and shoots when it matters |
 | `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
@@ -72,7 +75,9 @@ The second place, 3.6 by 4.8 km, built from the real map: 1,400 street pieces, e
 | `ground.js`, `verge.js`, `plants.js` | Ground shader maps, seawalls, pavements, road paint; street signs, wires, parked cars; planting |
 | `bridges.js`, `sights.js` | Drawbridges that open for tall boats; pier, pavilion, depot, gazebo, airport |
 | `streets.js`, `map.js`, `things.js` | Traffic, lights, walkers, routes; the paper map and place names; shark teeth, bridge button, list on the Jobs page |
+| `jobs.js` | Five jobs for Cal and Wren, "The Tooth of the Matter", with all their dialogue (see "Venice jobs") |
 | `boats.js`, `hulls.js` | Boat traffic on the waterway, wakes, overtaking points, jumping across to take a boat, races, delivery of your own boat; the hulls (`gen/boats.py`) |
+- **`G.city.under(x, z, margin)`** is the building over a spot, or null. Ask it before you put somebody or something "outside".
 - **Rooms at any angle:** a record in `C.halls` may have any `q` (quarter turns, so 0.5 is 45 degrees). `h.turn` is true when it is not square to the axes. Use `within(R, P, margin)` from `shops.js`, never `Math.abs(P.x - R.x)`, to ask whether someone is inside. `C.obb()` adds a turned wall.
 - **Boats** are entries in `CARS` with `boat: 1`: `hull`, `crew` (seats), `cam`, `turn`, `lean`. The route down the waterway is `RAW` in `boats.js`; a boat's place on it is one number, metres from the inlet (`at(s)`, `nearest(x, z)`).
 - **How big the bangs are:** `boomK()` in `state.js`. Andrew asked for slightly less, so everything passes through it: fireballs, chain reactions, damage to cars. Settings, Explosions has Small, Normal and Huge.
@@ -127,12 +132,12 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 
 ### Who you play as: Miko, Cal and Wren
 - `G.player.hero` is one object whoever you are. `become('wren')` swaps the mesh, the material and the rest joints and keeps everything else, so guns, seats, clips and cameras need to know nothing about it. `hero.who` is the body on screen, `G.lead.who` the one the player picked. Use `await G.lead.pick(name)`; it loads what is needed, saves, and says so if there is no connection.
-- **Jobs are Miko's**, written and voiced for him. `Missions.start` calls `lead.lend()`, `Run.go` calls `lead.back()` once the job, the phone call and the Try again offer are over. Jobs with `free: 1` (taxi) leave you as you are.
+- **Vice Coast's jobs are Miko's**, Venice's are for Cal and Wren (`duo: 1`: whoever of the two you picked plays, the other comes along; Miko players get Cal). `Missions.start` calls `lead.lend()`, `Run.go` calls `lead.back()` once the job, the phone call and the Try again offer are over. Jobs with `free: 1` (taxi) leave you as you are.
 - **Another person to play as:** a kit in `folk/`, `<name>_a` and `<name>_n` pictures at 1024 and 2048 in `tex/p/`, a line in `LEADS` (`rest` is the resting face, `f` a narrower stance, `sit` scales a tall figure in closed cars), a line in `WARDROBE` in `lead.js`, then `npm run portraits` for the small picture and `npm run leads`.
 - **Outfits** for Cal and Wren repaint the picture where that part's triangles lie (`wear()` in `humans.js`), so any colour works, folds and prints stay.
 - **From a Rodin model to the game** (`gen/rodin/`, `sh make.sh`, two and a half minutes, needs `gen/humans/setup.sh` and `pip install bpy`): Rodin gives one closed skin with painted eyes and no skeleton. `who.py` holds the joints measured on the model, `rig.py` lays our base body and face over it and takes weights and face shapes from there, then undoes the arms-out pose. `skin.py` paints out smudges on the unrolled head and brings hands, arms and face to one tone. `eyes.py` cuts the lids open and puts in eyeballs, a wet rim, lashes and lids that close along the ball. `build.py` rounds the mesh for close-ups (42k and 46k triangles), makes three lighter levels and packs it. `pose.py cal` draws test poses without starting the game.
 - The two `.glb` files and the pictures they came from are Andrew's and are not in this public repo. They are in his Rodin account ("Assets", both private).
-- Known limit: their mouths are one closed skin, so they smile, press and pout, but cannot open the mouth to talk. They would need that before getting voiced jobs (task 24).
+- `mouth.py` cuts the lips apart and puts in teeth, tongue and the inside of the mouth. Everybody else in the cast got the same from `gen/humans/build.py`.
 
 ### Street life (`social.js`)
 Andrew wants meeting people to work the way the best open-world games do it: no menu, everything in passing, everybody different. Our own people, words and town; nothing taken from another game.
@@ -145,6 +150,14 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - During a job nobody starts anything: only bumps, robberies and fear.
 - `npm run street` plays every situation.
 
+### Venice jobs (`venice/jobs.js`)
+- Five in a row, each opens the next (`need`): `martha` chase over the opening drawbridge, `cup` boat race, `yacht` board a moving yacht and beat the leak, `night` sneak past four guards, `pier` hold the pier. After the last one: a sunset, fireworks, and the yacht is yours.
+- Written for both leads: `pal(M, { Cal: '...', Wren: '...' })` is a line for whoever came along, `you()` for whoever you are. A line for a third person is `M.say('Vale', '...')`. `chat(M, f)` talks while you keep driving.
+- `prep()` sets the hour and the weather. It runs behind the black screen, before the first line.
+- **Scenes** (`scene()` in `story.js`) take up to four people: `with` is who stands opposite, `M.mate` stands beside you, `also: { Vale: ped }` brings more, `at: [x, z, y]` moves the spot, `pre()` runs in the dark. The street waits while they talk. `post(x, z)` finds a place off the road with room for a camera and never indoors.
+- Voices: `python3 gen/voice/make.py martha`, then `python3 gen/voice/make.py --check martha` has a speech recogniser listen to them.
+- **Cameras for people:** when you talk or box, `G.social.wq` is the other person and `cam.js` goes over the shoulder. At night `light()` in `cam.js` gives people, and only people, a soft light (`uKey` in `core.js`).
+
 ## Vehicles, guns, scenery
 `gen/cars.py` and `gen/guns.py` sculpt with signed distance fields. `python3 gen/export_glb.py` writes `blender/*.glb`; after editing, `python3 import_glb.py x.glb --car marlin` puts it back. New scenery: `python3 import_glb.py tower.glb --kit lifeguard --at 360,50`.
 - **Cars have two halves.** `cars.py` makes the shape: a smooth body (part 0), roof and pillars (17), painted extras such as mirrors (18), glass, wheel arches and trim. It has no window or wheel openings. `carart.py` paints lamps, grille, seams, badges, plate and the outline of the windows from four sides into `site/tex/cars/<kind>.webp`, and the shader cuts the openings per pixel. So outlines stay sharp on the light traffic models too. Run both after changing a shape: `npm run cars` (two minutes).
@@ -153,7 +166,7 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - Part ids (material name `pNN_label`): 0 paint, 1 glass, 2 black trim, 3 chrome, 4 headlamp, 5 tail lamp, 6 interior, 7 seat, 8 grille, 9 stripe, 10 plate, 11 indicator, 12 rubber, 13 rim, 14 disc, 15 reverse lamp, 16 wood, 17 roof and pillars, 18 painted extras. Guns: 0 body, 1 grip, 2 chrome, 3 glow, 4 trim, 5 muzzle.
 
 ## Recipes
-- **A job:** append to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at: [x, z], pay, blurb, async run(M) {...} }`. `M` offers `goto, say, talk, scene, cine, race, tail, guard, ride, car, ped, mark, clock, wait, fail`. Add its id to `tools/bot.mjs`.
+- **A job:** append to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at: [x, z], pay, blurb, async run(M) {...} }`. `M` offers `goto, say, talk, scene, cine, race, tail, guard, ride, car, ped, mark, clock, wait, fail`. Add its id to `tools/bot.mjs`. Venice jobs go in `venice/jobs.js` and get a driver in `tools/vjobs.mjs`.
 - **Dialogue:** opening lines go in `INTRO`, closing lines in `OUTRO`, phone calls in `CALL`, all in `script.js`. Then `npm run voices` records what is missing (Kokoro runs offline) and writes `voice/<job>.js` with mouth timing. A line without a recording still shows as a subtitle.
 - **A building you can enter:** when you build it, push a record to `C.halls`: `{ x, z, w, d, y1, H, q, bays, bw, win, door: [x, z], seed, kind, name }`. `q` is the side the door is on: 0 faces +z, 1 +x, 2 -z, 3 -x. `win: [0, 0]` means no windows. `C.wall(..., { door: [side], hall: 'kind' })` does it for you.
 - **A new kind of room:** add its size to `PLAN_W` and `PLAN_D`, its colours to `LOOK`, its door to `DOORS`, and a function to `PLANS` in `places.js`. In there `T.g` is a box, `T.cy` a cylinder, `T.hit` something solid, `R.act` things to do, `R.cast` people, `R.seats` chairs, `R.bay` a parked car. Then add the action to `bigRoom()` in `fun.js` and run `npm run doors`.
