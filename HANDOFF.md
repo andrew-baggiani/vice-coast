@@ -12,6 +12,7 @@
 | `npm run vjobs` | Plays the five Venice jobs with the controls a player has, then gives each one up and tries again. `WHO=wren npm run vjobs` plays as Wren, `node tools/vjobs.mjs pier` one job, `SCENES=1 PICS=folder` also plays the conversations and takes a picture of every line. |
 | `npm run street` | Every situation with people in the street, 16 checks. `TOWN=venice` for the other town. |
 | `npm run pal` | Cal and Wren together in the open world, 20 checks: calling, walking side by side, corners, cars, bikes, swapping near and far, fights, shoot-outs, jobs, saving. `TOWN=venice` for the other town, `node tools/pal.mjs swap` runs only the checks with that word in their name. |
+| `npm run gull` | The phone feed, 12 checks: jumps, fights and robberies filmed and posted, the page, selfies, being recognised, saving. `TOWN=venice` for the other town. |
 | `npm run leads` | Half a minute with Miko, Cal and Wren: the choice on the title screen, outfits, standing, driving, holding guns, blinking, a job that borrows Miko, blowing up, saving, no connection |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
 | `npm run screens` | Lays the HUD and every menu out on 30 screen sizes, from a small phone to 4K. Fails on anything cut off, overlapping or too small to tap. |
@@ -59,6 +60,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `player.js`, `ai.js`, `beasts.js` | The player's moves; townspeople and traffic; gators and flamingos |
 | `mate.js` | The body of the other half of the pair: walks beside you or in your footsteps, goes round to the passenger door, sits down, gets out, jumps from boat to boat, draws a gun when it matters. Used by the Venice jobs and by `pal.js` |
 | `pal.js`, `duo.js` | Cal and Wren in the open world (`G.pal`): calling the other one over, being together, changing who you are near and far, what they remark on; everything they say to each other (see "The two of them") |
+| `gull.js`, `posts.js` | Gullible, the phone feed (`G.gull`): who films you, the clip, the post, fame, selfies; what people write there (see "The phone feed") |
 | `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
@@ -159,6 +161,15 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - `guide()` in `mate.js` answers with a direction and a speed every frame: beside you when there is room, along your own trail when a corner is in between, `near_()` as the last resort when out of reach.
 - **Words.** `DUO` in `duo.js` holds remarks by occasion (`tell('crash', 7)`: at most every 7 seconds), `TALK` conversations, tagged for the car, on foot, at night, one town. Change a line and run `cd gen/voice && python3 street.py duo && python3 listen.py duo`.
 - Getting out of a car with a roof is `climbOut()` in `motion.js`, for you and for them.
+
+### The phone feed (`gull.js`)
+- **Nothing in it is staged.** `G.gull.shoot(kind, at, o)` looks for a witness: somebody within 46 m who can see it, else the dashcam of a car driving that way. If there is nobody, there is no clip. `frame()` puts a camera where their phone is, twelve times within two seconds, and `R.peep()` in `render.js` draws the scene once, small (234x416), and reads it back without stalling. `wrap_()` joins the frames into one sheet (4x3, about 200 KB), which the page plays with a CSS animation.
+- Kinds are in `KIND` (how soon it is news again, how many views, how much the picture shows, how long). Called from `social.js` (fight, mug), `fun.js` (till: the shop's own camera) and `update()` (jump, sand, chase) and by events (crash, boom). A new one: a line in `KIND`, captions in `SAYS`, comments in `BACK`, and a call.
+- Whoever films holds a phone in both hands (`a.film`) and follows you (`go_film` in `social.js`). If they are blown up while filming, the phone drops and the last frames are from the pavement.
+- **Fame** is `fans` on a logarithmic scale. `known()` lets passers-by recognise you: they ask for a selfie (`go_fan`), or keep their distance. `selfie()` puts both shoulder to shoulder, turns them to the lens (`P.eyes`, `so.eye`), stretches out an arm (`a.hold`) and posts what the phone sees. Cal or Wren gets into the picture if they are with you.
+- The last eight posts are kept in the browser under their own key, `vicecoast_gull`; if there is no room, older ones lose their picture.
+- Nothing is filmed during a job.
+- Robbing a shop with Cal or Wren beside you: `loot()` in `pal.js`. You keep the clerk covered, they empty the till in half the time and lead the way out.
 
 ### Venice jobs (`venice/jobs.js`)
 - Five in a row, each opens the next (`need`): `martha` chase over the opening drawbridge, `cup` boat race, `yacht` board a moving yacht and beat the leak, `night` sneak past four guards, `pier` hold the pier. After the last one: a sunset, fireworks, and the yacht is yours.

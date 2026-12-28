@@ -23,7 +23,7 @@ export class Controls {
   // ---- keyboard
   keys() {
     const K = this.K, I = G.input, U = this.ui, do1 = {
-      KeyF: () => U.action('car'), Enter: () => U.action('car'), KeyE: () => U.action('use'), KeyG: () => U.action('use2'), KeyV: () => U.action('view'), KeyH: () => U.action('horn'), KeyB: () => U.action('boom'), KeyZ: () => G.camc.side *= -1, KeyC: () => { if (!G.player.car) I.crouch ^= 1; }, KeyR: () => G.player.car ? U.action('radio') : G.arsenal.reload(), KeyX: () => G.arsenal.out ? G.arsenal.stow() : G.arsenal.equip(G.arsenal.cur), KeyQ: () => G.arsenal.last(), Tab: () => G.arsenal.next(), KeyM: () => U.open('map'), KeyT: () => U.action('duo'), KeyL: () => G.R.time = (G.R.time + 3) % 24
+      KeyF: () => U.action('car'), Enter: () => U.action('car'), KeyE: () => U.action('use'), KeyG: () => U.action('use2'), KeyV: () => U.action('view'), KeyH: () => U.action('horn'), KeyB: () => U.action('boom'), KeyZ: () => G.camc.side *= -1, KeyC: () => { if (!G.player.car) I.crouch ^= 1; }, KeyR: () => G.player.car ? U.action('radio') : G.arsenal.reload(), KeyX: () => G.arsenal.out ? G.arsenal.stow() : G.arsenal.equip(G.arsenal.cur), KeyQ: () => G.arsenal.last(), Tab: () => G.arsenal.next(), KeyM: () => U.open('map'), KeyT: () => U.action('duo'), KeyN: () => U.open('feed'), KeyL: () => G.R.time = (G.R.time + 3) % 24
     };
     addEventListener('keydown', e => {
       const k = e.code, m = menu(); if (/^(Key|Digit|Arrow|Space|Shift|Control|Tab|Enter|Escape)/.test(k)) U.setMode('keys'); if (typing(e)) { if (k == 'Escape') e.target.blur(); return; }

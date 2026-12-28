@@ -144,6 +144,13 @@ vec2 c=v0-.5;vec3 s=texture2D(t,v).rgb;vec3 a1=texture2D(t,v+px*vec2(1.,0.)).rgb
     if (!this.still || this.stillN != this.scene.children.length) { this.stillN = this.scene.children.length; this.still = this.scene.children.filter(o => o.isMesh && o.layers.mask & 2 && o.frustumCulled && !o.matrixAutoUpdate | o.isInstancedMesh).map(o => { const s = o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere; return s && s.radius > 0 ? [o, s.center.x, s.center.z, s.radius] : null; }).filter(Boolean); }
     const F = this.Q.reflFar, out = this._hid || (this._hid = []); out.length = 0; for (const [o, x, z, R] of this.still) if (o.visible && Math.hypot(x - p.x, z - p.z) - R > (R > 66 && !o.isInstancedMesh ? F * 2.4 : F)) { o.visible = false; out.push(o); } return out;
   }
+  // a small picture through somebody else's lens (gull.js): the scene once, no mirrors, last frame's shadows. Resolves to its bytes, bottom row first, when the graphics card has them
+  peep(cam, W, H) {
+    const r = this.r, F = this.mFin.uniforms, sh = r.shadowMap.autoUpdate, ro = U.uReflOn.value, keep = ['t', 'b', 'rt', 'ao', 'aoK', 'rays', 'spd', 'hurt', 'dz', 'asp'].map(k => [k, F[k].value]), px = F.px.value.clone(), dof = F.dof.value.clone(), wv = F.sh.value.map(q => q.w);
+    if (!this.pT) { this.pT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, samples: 4 }); this.pO = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }); this.pB = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.pB.needsUpdate = true; }
+    const seen = (this.city || []).map(o => o.visible); this.cull(cam); r.shadowMap.autoUpdate = false; U.uReflOn.value = 0; r.setRenderTarget(this.pT); r.clear(); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; U.uReflOn.value = ro; (this.city || []).forEach((o, i) => o.visible = seen[i]);
+    F.t.value = this.pT.texture; F.b.value = F.rt.value = this.pB; F.ao.value = null; F.aoK.value = F.rays.value = F.spd.value = F.hurt.value = 0; F.dz.value = null; F.asp.value = W / H; F.px.value.set(1 / W, 1 / H); F.dof.value.set(5, 0, .1, 100); for (const q of F.sh.value) q.w = 0; this.pass(this.mFin, this.pO); for (const [k, v] of keep) F[k].value = v; F.px.value.copy(px); F.dof.value.copy(dof); F.sh.value.forEach((q, i) => q.w = wv[i]); r.setRenderTarget(null);
+    return r.readRenderTargetPixelsAsync(this.pO, 0, 0, W, H, new Uint8Array(W * H * 4)); }
   pass(m, rt) { this.qm.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render(cam) {
     this.sea.position.y = SEA + Math.sin(U.uTime.value * .52) * .035 + Math.sin(U.uTime.value * .23) * .025; // the waterline comes and goes

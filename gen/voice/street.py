@@ -9,8 +9,9 @@ VOICE = {
     'vaquero': ({'am_onyx': .4, 'em_alex': .6}, .94, .97), 'grandpa': ({'am_santa': 1}, 1.0, 1), 'runner': ({'am_echo': .5, 'am_liam': .5}, 1.16, 1.03), 'worker': ({'am_michael': .3, 'am_adam': .7}, 1.04, .96), 'bigman': ({'am_onyx': .7, 'am_santa': .3}, 1.0, .95),
     'sundress': ({'af_bella': .5, 'af_heart': .5}, 1.08, 1.02), 'jogger': ({'af_nova': .5, 'af_sarah': .5}, 1.14, 1), 'office': ({'af_kore': .6, 'af_alloy': .4}, 1.04, .98), 'beach': ({'af_sky': .6, 'af_aoede': .4}, 1.0, 1.03), 'night': ({'af_river': .45, 'af_bella': .55}, 1.0, .96),
     'abuela': ({'ef_dora': .75, 'bf_emma': .25}, .98, .92), 'student': ({'af_jessica': .5, 'af_aoede': .5}, 1.16, 1.03), 'holiday': ({'bf_isabella': .5, 'bf_alice': .5}, 1.06, 1), 'clerk': ({'am_eric': .6, 'am_echo': .4}, 1.06, 1), 'bouncer': ({'am_onyx': 1}, .92, .92),
+    'cop1': ({'am_eric': .45, 'am_onyx': .55}, 1.04, 1), 'cop2': ({'af_alloy': .6, 'af_nova': .4}, 1.08, .99),
     'miko': ({'am_puck': 1}, 1.08, 1), 'cal': ({'am_michael': .6, 'am_fenrir': .4}, 1.0, .97), 'wren': ({'af_sarah': .5, 'af_bella': .5}, 1.06, .99)}
-HOT = {'mad': (1.05, 1.02), 'fight': (1.08, 1.03), 'help': (1.06, 1.06), 'nope': (1.06, 1.03), 'you': (1.03, 1.01), 'dare': (1.02, 1.01), 'back': (1.06, 1.03), 'rob': (1.0, 1.03), 'call': (1.1, 1.04), 'crash': (1.08, 1.04), 'air': (1.1, 1.05), 'fast': (1.08, 1.03), 'cops': (1.06, 1.02), 'guns': (1.1, 1.04)} # faster and higher when it matters
+HOT = {'stolen': (1.1, 1.05), 'bribed': (1.08, 1.04), 'runs': (1.1, 1.06), 'gun': (1.05, 1.02), 'fan': (1.06, 1.03), 'out': (1.08, 1.03), 'mad': (1.05, 1.02), 'fight': (1.08, 1.03), 'help': (1.06, 1.06), 'nope': (1.06, 1.03), 'you': (1.03, 1.01), 'dare': (1.02, 1.01), 'back': (1.06, 1.03), 'rob': (1.0, 1.03), 'call': (1.1, 1.04), 'crash': (1.08, 1.04), 'air': (1.1, 1.05), 'fast': (1.08, 1.03), 'cops': (1.06, 1.02), 'guns': (1.1, 1.04)} # faster and higher when it matters
 def key(w, t):
     h = 5381
     for c in w + '|' + t: h = (h * 33 + ord(c)) & 0xffffffff

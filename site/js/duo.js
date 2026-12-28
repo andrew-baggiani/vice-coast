@@ -24,7 +24,11 @@ export const DUO = F({
     swim: 'I’ll watch your phone.|Go ahead. I’ll guard the beach.',
     boat: 'Now we’re talking.|This is my office.',
     drop: 'You okay? That was a long way down.|Stairs exist, you know.',
-    hey: 'What’s up?|Yeah?|I’m right here.'
+    hey: 'What’s up?|Yeah?|I’m right here.',
+    till: 'Nobody needs to be a hero. It’s a snack shop.|I’ve got the till. You keep them busy.',
+    out: 'That’s all of it. Go, go, go!|Got it. Where did we park?',
+    film: 'Smile. Somebody’s filming us.|We’re on camera. Do I look okay?',
+    fame: 'Hey. We’re famous!|They know us. I kind of like it.'
   },
   wren: {
     ring: 'Cal. Get over here.|Cal? I need a second pair of hands.|You awake? Come find me.',
@@ -48,7 +52,11 @@ export const DUO = F({
     swim: 'Nope. I’ve seen what lives in there.|I’ll be here. Dry.',
     boat: 'You know which way is left, right?|Life jackets. We have life jackets, right?',
     drop: 'Are you made of rubber?|There were stairs. I saw stairs.',
-    hey: 'What?|Go on.|I’m listening.'
+    hey: 'What?|Go on.|I’m listening.',
+    till: 'Watch the door. I’ve got the till.|Thank you for your patience, everybody.',
+    out: 'Done. Door. Now.|That’s everything. Walk. Okay, run.',
+    film: 'Great. We’re on somebody’s phone again.|Somebody’s filming. Wave or drive?',
+    fame: 'They recognize us. That’s not good.|Famous. Exactly what we didn’t need.'
   }
 });
 export const TALK = [

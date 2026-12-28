@@ -33,6 +33,13 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: somebody always films it.** On `main`. Read "The phone feed" in `HANDOFF.md`.
+- Bystanders film what you do and post it. The clip is twelve real frames of the game from where they stood. Your phone buzzes, the feed is a page in the menu (N on a PC). Shops have a camera of their own.
+- Views turn into followers, and followers recognise you in the street: some want a selfie, some keep away.
+- Holding up a shop with Cal or Wren: one covers the clerk, the other empties the till.
+- 110 more recorded lines (`fan`, `snap`, `seen`, `sure`, `nopic` in `lines.js`; `till`, `out`, `film`, `fame` in `duo.js`).
+- `npm run gull` is new.
+
 **2026-12-28, Claude: the two of them.** On `main`. Read "The two of them" in `HANDOFF.md`.
 - Playing as Cal or Wren, the other one is a call away in both towns: walks beside you, takes the passenger seat, talks, helps in a fight, and you can be either of them at any moment, together or on opposite ends of town. `pal.js`, `duo.js`, 221 recorded lines.
 - After a Venice job you simply go on together.
