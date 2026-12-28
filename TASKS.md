@@ -31,6 +31,12 @@
 
 # Log (newest first)
 
+**2026-12-27, Claude: how people move.** On `main`. Andrew: "something is wrong with the rigging and skeleton, doesn't even look like a human". The bodies were intact on his PC's graphics card and in two software drivers; the movement was the problem (hand-made clips: bent double at a run, a hunched walk, fists, one arm in the air).
+- Walking (six ways), brisk walking, jogging, running, sprinting, standing (five ways), sneaking and waving are now motion capture of real people. Pipeline and how to add more: `gen/mocap/README.md`. Free for any use, credited in `CREDITS.md`.
+- New resting hands, five gaits blended by speed, soles always on the ground, a stroll and a jog on the stick before the run.
+- **Astra, note:** `clips.js` is now written by two scripts: `gen/humans/clips.py` first (hand-made clips), then `gen/mocap/build.py`.
+- `venice` check "a route across town" can fail when traffic wedges the test car on a bridge; it passes on another run.
+
 **2026-12-27, Claude (twelfth session): Cal and Wren.** On `main`. Read "Who you play as" in `HANDOFF.md`.
 - Andrew sent two pictures and asked for two playable characters through his Rodin account. Both are in: rigged to our skeleton, real eyes that blink and look around, their own outfits, a choice on the title screen and on the Style page. The choice is saved.
 - Jobs still star Miko, because they are written and voiced for him. He steps in when a job starts and hands back when it is over.

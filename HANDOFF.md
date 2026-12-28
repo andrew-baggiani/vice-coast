@@ -54,9 +54,10 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `heist.js`, `planboard.js` | The Solstice Job and its planning table. Plans, crew and their cuts are the three lists at the top of `planboard.js` |
 | `tips.js` | One-time hints, worded for touch, keys and controller |
 | `player.js`, `ai.js`, `beasts.js` | The player's moves; townspeople and traffic; gators and flamingos |
+| `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
-| `fun.js` | Rides, clerks, robbery, talking, snacks, arcade, fishing, hoops, benches, photo mode |
+| `fun.js` | Rides, clerks, till robbery, snacks, arcade, fishing, hoops, benches, photo mode |
 | `ui.js`, `fx.js`, `state.js` | Screen, small particles, the shared `G` object |
 | `audio.js`, `sfx.js`, `sfx/` | Sound: what plays when, the sample player, the packed recordings (see "Sound") |
 
@@ -120,6 +121,7 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - Skeleton: 22 body bones plus fingers, named as in `clips.js` (`pelvis`, `spine_01` ... `hand_l`, `ball_r`). Four levels of detail: 48k triangles for Miko, 22 to 24k for story characters, 9.5 to 11.6k for townspeople. Creases are painted per garment by `gen/humans/folds.py`; garments under 4,300 triangles are never simplified up close.
 - Creases, hems and the skin inside sleeves come from `folds.py`, worked out on the body, so every new garment gets them without extra work.
 - Faces: 13 blend shapes used by `express()` and by lip-sync.
+- **How people move.** Walking, running, sprinting, stopping, jumping, rolling, standing, sneaking, talking, arguing, laughing, being knocked down and getting up are motion capture of real people, put on the skeleton by `gen/mocap/` (read its README before adding a movement). `clips.js` lists them under `real`; the other clips are hand-made. `animate()` in `motion.js` blends the two of five forward gaits nearest to the speed (`GAIT`, `AT`) and turns distance into stride, so feet do not skate; a last step puts every sole on the ground because legs differ. Everyone has a way of standing and walking: `STAND` and `STRIDE` in `humans.js`, `a.stance` and `a.sWalk` on a body. Stick below half is a stroll, then a jog, then a run (`player.js`).
 - Hands and feet reach for things with `reach()` in `motion.js`: `wheelGrip(S)` puts hands on a steering wheel, `seatAt(S)` says where a driver sits. Set `hip`, `fig`, `seat` and `dash` in `CARS` for a new car.
 - To replace one with a Blender model you need the same bones and the same packed format. `bake.pack()` is the writer, `humans.js` the reader.
 
@@ -131,6 +133,17 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - **From a Rodin model to the game** (`gen/rodin/`, `sh make.sh`, two and a half minutes, needs `gen/humans/setup.sh` and `pip install bpy`): Rodin gives one closed skin with painted eyes and no skeleton. `who.py` holds the joints measured on the model, `rig.py` lays our base body and face over it and takes weights and face shapes from there, then undoes the arms-out pose. `skin.py` paints out smudges on the unrolled head and brings hands, arms and face to one tone. `eyes.py` cuts the lids open and puts in eyeballs, a wet rim, lashes and lids that close along the ball. `build.py` rounds the mesh for close-ups (42k and 46k triangles), makes three lighter levels and packs it. `pose.py cal` draws test poses without starting the game.
 - The two `.glb` files and the pictures they came from are Andrew's and are not in this public repo. They are in his Rodin account ("Assets", both private).
 - Known limit: their mouths are one closed skin, so they smile, press and pout, but cannot open the mouth to talk. They would need that before getting voiced jobs (task 24).
+
+### Street life (`social.js`)
+Andrew wants meeting people to work the way the best open-world games do it: no menu, everything in passing, everybody different. Our own people, words and town; nothing taken from another game.
+- **Prompts.** `focus()` picks the one person you would be talking to (near, in front, in sight), `options()` gives two choices for the situation: Greet / Taunt, then Chat, Compliment, Say goodbye; Calm down / Provoke once somebody is angry; Rob / Let go at gunpoint. `offer()` hands them to `G.near`, so keys, controller and the two buttons on a phone work like any other prompt. Holding aim with empty hands near somebody turns to them (`hold`) instead of drawing. It works from a stopped car too.
+- **Who they are.** `soul(p)`: name, voice, temper (`shy`, `easy`, `proud`, `hot`, `packing`; the odds per character are `MIX` in `lines.js`), `like` from -1 to 1 and `heat` right now. Somebody from the far crowd has an id (`sid`, block and number) and is the same person every time. Whoever you had dealings with is remembered (`mem`, 48 people, saved as `folk`), comes by again near where you met (`again()`), and greets you or not. The pause page lists them.
+- **What they do.** A person busy with you is in state `soc`; `p.so.k` is one of `face`, `tense`, `square`, `fight`, `held`, `lurk`, `watch`, and `go_<k>()` drives them once a frame. `take(p, k)` starts one, `done(p)` sends them back to their day. `ko()` and `out()` are falling and getting up. New behaviour: write `go_name()` and call `take(p, 'name')`.
+- **On their own account** (`update()`, five times a second): being stared at, followed, listened in on, bumped into, seeing a gun, meeting somebody they know. Two people talking take turns (`pair()`), nobody walks through anybody (`part()`), walkers step aside (`aside()`), and people look where there is something to look at (`gaze()`).
+- **Fists:** when somebody squares up, Fire brings up your fists instead of a gun. Losing puts you on the ground, it never kills you. Bystanders film; some call the police.
+- **Words and voices.** `lines.js` has 40 lines for each of 19 kinds of people and 33 to 35 for each lead, by occasion; `fits()` keeps "good morning" out of the evening. `gen/voice/street.py` records what is new or changed with Kokoro (about two and a half minutes of computing for one minute of speech), one file per character, loaded when somebody with that voice is near. `gen/voice/listen.py` has a speech recogniser check every line. `Audio.say(b64, who)` plays a line from where the person stands. Subtitles: `G.ui.heard()`.
+- During a job nobody starts anything: only bumps, robberies and fear.
+- `npm run street` plays every situation.
 
 ## Vehicles, guns, scenery
 `gen/cars.py` and `gen/guns.py` sculpt with signed distance fields. `python3 gen/export_glb.py` writes `blender/*.glb`; after editing, `python3 import_glb.py x.glb --car marlin` puts it back. New scenery: `python3 import_glb.py tower.glb --kit lifeguard --at 360,50`.

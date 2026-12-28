@@ -7,7 +7,7 @@ import { Car } from './vehicles.js';
 import { steerTo, streetPath, VN } from './ai.js';
 import { lightbar, policeDecals } from './automodels.js';
 import { Audio } from './audio.js';
-const R = Math.random, V = new THREE.Vector3(), BUSY = { fly: 1, down: 1, fuse: 1, act: 1, ride: 1, swim: 1, cower: 1, pop: 1 };
+const R = Math.random, V = new THREE.Vector3(), BUSY = { fly: 1, down: 1, ko: 1, fuse: 1, act: 1, ride: 1, swim: 1, cower: 1, pop: 1 };
 export const lookKey = () => { const l = G.player.hero.look; return [lead.key, l.print, l.pants, l.tee, l.hair, l.shades ? 1 : 0].join(); };
 
 export class Police {
@@ -35,18 +35,18 @@ export class Police {
   }
   pick() {
     const p = G.player; let b = null, m = 36;
-    for (const q of G.peds) { if (q.gone || q.dead || q.foe || q.o.mission || q.room || BUSY[q.st]) continue; const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d < 2.6 || d > m || Math.abs(p.y - q.y) > 6 || rayBlock(q.x, q.y + 1.5, q.z, dx / d, 0, dz / d, d) < d - .6) continue; m = d; b = q; }
+    for (const q of G.peds) { if (q.gone || q.dead || q.foe || q.o.mission || q.room || BUSY[q.st] || q.so && q.so.k != 'watch') continue; const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d < 2.6 || d > m || Math.abs(p.y - q.y) > 6 || rayBlock(q.x, q.y + 1.5, q.z, dx / d, 0, dz / d, d) < d - .6) continue; m = d; b = q; }
     return b;
   }
   call(q, k, why) {
-    const p = G.player; q.act(); q.stand(); q.st = 'act'; q.v = 0; q.a.phone = 1; q.h = Math.atan2(p.x - q.x, p.z - q.z) + .6; q.p.express('scared', 1, 7); q.sT = 0; q.say('Police? Yes. Right now!');
+    const p = G.player; q.act(); q.stand(); q.st = 'act'; q.v = 0; q.a.phone = 1; q.h = Math.atan2(p.x - q.x, p.z - q.z) + .6; q.p.express('scared', 1, 7); G.social ? G.social.say(q, 'call', { now: 1, far: 40 }) : q.say('Police? Yes. Right now!');
     this.wit = { q, k, why, t: 6.5, T: 6.5, x: p.x, z: p.z, car: p.car, look: lookKey() }; G.ui.toast('Someone’s calling the police', 'Get to them before the call ends'); Audio.fx('beep', .4, { r: 1.2 }); Audio.fx('beep', .4, { r: 1.2, at: .16, gap: 0 });
   }
   witness(dt) {
     const w = this.wit, e = this.el; if (!w) { if (e && !e.hidden) e.hidden = true; return; }
     const q = w.q, p = G.player, d = G.dist(q.x, q.z), end = (a, b) => { this.wit = null; if (e) e.hidden = true; if (a) G.ui.toast(a, b || ''); }; w.t -= dt;
     if (q.gone || q.st == 'fuse') return end('Call ended', 'Try not to be seen this time'); if (!q.dead && q.st != 'act') { q.a.phone = 0; return end('Call ended', ''); }
-    if (!q.dead && (d < 2.4 || p.aiming && G.arsenal.lock === q && d < 18)) { q.a.phone = 0; q.st = 'idle'; q.t = 0; q.sT = 0; q.o.brave = 0; q.say('I saw nothing! Nothing!'); q.scare(p.x, p.z, 1.1); return end('Witness scared off', ''); }
+    if (!q.dead && (d < 2.4 || p.aiming && G.arsenal.lock === q && d < 18)) { q.a.phone = 0; q.st = 'idle'; q.t = 0; q.sT = 0; q.o.brave = 0; G.social ? G.social.say(q, 'saw', { now: 1 }) : q.say('I saw nothing! Nothing!'); q.scare(p.x, p.z, 1.1); return end('Witness scared off', ''); }
     if (w.t <= 0) { if (!q.dead) { q.a.phone = 0; q.st = 'idle'; q.t = 2; } end(); return this.raise(w.k, w.why, w); }
     if (!e || q.dead || G.cine || G.paused) { if (e) e.hidden = true; return; } V.set(q.x, q.y + 2.35, q.z).project(G.cam); const back = V.z > 1; let x = (V.x * .5 + .5) * innerWidth, y = (-V.y * .5 + .5) * innerHeight; if (back) { x = innerWidth - x; y = innerHeight * .8; }
     e.hidden = false; e.style.transform = `translate(${clamp(x, 60, innerWidth - 60)}px,${clamp(y, 60, innerHeight - 150)}px)`; e.style.setProperty('--v', w.t / w.T);
