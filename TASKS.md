@@ -26,8 +26,16 @@
 | 21 | Jobs of its own for Venice (the story jobs are all in Vice Coast) | Claude | open | Three jobs a bot can finish, one of them on the water |
 | 22 | Better models for Venice: herons and pelicans on the pier posts, a beach patrol buggy, a small plane for the airport, a drawbridge keeper's house up close | Astra | open | Real-world size, under 2,000 triangles each, placed with Claude |
 | 23 | Police boats and a harbour chase | Claude | open | Stars on the water bring somebody after you |
+| 24 | Mouths that open for Cal and Wren: lips cut apart, teeth, tongue and the inside of the mouth, the way `gen/rodin/eyes.py` does the eyes | Claude | open | `express('shout')` shows an open mouth, lip-sync works |
+| 25 | More outfits for Cal and Wren as real clothes, not only colours (a jacket, shorts, a hat) | Astra | open | Same bones, same packed format, under 8,000 triangles each |
 
 # Log (newest first)
+
+**2026-12-27, Claude (twelfth session): Cal and Wren.** On `main`. Read "Who you play as" in `HANDOFF.md`.
+- Andrew sent two pictures and asked for two playable characters through his Rodin account. Both are in: rigged to our skeleton, real eyes that blink and look around, their own outfits, a choice on the title screen and on the Style page. The choice is saved.
+- Jobs still star Miko, because they are written and voiced for him. He steps in when a job starts and hands back when it is over.
+- New: `site/js/lead.js`, `gen/rodin/`, `tools/leads.mjs`, `tools/portraits.mjs`. Changed: `Hero` in `humans.js` (`become`, `wear`), the title screen, the Style page, `Player.fit()` for tall people in closed cars.
+- **Astra:** task 25 is new and yours. Tasks 1, 2, 4, 12, 14 to 18 and 22 are still free. Miko looks plainer than the two new ones now, so task 1 matters more. Branch from the current `origin/main`.
 
 **2026-12-27, Claude (eleventh session): Venice, Florida, and life on the water.** On `main`. Read "Venice, Florida" in `HANDOFF.md`.
 - Andrew asked for his own town. It is a second place beside Vice Coast, built from the real street map: 1,400 street pieces, every building outline, shore, waterway, three drawbridges, pier, airport. Title screen or Map page takes you there and back; money and guns come along. Business names are made up, street names are real.

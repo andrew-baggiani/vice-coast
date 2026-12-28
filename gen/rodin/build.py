@@ -34,6 +34,7 @@ def build(n):
     L2=simp(2600,2.); L3=simp(560,9.); Ls=[bake.vcache(L0.reshape(-1).astype(np.uint32),len(V)),bake.vcache(f1,len(V)),bake.vcache(L2,len(V)),bake.vcache(L3,len(V))]
     u=np.unique(np.concatenate(Ls)); rm=np.full(len(V),-1); cat=np.concatenate(Ls); _,fi=np.unique(cat,return_index=True); used=cat[np.sort(fi)]; rm[used]=np.arange(len(used)); Ls=[rm[l].reshape(-1,3) for l in Ls]; V,N,UV,W,MD,part,O=(x[used] for x in (V,N,UV,W,MD,part,O)); top=np.argsort(-W,1)[:,:4]; q=np.take_along_axis(W,top,1); q/=q.sum(1,keepdims=True); w8=np.round(q*255).astype(int); w8[:,0]+=255-w8.sum(1); J=np.array([R.Jr[b] for b in BONES]); off=np.array([0,gy,0]); print('  levels',[len(l) for l in Ls],'corners',len(V),'height',round((V[:,1].max()-gy)*.1,3))
     part=np.where(part==PI['hair'],PI['accent'],part) # lit like cloth: the strands are painted, their direction is not known
+    for m_,k_ in ((1,.26),(6,.45),(7,.6),(9,.2)): MD[:,m_]*=k_ # one closed skin over the mouth: jaw, oo, ee and teeth only a little, or the lips stretch
     c=dict(name=n,V=(V-off)*.1,N=N,UV=UV,si=top,sw=w8,part=part,ao=O,L=Ls,J=(J-off)*.1,MD=MD*.1,tint=[]); return R,c
 if __name__=='__main__':
     for n in [a for a in sys.argv[1:] if a[0]!='-'] or WHO:

@@ -7,6 +7,7 @@ Vice Coast's story, characters, city, vehicles, weapons, effects, music and code
 | Base bodies, skins, clothes, hair and lashes the characters are built from | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier) and its community packs (Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront, wdg) | CC0 1.0 |
 | Face shapes for expressions and lip-sync | MakeHuman community pack `faceunits01`, as shipped with NAVER's Anny | Apache 2.0 package |
 | Skeleton and skin weights | MPFB2, MakeHuman community | CC0 1.0 assets |
+| Cal and Wren, bodies and clothes (`site/js/folk/cal.js`, `wren.js`, `site/tex/p/cal_*`, `wren_*`) | Made with Hyper3D Rodin Gen-2.5 on Andrew's Creator plan, from two pictures he supplied; skeleton, eyes, faces and outfits added here (`gen/rodin/`) | Andrew's, under the terms of his Rodin plan (unlimited export, any use). Ask him before using them outside this game |
 | Motion clips | Quaternius, Universal Animation Library 1 and 2 | CC0 1.0 |
 | Ground and wall surfaces, wall stains, grass blades, bark | ambientCG (list in `site/tex/CREDITS.txt`) | CC0 1.0 |
 | Scanned trees, street furniture, furniture in the rooms, what stands in shop windows, clouds | Poly Haven (list in `site/tex/CREDITS.txt`), fetched through the public mirrors of github.com/zuujis-cc0 | CC0 1.0 |
