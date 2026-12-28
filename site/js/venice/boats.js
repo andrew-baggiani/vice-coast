@@ -28,6 +28,7 @@ class Skipper {
     if (this.s < 30 && this.d < 0 || this.s > RT.len - 30 && this.d > 0) { if (G.dist(c.x, c.z) > 150) return c.kill(); this.d *= -1; } if (c.hp < (this.hp ?? 100) - 4) { this.hp = c.hp; if (!this.fled) this.shout = 1; this.fled = 16; }
   }
 }
+export const helm = (c, s, d) => new Skipper(c, s, d); // put somebody at the wheel: s along the route, d which way
 // ---- foam: a trail behind every moving boat, a line of it round the hull, sheets of spray at the bow. All boats in one draw
 const N = 30, BOATS = 14, M = 19, SH = 7, VN_ = N * 6 + M * 5 + SH * 4, A = new Map();
 class Wakes {
@@ -51,7 +52,7 @@ class Wakes {
 }
 // how much a wake lifts the water at x, z: two ridges that spread out behind each boat
 swell.h = (x, z, self) => { let h = 0; for (const c of LIVE) { if (c === self) continue; const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 5000) continue; const v = c.speed; if (v < 4) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), u = c.m.L[0] * .8 - (dx * s + dz * k); if (u < 0) continue; const l = Math.abs(dx * k - dz * s) - (c.r * .85 + u * .32), e = l / (.75 + u * .012); if (Math.abs(e) > 2.4) continue; h = Math.max(h, (.10 + Math.min(v, 22) * .013) * (c.S.mass > 5 ? 1.7 : c.S.ride ? .6 : 1) * Math.exp(-e * e) * Math.exp(-u / 46)); } return h; };
-let LIVE = []; const pull = S => S.acc / (.10 + S.acc / S.top); // what a boat really reaches at full throttle
+let LIVE = []; export const pull = S => S.acc / (.10 + S.acc / S.top); // what a boat really reaches at full throttle
 export class Boats {
   constructor() { this.t = 0; this.w = new Wakes(); this.n = { low: 4, med: 7, high: 9, ultra: 11 }; this.over = []; this.passed = new Map(); this.rt = 26; markers(); on('steal', c => { if (c.S.boat && c.river) this.off(c); }); }
   list() { return G.cars.filter(c => c.ai instanceof Skipper); }
