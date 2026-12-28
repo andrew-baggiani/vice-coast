@@ -75,3 +75,24 @@ def tall(c, dz=-.045, k=.995, most=.035): # stand up as straight as the longest 
         r = max(np.linalg.norm(P[:, BI['foot_' + s]] - (P[:, BI['thigh_' + s]] + [0, dy, dz]), axis=1).max() / (np.linalg.norm(J[BI['calf_' + s]] - J[BI['thigh_' + s]]) + np.linalg.norm(J[BI['foot_' + s]] - J[BI['calf_' + s]])) for s in 'lr')
         if r <= k: best = dy
     return lower(c, -best, dz)
+KNEE = ([-.10, -.05, 0, .04, .08, .13, .19, .27, .36, .44, .50, .56, .62], [26, 9, 4, 9, 14, 1, 1, .5, 0, .15, 11, 24, 40]) # how far a knee bends while its foot is down, by part of a stride since the heel landed; between .13 and .44 in shares from 'straight' to 'loaded'
+def knee(u, load, straight):
+    x, y = KNEE; y = np.array(y, float); m = (np.array(x) >= .13) & (np.array(x) <= .44); y[m] = straight + (load - straight) * y[m]; return np.interp((np.asarray(u) + .10) % 1 - .10, x, y)
+def vault(c, load=17., straight=7., most=.05, toe=1.): # people walk over a nearly straight leg, their hips rise and fall with it; the recordings have everybody walking with bent knees
+    J = c['J']; L = q2m(c['q']); W, P = fk(J, L, c['p']); n = len(L); p = c['p'].copy(); hip = P[:, 0]; B = {s: [BI[b + s] for b in ('thigh_', 'calf_', 'foot_', 'ball_')] for s in 'lr'}; u0 = np.arange(n) / n; Y = np.zeros(n); S = np.zeros(n); U = {}
+    for k, s in enumerate('lr'):
+        t, k_, f, b = B[s]; u = U[s] = (u0 - .5 * k) % 1; # a stride begins when the left foot is furthest forward, which is when its heel lands
+        l1, l2 = np.linalg.norm(J[k_] - J[t]), np.linalg.norm(J[f] - J[k_]); D = np.sqrt(l1 ** 2 + l2 ** 2 + 2 * l1 * l2 * np.cos(np.radians(knee(u, load, straight)))); d = P[:, t] - P[:, f]; flat = d[:, 0] ** 2 + d[:, 2] ** 2; y = P[:, f, 1] + np.sqrt(np.maximum(D ** 2 - flat, .01)) - (P[:, t, 1] - hip[:, 1])
+        v = (u + .5) % 1 - .5; w = np.clip((v + .03) / .09, 0, 1) * np.clip((.53 - u) / .09, 0, 1) * (u < .6) + 1e-6; w = w * w * (3 - 2 * w); Y += w * y; S += w
+    Y = gaussian_filter1d(Y / S, 1.1, mode='wrap'); lo, hi = Y.min(), Y.max(); Y = lo + (Y - lo) * min(1, most / (hi - lo)); p[:, 1] = Y; _, N = fk(J, L, p)
+    for s in 'lr':
+        t, k_, f, b = B[s]; l1, l2 = np.linalg.norm(J[k_] - J[t]), np.linalg.norm(J[f] - J[k_]); u = U[s]; K = knee(u, load, straight); reach = lambda a: np.sqrt(l1 ** 2 + l2 ** 2 + 2 * l1 * l2 * np.cos(np.radians(a)))
+        for i in range(n):
+            to, Wf, Wb = P[i, f].copy(), W[i, f], W[i, b]; want = reach(K[i] if u[i] > .40 and u[i] < .62 else 3.5)
+            if u[i] < .72: # pushing off: the heel comes up as far as this leg needs, over the toes
+                R = 0
+                while np.linalg.norm(to - N[i, t]) > want and R < 42: R += .5; Q = aa([1, 0, 0], np.radians(R)) @ W[i, f]; to = P[i, b] - Q @ (J[b] - J[f]); Wf = Q
+            if np.linalg.norm(to - N[i, t]) > reach(3.5): to = N[i, t] + un(to - N[i, t]) * reach(3.5)
+            Wt, Wk = limb(N[i, t], N[i, k_], N[i, f], to, W[i, t], W[i, k_]); L[i, t] = W[i, 0].T @ Wt; L[i, k_] = Wt.T @ Wk; L[i, f] = Wk.T @ Wf; L[i, b] = Wf.T @ Wb
+    q = cont(m2q(L)); fl = np.sign((q[0] * q[-1]).sum(-1))[None, :, None]
+    return {**c, 'q': cont(un(gaussian_filter1d(q, .55, axis=0, mode='wrap'))) if (fl > 0).all() else q, 'p': p}

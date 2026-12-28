@@ -21,7 +21,7 @@ export class Social {
 
   // ---- who they are
   soul(p) {
-    if (p.soul) return p.soul; const w = p.p.who, k = FOLKS[w] ? w : ALIKE[w] || LIKE[w] || (p.p.sex == 'f' ? 'jogger' : 'worker'), m = p.sid && this.mem.get(p.sid), r = p.sid ? rng([...p.sid].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) >>> 0 || 1) : R;
+    if (p.soul) return p.soul; const w = p.p.who, k = p.o.role == 'clerk' ? (p.p.sex == 'f' ? 'clerkf' : 'clerk') : FOLKS[w] ? w : ALIKE[w] || LIKE[w] || (p.p.sex == 'f' ? 'jogger' : 'worker'), m = p.sid && this.mem.get(p.sid), r = p.sid ? rng([...p.sid].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) >>> 0 || 1) : R;
     const s = p.soul = { w: k, name: m ? m[3] : pick(r, NAMES[k] || ['Friend']), temper: m ? m[4] : wt(r(), MIX[k] || [2, 5, 2, 1, 0]), like: m ? m[5] : 0, met: m ? 1 : 0, hi: 0, step: 0, heat: 0, calm: 0, pit: .97 + r() * .06 }; if (m) p.known = 1; return s;
   }
   remember(p) { const s = p.soul; if (!s || p.o.mission || p.o.role && p.o.role != 'town') return; p.sid ||= 'r' + (Date.now() % 1e9).toString(36) + (++this.n); s.met = 1; this.mem.delete(p.sid); this.mem.set(p.sid, [p.sid, p.p.who, p.p.dye || 0, s.name, s.temper, Math.round(s.like * 100) / 100, Math.round(p.x), Math.round(p.z)]); while (this.mem.size > 48) { let b = null, v = 9; for (const m of this.mem.values()) { const q = Math.abs(m[5]); if (q < v) { v = q; b = m[0]; } } this.mem.delete(b); } }

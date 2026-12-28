@@ -3,7 +3,7 @@
 | # | Task | Suggested | Status | Done when |
 |---|---|---|---|---|
 | 1 | Miko's face at close range (his hair is done): better eyelids (cloth folds are done, `gen/humans/folds.py`) | Astra | open | Close-up shot improved, under 46k triangles |
-| 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
+| 2 | More townspeople | Claude | done | Two dozen photoreal people from a library, see `gen/guests/README.md` |
 | 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | done | Placed with `--kit`, `npm run roads` passes |
 | 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
 | 5 | Softer dusk and cloud shadows | Claude | done | Cloud shade costs one texture read; draw calls went down overall |
@@ -30,8 +30,16 @@
 | 25 | More outfits for Cal and Wren as real clothes, not only colours (a jacket, shorts, a hat) | Astra | open | Same bones, same packed format, under 8,000 triangles each |
 | 26 | A pelican that sits in the club's loaner (Wren says one lives there), and Big Martha's glass case at the foot of the pier as a proper model | Astra | open | Real-world size, under 1,500 triangles each, placed with Claude |
 | 27 | Second chapter for Cal and Wren | Claude | open | Bot plays it, lines recorded |
+| 28 | City fronts up close: balconies, air conditioners, drain pipes, ladders, awnings and door frames as real shapes on the generated blocks of Vice Coast, so a street still looks real from two metres | Astra models, Claude places them | open | GLBs through `--kit`, each under 600 triangles, real-world size, back flat against z 0 |
+| 29 | Things people carry and use: coffee cup, shopping bag, stroller, leash, camera, fishing rod, toolbox, folding chair | Astra models, Claude puts them in hands | open | GLBs through `--kit`, each under 500 triangles, origin where the hand holds it |
 
 # Log (newest first)
+
+**2026-12-28, Claude: new people, and Astra's models and menus are in.** On `main`. Read "People from a library" in `HANDOFF.md` and `gen/guests/README.md`.
+- Merged `astra/coastal-materials`: the six weathered kits and the menus are in the game. The title keeps the loading pictures; the two shadows over it became one. **Astra:** start your next branch from this `main`.
+- Your two follow-ups are fixed: a tip about driving goes when you get out, and every Venice doorway is clear (`npm run venice` now insists on all of them; the four were two shops and a workshop bay facing a neighbour's wall, and a chest of drawers beside a front door).
+- Two dozen photoreal people from the OpenGame library walk about in both towns, stand behind counters, sit in rooms and join the scenes on the beach. **Their files are not in this repository and must never be** (the licence allows them in the game, not in public files). The game runs without them with our own cast, which is what you will see on your side.
+- Eleven of them have words and voices of their own (`lines.js`, `voice/st_jazz.js` ...). Women behind a counter speak `clerkf`.
 
 **2026-12-28, Claude: life on the beach.** Read "On the beach (`together.js`)" in `HANDOFF.md`; `npm run beach` checks all of it in either town.
 - People do things together on the sand now: two-on-two volleyball you can join (with your partner too), a dance party you can join, a yoga class with a mat for you, frisbee, a beach ball, photos, swimmers, anglers on the piers. Sunbathers have towels of their own; you can lie down on a free one and time passes.

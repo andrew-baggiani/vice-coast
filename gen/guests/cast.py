@@ -19,7 +19,7 @@ CAST = {
  'ronan-fitzroy': dict(role='jogger', h=1.76, base=F(age=.45, muscle=.8), bare='hands arms chest legs'),
  'clarence-washington': dict(role='jazz', like='grandpa', h=1.78, base=M(age=.8), lid=0),
  'samuel-adeyemi': dict(role='fed', like='suit', h=1.86, base=M(age=.55, muscle=.7)),
- 'darnell-broadus': dict(role='boxer', like='runner', h=1.86, base=M(age=.5, muscle=.95), bare='hands arms chest legs'),
+ 'darnell-broadus': dict(role='boxer', gloves=1, like='runner', h=1.86, base=M(age=.5, muscle=.95), bare='hands arms chest legs'),
  'callum-mackinnon': dict(role='fisher', like='bigman', h=1.82, base=M(age=.66, weight=.75)),
  'ibrahima-sarr': dict(role='baller', like='street', h=1.98, base=M(age=.45, muscle=.8), bare='hands arms chest legs'),
  'layla-salameh': dict(role='reporter', like='office', h=1.68, base=F(age=.5), sand=0),
@@ -27,7 +27,7 @@ CAST = {
  'nadine-desir': dict(role='roadcrew', like='night', h=1.70, base=F(age=.5, weight=.65), bare='hands arms', sand=0),
  'noa-ben-david': dict(role='marta', like='jogger', h=1.70, base=F(age=.45, muscle=.7), bare='hands arms'),
  'valeria-mamani': dict(role='chef', like='night', h=1.66, base=F(age=.5), sand=0),
- 'brynjar-llewellyn': dict(role='velvet', like='bouncer', h=1.94, base=M(age=.55, weight=.75, muscle=.8), sand=0),
+ 'brynjar-llewellyn': dict(role='velvet', like='bouncer', h=1.94, base=M(age=.55, weight=.75, muscle=.8), sand=0, metal=1),
  'derrick-tso': dict(role='sheriff', like='cop1', group='cop', town='venice', h=1.80, base=M(age=.66, weight=.6)),
  'theodora-vlahos': dict(role='swat', like='cop2', group='swat', h=1.80, base=F(age=.5, muscle=.7)),
 }

@@ -25,7 +25,8 @@ python3 gen/guests/see.py night                         # draws poses and faces 
 3. `faces.py` draws the head from the front and lets a face finder mark 478 points on it. The same points are found on our bare base head, so the two can be laid over each other to about a millimetre.
 4. `charts.py` lays out a new texture sheet by body part. The face is one piece and gets four times the pixels. A corner stays free for eyes, teeth and tongue.
 5. `sheets.py` moves colour, fine relief and roughness from the original pictures onto that sheet. On the head it only takes what can be seen from somewhere outside (these models have layers underneath), the front view first. Shade and shine painted onto the skin are mostly taken off again (`unlight` in `make.py`), or it glows red in the sun.
-6. `make.py` puts it together: which triangle is skin, hair, cloth, leather, metal; face shapes from the base head; real eyes and mouth with the tools in `gen/rodin/`; our rest pose; levels of detail; packing.
+6. `fingers.py`: eight of them come with hands in one piece. It finds the fingertips in the outline of the hand, sets the joints along each finger and shares out the pull, so that these hands close round a phone like any other.
+7. `make.py` puts it together: which triangle is skin, hair, cloth, leather, metal; face shapes from the base head; real eyes and mouth with the tools in `gen/rodin/`; our rest pose; levels of detail; packing.
 
 ## Adding somebody
 Add a line to `cast.py`: `role` is an existing townsperson whose place, lines and voice they take, or a new name with `like`. Then `fetch.py`, `make.py <name>`, `see.py <role>`. Check: does the blink close, do the lips meet, is the skin that shows marked as skin (`bare`)? Glasses: `lid=0`. A beard over the lips: `lip=0`. Only adults, and nobody who looks like a character from another game.

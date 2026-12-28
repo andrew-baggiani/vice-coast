@@ -26,7 +26,7 @@ https://github.com/andrew-baggiani/vice-coast. `main` is the last version Andrew
 Either agent may take any task. Ownership only decides who wins a conflict.
 
 ## Hard rules
-- Original work only. No characters, logos, maps or names from existing games, films or brands. New third-party material must be CC0 or similarly free and goes in `CREDITS.md`. One exception: sound effects made in Andrew's ElevenLabs account. They may ship inside the game (`site/js/sfx/`), but never commit the loose recordings: their terms do not allow it.
+- Original work only. No characters, logos, maps or names from existing games, films or brands. New third-party material must be CC0 or similarly free and goes in `CREDITS.md`. Two exceptions. Sound effects made in Andrew's ElevenLabs account may ship inside the game (`site/js/sfx/`), but never commit the loose recordings: their terms do not allow it. People from the OpenGame library may ship inside Andrew's private game, but **none of their files, changed or not, may be committed or put into a pull request, an issue or a release** (`folk/x_*`, `folk/guests.js`, `tex/p/x_*`, any downloaded `.glb`; see `gen/guests/README.md`).
 - People explode into goo and stuffing. No blood, no realistic gore, and nobody inflates.
 - No build step and no minifying in `site/`. Plain ES modules, three.js pinned to 0.180.0 from jsDelivr.
 - Everything must run on a phone. Budgets are in `HANDOFF.md`; stay under them.
