@@ -72,6 +72,8 @@ function reach(R, e, x, y, z, w) {
 }
 // where a driver sits, and where hands and feet go. hip: height of the hip joint in the car, fig: size of the figure, turn(): angle of the wheel
 export const seatAt = S => [S.seat[0], S.hip - .55 * S.fig, S.seat[2] + (S.hz ?? -.04) + .26 * S.fig];
+// out of a car with a roof: turn to the door, slide off the seat with your head down, stand up. u runs 0 to 1; answers with the way you face
+export const climbOut = (a, O, u, from, to, yaw, sd, fig) => { const q = (x, y) => { const t = clamp((u - x) / (y - x)); return t * t * (3 - 2 * t); }, m = q(.14, .78), h = yaw + sd * 1.4 * q(0, .46); O.position.set(lerp(from[0], to[0], m), lerp(from[1], to[1], q(.2, .66)), lerp(from[2], to[2], m)); O.rotation.set(0, h, 0); O.scale.setScalar(lerp(fig, 1, q(.35, 1))); a.seat = 'sit'; a.grip = null; a.sit = 1 - q(.34, .74); a.crouch = Math.sin(Math.PI * clamp((u - .3) / .7)) * .8; a.air = a.v = 0; return h; };
 export const feetIn = S => (w, go) => { const o = seatAt(S), k = S.fig; for (const [e, q] of [['fl', -.10], ['fr', .10]]) go(e, q, (S.hip - .30 - o[1]) / k, (S.seat[2] + .48 - o[2]) / k); };
 export const wheelGrip = (S, turn) => (w, go) => {
   const o = seatAt(S), k = S.fig, at = (e, x, y, z) => go(e, (x - o[0]) / k, (y - o[1]) / k, (z - o[2]) / k); if (S.moto || S.ride) { const r = clamp(turn() * .35, -.4, .4), c = Math.cos(r), s = Math.sin(r), [fx, fy] = S.ride ? [.40, .27] : [.20, .40]; for (const [e, q] of [['hl', 1], ['hr', -1]]) at(e, q * .345 * c, 1.03, .335 - q * .345 * s); at('fl', fx, fy, -.02); at('fr', -fx, fy, -.02); return; }

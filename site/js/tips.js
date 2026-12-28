@@ -2,6 +2,7 @@
 import { G, on } from './state.js';
 const TIPS = { // id: [when, then a title and a line for touch, for keyboard, for a controller]
   people: [s => s.foot && G.social?.q && s.t > 4 && !G.arsenal.out, 'Say something', 'Greet or taunt anyone. They remember you', 'Talk to anyone', 'E is friendly, G is not. They remember you', 'Talk to anyone', '{X} is friendly, D-pad is not. They remember you'],
+  duo: [s => s.foot && s.t > 16 && G.pal?.who && G.pal.st == 'away' && !G.near, 'There are two of you', 'Tap the face under the map to call your partner, or to be them', 'There are two of you', 'T calls your partner, or lets you be them', 'There are two of you', 'Down on the D-pad calls your partner, or lets you be them'],
   drive: [s => s.car && !s.car.S.heli && !s.car.S.boat && s.t > 1.2, 'Push the stick to go', 'Pull it back to brake', 'You’re driving', 'W and S go and stop. Shift is nitro', 'You’re driving', 'Right trigger goes, left trigger stops. Right bumper is nitro'],
   drift: [s => s.car?.q && s.car.speed > 17 && s.t > 9, 'Hold Drift in a corner', 'Let go for a boost. It fills your nitro too', 'Hold Space in a corner', 'Let go for a boost. It fills your nitro too', 'Hold {A} in a corner', 'Let go for a boost. It fills your nitro too'],
   hop: [s => s.car?.q && s.t > 26 && s.car.speed > 10, 'Hop jumps the whole car', 'Over traffic, spikes, even roadblocks', 'C jumps the whole car', 'Over traffic, spikes, even roadblocks', '{B} jumps the whole car', 'Over traffic, spikes, even roadblocks'],

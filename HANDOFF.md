@@ -11,6 +11,7 @@
 | `npm run venice` | The same for the second town, about ten minutes: traffic, bridges, boats, boarding, jobs list, all 6,151 doorways checked and 40 of them walked through. `node tools/venice.mjs 40 boat` runs only the checks with that word in their name. |
 | `npm run vjobs` | Plays the five Venice jobs with the controls a player has, then gives each one up and tries again. `WHO=wren npm run vjobs` plays as Wren, `node tools/vjobs.mjs pier` one job, `SCENES=1 PICS=folder` also plays the conversations and takes a picture of every line. |
 | `npm run street` | Every situation with people in the street, 16 checks. `TOWN=venice` for the other town. |
+| `npm run pal` | Cal and Wren together in the open world, 20 checks: calling, walking side by side, corners, cars, bikes, swapping near and far, fights, shoot-outs, jobs, saving. `TOWN=venice` for the other town, `node tools/pal.mjs swap` runs only the checks with that word in their name. |
 | `npm run leads` | Half a minute with Miko, Cal and Wren: the choice on the title screen, outfits, standing, driving, holding guns, blinking, a job that borrows Miko, blowing up, saving, no connection |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
 | `npm run screens` | Lays the HUD and every menu out on 30 screen sizes, from a small phone to 4K. Fails on anything cut off, overlapping or too small to tap. |
@@ -56,7 +57,8 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `heist.js`, `planboard.js` | The Solstice Job and its planning table. Plans, crew and their cuts are the three lists at the top of `planboard.js` |
 | `tips.js` | One-time hints, worded for touch, keys and controller |
 | `player.js`, `ai.js`, `beasts.js` | The player's moves; townspeople and traffic; gators and flamingos |
-| `mate.js` | The other half of the pair: whichever of Cal and Wren you are not comes along on the Venice jobs, stands in the scenes, rides with you, jumps from boat to boat and shoots when it matters |
+| `mate.js` | The body of the other half of the pair: walks beside you or in your footsteps, goes round to the passenger door, sits down, gets out, jumps from boat to boat, draws a gun when it matters. Used by the Venice jobs and by `pal.js` |
+| `pal.js`, `duo.js` | Cal and Wren in the open world (`G.pal`): calling the other one over, being together, changing who you are near and far, what they remark on; everything they say to each other (see "The two of them") |
 | `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
@@ -149,6 +151,14 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - **Words and voices.** `lines.js` has 40 lines for each of 19 kinds of people and 33 to 35 for each lead, by occasion; `fits()` keeps "good morning" out of the evening. `gen/voice/street.py` records what is new or changed with Kokoro (about two and a half minutes of computing for one minute of speech), one file per character, loaded when somebody with that voice is near. `gen/voice/listen.py` has a speech recogniser check every line. `Audio.say(b64, who)` plays a line from where the person stands. Subtitles: `G.ui.heard()`.
 - During a job nobody starts anything: only bumps, robberies and fear.
 - `npm run street` plays every situation.
+
+### The two of them (`pal.js`)
+- `G.pal.st`: `away` (somewhere in town), `coming`, `with`, `going` (you said goodbye), `there` (you walked past where they were). `act()` is the button: T, the face under the map, D-pad down. Away it offers Call and Switch, together it swaps at once.
+- **Being the other one.** Together: `swap()` changes `G.lead` and puts the other one where you stood, in a car they take the wheel. Apart: `far()` lifts the camera over the town and comes down where they are. `pos` keeps where each of them was left, per town, in the save.
+- `keep()`: after a job in Venice the partner of the job (`M.mate`) becomes this one and nobody disappears. During Miko's jobs they step aside and come back.
+- `guide()` in `mate.js` answers with a direction and a speed every frame: beside you when there is room, along your own trail when a corner is in between, `near_()` as the last resort when out of reach.
+- **Words.** `DUO` in `duo.js` holds remarks by occasion (`tell('crash', 7)`: at most every 7 seconds), `TALK` conversations, tagged for the car, on foot, at night, one town. Change a line and run `cd gen/voice && python3 street.py duo && python3 listen.py duo`.
+- Getting out of a car with a roof is `climbOut()` in `motion.js`, for you and for them.
 
 ### Venice jobs (`venice/jobs.js`)
 - Five in a row, each opens the next (`need`): `martha` chase over the opening drawbridge, `cup` boat race, `yacht` board a moving yacht and beat the leak, `night` sneak past four guards, `pier` hold the pier. After the last one: a sunset, fireworks, and the yacht is yours.

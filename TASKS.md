@@ -33,6 +33,12 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: the two of them.** On `main`. Read "The two of them" in `HANDOFF.md`.
+- Playing as Cal or Wren, the other one is a call away in both towns: walks beside you, takes the passenger seat, talks, helps in a fight, and you can be either of them at any moment, together or on opposite ends of town. `pal.js`, `duo.js`, 221 recorded lines.
+- After a Venice job you simply go on together.
+- Getting out of a car with a roof looks like it now: turn, slide out, duck, stand up.
+- `npm run pal` is new.
+
 **2026-12-28, Claude: Cal and Wren have work.** On `main`. Read "Venice jobs" in `HANDOFF.md`.
 - Venice has its own story, "The Tooth of the Matter": five jobs, 111 recorded lines, three new people (Dot, the Commodore, Preston Vale). You are Cal or Wren, the other one comes along: `mate.js`.
 - Everybody in the cast can open their mouth: lips, teeth, tongue.
