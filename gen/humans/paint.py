@@ -34,6 +34,7 @@ def field(name): # soft masks painted from anatomy, in skin texture space
     elif name == 'nose': v = d(np.array([0, eye[1] - .42, eye[2] + .45]), np.array([.22, .2, .4]))
     elif name == 'lid': v = s(np.array([abs(J['eye_l'][0]), eye[1] + .12, eye[2]]), np.array([.28, .12, .4]))
     elif name == 'lips': v = np.exp(-((ax / .30) ** 4 + ((Y - mo[1]) / .115) ** 4)) * mh.sst(h[2] + .8, h[2] + 1., Z)
+    elif name == 'nape': v = mh.sst(eye[1] - .92, eye[1] - .70, Y)
     elif name == 'under': v = s(np.array([abs(J['eye_l'][0]), eye[1] - .2, eye[2]]), np.array([.22, .08, .4]))
     im, _ = uvmap(U, v[T][..., None], B2, B2); return blur(im[..., 0], 3)
 def _sk(f): i = rd(f, B2)[..., :3].copy(); return i
@@ -57,7 +58,7 @@ def skin(mix, tone, scalp=0., hair='#1c1210', beard=0., mous=0., smooth=0., blus
         i *= 1 - blur(m, .8)[..., None] * np.array([.35, .5, .6])
     hc = lin(hexc(hair)); st = np.random.default_rng(seed + 5).random((B2, B2)).astype(np.float32); st = blur(st, .9); st = np.clip((st - .5) * 9 + .5, 0, 1)
     if scalp:
-        a = gray(_sk('skin_young_african_male.jpg')); b = gray(_sk('skin_young_african_male_bare.jpg')); m = np.clip((blur(b, 2) - blur(a, 2)) / .07, 0, 1); m[:, :1250] = 0; m = np.clip(m * (.55 + .75 * st) * scalp, 0, 1)[..., None]; i = i * (1 - m) + hc * (.5 + .9 * st[..., None]) * m
+        a = gray(_sk('skin_young_african_male.jpg')); b = gray(_sk('skin_young_african_male_bare.jpg')); m = np.clip((blur(b, 2) - blur(a, 2)) / .07, 0, 1); m[:, :1250] = 0; m *= field('nape'); full = mh.sst(.70, .98, blur(m, 5)) * mh.sst(.55, .65, scalp); m = np.maximum(np.clip(m * (.55 + .75 * st) * scalp, 0, 1), full)[..., None]; i = i * (1 - m) + hc * (.5 + .9 * st[..., None] * (1 - full[..., None] * .6)) * m # stubble at the edge, solid where hair lies over it
     for k, n in ((beard, 'beard'), (mous, 'mous')):
         if k: m = np.clip(field(n) * k * (.35 + .9 * st), 0, .92)[..., None]; i = i * (1 - m) + hc * (.6 + .6 * st[..., None]) * m
     return np.clip(srgb(i), 0, 1).astype(np.float32)

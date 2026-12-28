@@ -13,7 +13,7 @@ def rdn(f): return paint.rd(f, S2)[..., :3] if f else None
 def uvm(m, s=S2): return paint.uvmap(m.UV, np.zeros((len(m.F), 3, 1)), s, s)[1]
 def arm(B, V): return np.where(V[:, 0] > 0, B.along(V, 'upperarm_l', 'lowerarm_l'), B.along(V, 'upperarm_r', 'lowerarm_r')), np.abs(V[:, 0]) > abs(B.J['upperarm_l'][0]) * .93
 def leg(B, V): return np.where(V[:, 0] > 0, B.along(V, 'thigh_l', 'calf_l'), B.along(V, 'thigh_r', 'calf_r'))
-def hatw(B, id='fedora01', straw=True): o = CATS['hats'][id]; m = B.wear(o['file'], 'hat', PART['hat'], hide=False); m.alb = neutral(rdn(o['material']['diffuse']), uvm(m), .35); m.tint = True; m.nor = rdn(o['material'].get('normal')); return m
+def hatw(B, id='fedora01', straw=True): o = CATS['hats'][id]; m = B.wear(o['file'], 'hat', PART['hat'], hide=False); m.alb = neutral(rdn(o['material']['diffuse']), uvm(m), .35); m.tint = True; m.nor = rdn(o['material'].get('normal')); m.keep = len(m.F) < 2600; return m
 def garment(B, oid, sel, ylo=-99, yhi=99, part='top'): # sel(mean y of component, faces) -> bool
     o = OUT[oid]; p = mh.Proxy(o['file']); m = B.wear(o['file'], hide=False, part=PART[part]); c = m.comps(); k = np.array([sel(m.V[np.unique(m.F[c == i])], int((c == i).sum())) for i in range(c.max() + 1)]); h = p.hide; y = B.P[h][:, 1]; B.hide[h[(y > ylo) & (y < yhi)]] = True; q = m.sub(k[c]); mt = o['material']; q.src = mt; q.nor = rdn(mt.get('normal')); return q
 def shirt_tex(m, print_=None, scale=150, cols=None, decal=None, base=.5, seed=3, color=None):
@@ -109,16 +109,19 @@ def sandals(B):
 def acc(ms, alb=None, tint=True):
     for m in (ms if isinstance(ms, list) else [ms]): m.alb = alb if alb is not None else flat(.5, 128, 1, 0); m.tint = tint; m.nor = None
     return ms
-def shades(B, part='glass', style=0): # wraps the measured eye and ear positions
-    e = B.J['eye_l']; f = B.P[:13380]; br = f[(np.abs(f[:, 0]) < .06) & (np.abs(f[:, 1] - e[1]) < .12)][:, 2].max(); er = np.abs(f[(np.abs(f[:, 1] - e[1]) < .1) & (f[:, 2] < e[2] - .8) & (f[:, 2] > e[2] - 1.2)][:, 0]).max(); w, h = (.31, .215) if style == 0 else (.27, .25); out = []; z0 = br + .05
+def shades(B, part='glass', style=0): # sits on the bridge of the nose and the ears, both measured. 0: dark, straight top; 1: thin wire, rounder
+    e = B.J['eye_l']; f = B.P[:13380]; br = f[(np.abs(f[:, 0]) < .06) & (np.abs(f[:, 1] - e[1]) < .12)][:, 2].max(); er = np.abs(f[(np.abs(f[:, 1] - e[1]) < .1) & (f[:, 2] < e[2] - .8) & (f[:, 2] > e[2] - 1.2)][:, 0]).max(); w, h, rr = (.252, .188, .017) if style == 0 else (.232, .205, .009); out = []; z0 = br + .035
     for s in (1, -1):
-        cx = s * abs(e[0]) * 1.08; cy = e[1] - .02; se = lambda a, k: (np.sign(np.cos(a)) * abs(np.cos(a)) ** .7 * w * k, np.sign(np.sin(a)) * abs(np.sin(a)) ** .75 * h * k); wrap = lambda x: z0 - .10 * max(0, abs(x) - .12) ** 1.6 * 3.2
-        def lens(u, v): x, y = se(u * 6.2832, v); X = cx + x; return [X, cy + y - .02 * abs(x), wrap(X)]
-        def rim(u, v): x, y = se(u * 6.2832, 1 + .0); X = cx + x; a = v * 6.2832; return [X + np.cos(a) * .026 * np.sign(x or 1), cy + y - .02 * abs(x) + np.cos(a) * .026 * np.sign(y or 1), wrap(X) + np.sin(a) * .026]
-        out += [hair.grid(lens, 24, 3, PART['glass'], 'glass'), hair.grid(rim, 28, 6, PART['extra'], 'metal')]; x1 = cx + s * w; q = np.array([[x1, cy + .06, wrap(x1)], [s * er * .98, cy + .07, e[2] - .25], [s * er * 1.0, cy + .05, e[2] - .95], [s * er * .99, cy - .12, e[2] - 1.2]]); out.append(hair.tube(q, .022, 5, hair.bone('head'))); out[-1].part[:] = PART['extra']; out[-1].kind = 'metal'
-    out.append(hair.tube(np.array([[-.09, e[1] + .05, z0], [0, e[1] + .075, z0 + .03], [.09, e[1] + .05, z0]]), .022, 5, hair.bone('head'))); out[-1].part[:] = PART['extra']; out[-1].kind = 'metal'
+        cx = s * (w + .085); cy = e[1] - .035; wrap = lambda x: z0 - .10 * max(0, abs(x) - .10) ** 1.6 * 3.4
+        def se(a, k): c, n = np.cos(a), np.sin(a); y = np.sign(n) * abs(n) ** (.62 if style == 0 else .85) * h; x = np.sign(c) * abs(c) ** (.70 if style == 0 else .88) * w * (1 + (.09 if style == 0 else .05) * y / h); return x * k, y * k
+        def lens(u, v): x, y = se(u * 6.2832, v); X = cx + x; return [X, cy + y, wrap(X) + .012 * (1 - v * v)]
+        def rim(u, v): a = v * 6.2832; x, y = se(u * 6.2832, 1); n = np.array([x / w, y / h]); n /= np.linalg.norm(n) + 1e-9; X = cx + x + n[0] * np.cos(a) * rr; return [X, cy + y + n[1] * np.cos(a) * rr * (1.5 if style == 0 and y > 0 else 1), wrap(X) + np.sin(a) * rr]
+        out += [hair.grid(lens, 22, 2, PART['glass'], 'glass'), hair.grid(rim, 24, 4, PART['extra'], 'metal')]; x1 = cx + s * w * 1.05; q = np.array([[x1, cy + .09, wrap(x1)], [s * (er * .5 + abs(x1) * .5 + .02), cy + .10, e[2] - .10], [s * er * .985, cy + .10, e[2] - .45], [s * er * .985, cy + .08, e[2] - .86], [s * er * .97, cy - .10, e[2] - 1.06]]); out.append(hair.tube(q, max(rr * .8, .010), 4, hair.bone('head'))); out[-1].part[:] = PART['extra']; out[-1].kind = 'metal'
+    y = cy + (.055 if style == 0 else .08); out.append(hair.tube(np.array([[-.095, y, wrap(.095)], [0, y + .022, z0 + .022], [.095, y, wrap(.095)]]), rr * .9, 5, hair.bone('head'))); out[-1].part[:] = PART['extra']; out[-1].kind = 'metal'
     for m in out: m.MD = None
-    return acc([merge([m for m in out if m.kind == 'glass']), merge([m for m in out if m.kind == 'metal'])])
+    r = acc([merge([m for m in out if m.kind == 'glass']), merge([m for m in out if m.kind == 'metal'])])
+    for m in r: m.keep = True
+    return r
 def chain(B, m_=None, drop=1.0, r=.028, links=54): # necklace lying on the chest: walk a ring around the neck, snapped outwards
     n = B.J['neck_01']; f = B.P[:13380] if m_ is None else np.vstack([B.P[:13380][~B.hide[:13380]], m_.V]); pts = []; c0 = np.array([0, n[1] + .02, n[2] + .1])
     for i in range(links):
@@ -134,23 +137,37 @@ def hoops(B, r=.17):
 def watch(B, sd='l'):
     j = B.J['hand_' + sd]; e = B.J['lowerarm_' + sd]; ax = hair.norm(j - e); c = j - ax * .28; f = B.P[:13380]; q = f[np.linalg.norm(f - c, axis=1) < .75]; q = q[np.abs((q - c) @ ax) < .12]; a = hair.norm(np.cross(ax, [0, 1, .2])); b = np.cross(ax, a); c = q.mean(0); R = np.linalg.norm((q - c) - np.outer((q - c) @ ax, ax), axis=1); ra = np.abs((q - c) @ a).max() + .03; rb = np.abs((q - c) @ b).max() + .03; w = np.zeros(len(BONES)); w[BI['lowerarm_' + sd]] = 1
     band = hair.grid(lambda u, v: c + a * np.cos(u * 6.2832) * (ra + .02 * np.sin(v * np.pi)) + b * np.sin(u * 6.2832) * (rb + .02 * np.sin(v * np.pi)) + ax * (v - .5) * .20, 24, 3, PART['extra'], 'metal', w); up = max((a, -a, b, -b), key=lambda k: k @ np.array([0, 1, 0]) + k @ np.array([np.sign(j[0]), 0, 0]) * .8); rr = ra if abs(up @ a) > .5 else rb; o2 = np.cross(ax, up); face = hair.grid(lambda u, v: c + up * (rr + .05 * min(1, (1 - v) * 6)) + (ax * np.cos(u * 6.2832) + o2 * np.sin(u * 6.2832)) * .16 * v, 20, 6, PART['metal'], 'metal', w); return acc(merge([band, face]))
-def cap(B, kind='police', off=.17): # crown + band + visor; 'visor' has no crown
-    S = hair.Scalp(B); e = S.eye; line = lambda V: V[:, 1] - (e + .46 + (V[:, 2] - (S.c[2] + .6)) * .22); crown = hair.shell(B, lambda V: line(V) > 0, off, 10, 'hat', PART['hat']); V = crown.V; bot = V[:, 1].min(); 
-    if kind == 'police': t = mh.sst(e + .75, S.top + off, V[:, 1]); d = V - [0, 0, S.c[2]]; V[:, 0] *= 1 + .16 * t * (1 - .2 * t); V[:, 2] = S.c[2] + (V[:, 2] - S.c[2]) * (1 + .14 * t); V[:, 1] += .16 * t + .10 * t * mh.sst(0, 1.2, V[:, 2] - S.c[2])
-    if kind == 'captain':
-        t = mh.sst(e + .62, e + 1.15, V[:, 1]); d = V - [0, 0, S.c[2]]; V[:, 0] *= 1 + .20 * t; V[:, 2] = S.c[2] + (V[:, 2] - S.c[2]) * (1 + .16 * t); q = e + 1.02 + (V[:, 2] - S.c[2]) * .20; V[:, 1] = q - np.log1p(np.exp((q - V[:, 1]) * 14)) / 14
-    out = [crown]; rim = hair.Mesh(B.P, hair.T_, hair.U_, SWB, SHAPES).sub(np.abs(line(B.P[hair.T_].mean(1))) < .12); cen = np.array([0, 0, S.c[2] + .02]); q = rim.V[(np.abs(rim.V[:, 0]) < 1.1)]; rx = np.abs(q[:, 0]).max() + off * .9; rz = (q[:, 2] - cen[2]).max() + off * .75; rb = -(q[:, 2] - cen[2]).min() + off * .8; Y = lambda z: e + .46 + (z - (S.c[2] + .6)) * .22
-    def ring(u, r=0): a = u * 6.2832; z = cen[2] + np.cos(a) * ((rz if np.cos(a) > 0 else rb) + r); return np.array([np.sin(a) * (rx + r), Y(z), z])
-    out.append(hair.grid(lambda u, v: ring(u, .055) + [0, -.07 + v * .28, 0], 36, 2, PART['accent'] if kind in ('police', 'captain') else PART['hat'], 'hat')); L = {'plain': .62, 'visor': .78}.get(kind, .42)
-    def vis(u, v): a = (u - .5) * 2.3; p = ring(a / 6.2832, .0); d = np.array([np.sin(a) * .35, -.30 - .18 * abs(np.sin(a)) ** 2, np.cos(a) * 1.]); return p + d * L * v * np.cos(a * .62) + [0, .015 * np.sin(v * 3.1), 0]
-    out += [hair.grid(vis, 18, 5, PART['extra'] if kind in ('police', 'captain') else PART['hat'], 'hat')]; 
-    if kind == 'captain': # badge and braid
-        p0 = ring(0, .085) + [0, .10, 0]; out.append(hair.grid(lambda u, v: p0 + [np.sin(u * 6.2832) * .17 * v, np.cos(u * 6.2832) * .14 * v, .05 * (1 - v * v)], 16, 4, PART['metal'], 'hat'))
-        for h in (-.045, .0): out.append(hair.tube(np.array([ring(u, .075) + [0, h, 0] for u in np.linspace(-.19, .19, 15)]), .017, 5, hair.bone('head'))); out[-1].part[:] = PART['metal']
-    if kind == 'visor': out = out[1:]
-    for m in out: W = np.zeros((len(m.V), len(BONES))); W[:, BI['head']] = 1; m.SW = W; m.MD = None
-    return acc(merge(out))
-def under_hat(B, m): e = hair.Scalp(B); q = m.cut(e.eye + .52 + (m.V[:, 2] - (e.c[2] + .6)) * .22 - m.V[:, 1]); q.alb, q.nor, q.tint = m.alb, m.nor, m.tint; q.round, q.centre = m.round, m.centre; return q
+def cap(B, kind='plain', fat=0.): # fat: hair underneath. plain: six-panel cap; captain: peaked cap; visor: a peak and a band. Measured on the head, so nothing pokes through
+    S = hair.Scalp(B); e = S.eye; cz = S.c[2] + .02; Y = lambda z: e + .46 + (z - (S.c[2] + .6)) * .22; C = np.array([0, Y(cz), cz]); a = np.arange(72) / 72 * 2 * np.pi; reach = lambda D: hair.cast_(B, C, D, 'scalp')[0]
+    d = np.stack([np.sin(a), .22 * np.cos(a), np.cos(a)], 1); r = reach(hair.norm(d)) / np.linalg.norm(d, axis=1); f = np.fft.rfft(r); f[5:] = 0; r = np.maximum(np.fft.irfft(f, 72), r) + .035 + fat; R = lambda u: np.interp(u % 1, np.arange(73) / 72, np.append(r, r[0])); H = S.top - C[1]
+    def ring(u, k=1., dr=0., h=0.): q = R(u) * k + dr; z = cz + np.cos(u * 6.28318) * q; return np.array([np.sin(u * 6.28318) * q, Y(z) + h, z])
+    out = []; uni = kind == 'captain'; ink = lambda m, al, no=None, tint=True: (setattr(m, 'alb', al), setattr(m, 'nor', no), setattr(m, 'tint', tint), out.append(m))
+    if kind != 'visor':
+        if uni:
+            P = [(1, .040, .20), (1, .050, .30), (1, .125, .47), (1, .225, .63), (1, .255, .70), (1, .235, .745), (.93, .10, .785), (.62, 0, H + .04), (.30, 0, H + .07), (.0, 0, H + .08)]; T = np.linspace(0, 1, len(P)); at = lambda v: [np.interp(v, T, [p[k] for p in P]) for k in range(3)]
+            def crown(u, v): k, dr, h = at(v); p = ring(u, k, dr, 0); t = (p[2] - cz) / 1.1 * .5 + .5; return p + [0, h * (.90 + .26 * t) - (Y(p[2]) - C[1]) * mh.sst(.3, .8, h), 0]
+            m = hair.grid(crown, 40, 9, PART['hat'], 'hat')
+        else:
+            def crown(u, v): t = v * np.pi / 2; fr = .5 + .5 * np.cos(u * 6.28318); return ring(u, max(0, np.cos(t)) ** (.74 - .26 * fr ** 2), .0, 0) * [1, 0, 1] + [0, Y(ring(u)[2]) * np.cos(t) + C[1] * (1 - np.cos(t)) + (H + .10) * np.sin(t) ** .92, 0]
+            m = hair.grid(crown, 42, 9, PART['hat'], 'hat')
+        q = m.V - C; l = np.linalg.norm(q, axis=1); need = reach(q / np.maximum(l, 1e-6)[:, None]) + .055; m.V = C + q * np.maximum(1, need / np.maximum(l, 1e-6))[:, None]; h = np.full((256, 512), .5, np.float32); h += (paint.blur(np.random.default_rng(2).random((256, 512)).astype(np.float32), .8) - .5) * .25
+        if uni: cv2.line(h, (0, 112), (511, 112), 1.15, 7); cv2.line(h, (0, 122), (511, 122), .15, 3)
+        else:
+            for k in range(6):
+                x = int((k + 0) / 6 * 512) % 512
+                for xx in (x, x + 512): cv2.line(h, (xx, 0), (xx, 255), .05, 2); [cv2.line(h, (xx + s_, 0), (xx + s_, 255), .75, 1) for s_ in (-6, 6)]
+                c = (int((k + .5) / 6 * 512), 150 - 40); cv2.circle(h, c, 5, .8, -1); cv2.circle(h, c, 2, 0., -1)
+        h = h[::-1].copy(); al = np.clip(.735 + (paint.blur(h, 1) - .5) * .28, 0, 1); ink(m, np.repeat(al[..., None], 3, 2).astype(np.float32), paint.height_normal(paint.blur(h, .8), 3.)); hd = np.arange(len(B.P)) < 13380; B.hide[hd & (B.P[:, 1] > Y(B.P[:, 2]) + .20) & (B.P[:, 1] > e)] = True
+        if not uni: t = C + [0, H + .10, 0]; ink(hair.grid(lambda u, v: t + [np.sin(u * 6.28318) * .055 * np.sin(v * 1.5708), .03 * np.cos(v * 1.5708), np.cos(u * 6.28318) * .055 * np.sin(v * 1.5708)], 8, 2, PART['hat'], 'hat'), flat(.5, 64, 1, 0))
+    ink(hair.grid((lambda u, v: ring(u, 1, .052 + .012 * np.sin(v * np.pi), -.06 + v * .30)) if uni else (lambda u, v: ring(u, 1, .012 + .010 * np.sin(v * np.pi), -.07 + v * (.34 if kind == 'visor' else .13))), 40, 2, PART['accent' if uni else 'hat'], 'hat'), flat(.5, 128, 1, .02)); L = {'plain': .66, 'visor': .76}.get(kind, .44)
+    def vis(u, v): t = (u - .5) * (2.15 if not uni else 2.3); p = ring(t / 6.28318, 1, .012 if not uni else .03, -.045); w = np.cos(t / (1.10 if not uni else 1.18) * 1.5708) ** (.50 if not uni else .60); k = np.array([np.sin(t) * .30, (-.20 if not uni else -.48) - .30 * np.sin(t) ** 2, np.cos(t)]); return p + k * L * v * w - [0, .10 * v * v * w * np.sin(t) ** 2 * (not uni), 0]
+    ink(hair.grid(vis, 20, 5, PART['extra' if uni else 'hat'], 'hat'), flat(.5, 128, 1, 0)); ink(hair.grid(lambda u, v: vis(u, v) - [0, .022, 0], 20, 3, PART['extra' if uni else 'hat'], 'hat'), flat(.36, 64, 1, 0))
+    if uni: # star badge and braid
+        p0 = ring(0, 1, .14, .37); n = hair.norm(np.array([0, -.30, 1.])); up = hair.norm(np.array([0, 1., .30])); ink(hair.grid(lambda u, v: p0 + (np.array([1., 0, 0]) * np.sin(u * 6.28318) + up * np.cos(u * 6.28318)) * .155 * v * (1 if round(u * 16) % 2 == 0 or v < .6 else .74) + n * .045 * (1 - v * v), 16, 3, PART['metal'], 'hat'), flat(.5, 64, 1, 0))
+        for h in (-.040, .0): t = hair.tube(np.array([ring(u, 1, .075, h) for u in np.linspace(-.19, .19, 15)]), .016, 5, hair.bone('head')); t.part[:] = PART['metal']; ink(t, flat(.5, 64, 1, 0))
+    for m in out: W = np.zeros((len(m.V), len(BONES))); W[:, BI['head']] = 1; m.SW = W; m.MD = None; m.keep = True
+    return out
+def under_hat(B, m, brim=False): e = hair.Scalp(B); q = m.cut(e.eye + (.40 if brim else .52 + (m.V[:, 2] - (e.c[2] + .6)) * .22) - m.V[:, 1]); q.alb, q.nor, q.tint = m.alb, m.nor, m.tint; q.round, q.centre = m.round, m.centre; return q
 def library_hair(B, id): o = CATS['hair'][id]; m = B.wear(o['file'], 'hair', PART['hair'], hide=False); im = paint.rd(o['material']['diffuse']); dy = o['material'].get('dye'); d = cv2.resize(paint.rd(dy)[..., :3], im.shape[1::-1]) if dy else im; a = im[..., 3:] if im.shape[2] == 4 else np.ones(im.shape[:2] + (1,), np.float32); mk = a[..., 0] > .5; g = neutral(d[..., :3], mk if mk.any() else None, .9); g = paint.grow(g, mk, 24) if mk.any() and not mk.all() else g; m.alb = np.dstack([g, a]).astype(np.float32); m.tint = True; n = o['material'].get('normal'); m.nor = cv2.resize(rdn(n), m.alb.shape[1::-1]) if n else None; m.round = .35; m.centre = hair.Scalp(B).c; return m
 def face_bits(B, brow='eyebrow004', lash='eyelashes01', teeth=1):
     out = []
