@@ -28,7 +28,10 @@ export const DUO = F({
     till: 'Nobody needs to be a hero. It’s a snack shop.|I’ve got the till. You keep them busy.',
     out: 'That’s all of it. Go, go, go!|Got it. Where did we park?',
     film: 'Smile. Somebody’s filming us.|We’re on camera. Do I look okay?',
-    fame: 'Hey. We’re famous!|They know us. I kind of like it.'
+    fame: 'Hey. We’re famous!|They know us. I kind of like it.',
+    law: 'Be cool. Be cool. Be cool.|Hands on the wheel. Smile a little.',
+    lawok: 'I can’t believe that worked.|We should be polite more often.',
+    lawno: 'So that’s a no on the bribe.|I told you. Smile less.'
   },
   wren: {
     ring: 'Cal. Get over here.|Cal? I need a second pair of hands.|You awake? Come find me.',
@@ -56,7 +59,10 @@ export const DUO = F({
     till: 'Watch the door. I’ve got the till.|Thank you for your patience, everybody.',
     out: 'Done. Door. Now.|That’s everything. Walk. Okay, run.',
     film: 'Great. We’re on somebody’s phone again.|Somebody’s filming. Wave or drive?',
-    fame: 'They recognize us. That’s not good.|Famous. Exactly what we didn’t need.'
+    fame: 'They recognize us. That’s not good.|Famous. Exactly what we didn’t need.',
+    law: 'Don’t say anything weird.|Act normal. More normal than that.',
+    lawok: 'I hate that that worked.|Never tell anybody how easy that was.',
+    lawno: 'Great. Really great.|Next time, I do the talking.'
   }
 });
 export const TALK = [
