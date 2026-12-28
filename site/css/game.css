@@ -111,4 +111,4 @@ body:not(.touch).pair #msg{top:calc(var(--st) + 250px)}@media(min-width:900px){b
 /* the selfie: what the phone sees, the rest of the screen steps back */
 #self{position:fixed;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none}#self i{height:min(94vh,calc(94vw * 16 / 9));height:min(94dvh,calc(94vw * 16 / 9));aspect-ratio:9/16;border-radius:26px;box-shadow:0 0 0 3px #fff,0 0 0 100vmax #0b0c0fd0}#self::after{content:"";position:absolute;inset:0;background:#fff;opacity:0}#self.snap::after{animation:snapf .6s ease-out}@keyframes snapf{0%{opacity:.95}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.clip{animation:none!important}#ping.in,#self.snap::after{animation:none}}
-#wheel.ask.two button{width:calc(50% - 4px);text-align:center}.cine #wheel.ask.two{top:auto;bottom:max(17vh,84px);transform:translateX(-50%)}
+#wheel.ask.two button{width:calc(50% - 4px);text-align:center}.cine #wheel.ask.two{top:auto;bottom:max(14vh,64px);transform:translateX(-50%)}@media(max-height:480px){#wheel.ask.two{width:min(700px,94vw)}#wheel.ask.two button{width:calc(25% - 6px);padding-left:6px;padding-right:6px}}
