@@ -26,7 +26,9 @@
     "sound": "node tools/sound.mjs",
     "sounds": "cd gen/sound && python3 pack.py",
     "inputs": "node tools/inputs.mjs",
-    "venice": "node tools/venice.mjs 40"
+    "venice": "node tools/venice.mjs 40",
+    "leads": "node tools/leads.mjs",
+    "portraits": "node tools/portraits.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

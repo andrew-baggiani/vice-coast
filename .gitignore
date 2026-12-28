@@ -4,3 +4,4 @@ __pycache__/
 cars.log
 people.json
 gen/scan/out/
+gen/rodin/work/

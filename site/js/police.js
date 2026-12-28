@@ -1,14 +1,14 @@
 // Police: who saw what, where they think you are, how they hunt and box you in, and how you shake them off.
 // Roadblocks, spike strips, the helicopter and respray garages are in chase.js.
 import { THREE, clamp, wrap } from './core.js';
-import { G, on, emit } from './state.js';
+import { G, on, emit } from './state.js'; import { lead } from './lead.js';
 import { RX, RZ, NX, NZ, J0, P, rayBlock } from './world.js';
 import { Car } from './vehicles.js';
 import { steerTo, streetPath, VN } from './ai.js';
 import { lightbar, policeDecals } from './automodels.js';
 import { Audio } from './audio.js';
 const R = Math.random, V = new THREE.Vector3(), BUSY = { fly: 1, down: 1, fuse: 1, act: 1, ride: 1, swim: 1, cower: 1, pop: 1 };
-export const lookKey = () => { const l = G.player.hero.look; return [l.print, l.pants, l.tee, l.hair, l.shades ? 1 : 0].join(); };
+export const lookKey = () => { const l = G.player.hero.look; return [lead.key, l.print, l.pants, l.tee, l.hair, l.shades ? 1 : 0].join(); };
 
 export class Police {
   constructor() {
