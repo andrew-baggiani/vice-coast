@@ -17,6 +17,8 @@
 | `npm run law` | Traffic stops, 19 checks: what the patrols notice, pulling over, all four answers, a stolen car, driving off, blowing something up in the middle of it, your partner beside you, a job starting. `TOWN=venice` for the other town. |
 | `npm run leads` | Half a minute with Miko, Cal and Wren: the choice on the title screen, outfits, standing, driving, holding guns, blinking, a job that borrows Miko, blowing up, saving, no connection |
 | `npm run gait` | How you walk: feet that stay where they are put down, knees, stopping, turning round, kerbs, passing somebody. `WHO=wren npm run gait` for her. |
+| `npm run falls` | Bodies: hit by a car, knocked out, thrown by a blast, against a wall; ducking, dodging, limping, killing time. `TOWN=venice` for the other town. |
+| `npm run meet` | What people do with each other: handshakes with you and among themselves, high fives, couples hand in hand, taking a seat. |
 | `npm run crowd` | The crowd between drawn and real: busy streets, nobody jumps when they become real, aiming and explosions reach people far off, shots scare them. `TOWN=venice` for the other town. |
 | `npm run guests` | The people from the library: everybody loads, has a voice, a job and hands that close. Needs their files (see "People from a library"). |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
@@ -26,6 +28,8 @@
 | `npm run soak` | Seven minutes of random play in 12 districts. Fails on script errors, NaN or leaks. |
 | `npm run shots`, `npm run bench` | Pictures to look at; handling and crash numbers. |
 | `npm run people` / `cars` / `fx` / `voices` | Rebuild characters, vehicles, explosion sheets, recorded lines. |
+
+**If something trips, the game goes on.** Every part of a frame runs in a net (`part()` in `state.js`, the list `PARTS` in `main.js`): an error in one leaves the others running and is reported once, and a car or person that keeps tripping is taken out. `G.step(dt)` in the tests has no net, so mistakes still show.
 
 In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel(x, z)` moves the player, `G.quick = 1` skips scenes, `G.hold = 1` stops the normal loop.
 
@@ -146,6 +150,11 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - **Weight.** You have momentum (`carry()` in `player.js`): it takes a moment to get going and to stop, a full turn at a run is a pivot, and the trunk leans with it. `vault()` in `gen/mocap/loops.py` makes walks go over a nearly straight standing leg; the studio recordings had bent knees that looked like sneaking.
 - **Everybody has a manner.** `WAY` in `humans.js` gives each character a walk, a pace and how much they sway, swagger, stoop or hold their arms; `wayOf()` varies it a little per person. New person: add a line there.
 - **Round each other.** `way()` in `ai.js` looks ahead, picks a side early and turns the shoulder in when it gets narrow. Turning is limited everywhere: never set `p.h` on somebody the player can see, give them a direction (`th`) and let them turn.
+- **Falling (`rag.js`).** Nobody plays a falling clip any more. `new Rag(body, velocity, { spin, at })` turns the pose somebody is in, with the speed every limb has, into 21 points held together by sticks and joint limits; `step(dt)` lets it fall, slide off cars and stop at walls, `pose()` turns it back into a pose. `rise()` gets up from exactly the way it lies: `getup` or `rise` from the back, `getupF` from the front, the body moving along the ground the way the recording did. Who falls: `Ped` in states `fly`, `down` and `ko` within 46 m (at most 12 at once, 7 on phones; further away the old tumble), and you. `WALLS.n` counts them and must come back to 0.
+- **From one pose into another:** `from(R, a, seconds)` in `motion.js` before you change state. The next movement then starts from the way they are now. Sitting down and rising use it, with `gl_` on a Ped for the way between the seat and their feet.
+- **Fright (`ai.js`).** `G.crowd.heard(x, z)` is a shot or a bang: people close by run, others further off `startle()`: duck, look round, then run, film or go on, each as they are. For half a minute nobody strolls into that street (`hot()`). Running away is `run(direction, seconds, speed)`. A car coming at somebody makes them leap aside; stop for somebody and they thank you, stop only just and they tell you off. Whoever was hit by a car limps (`a.limp`), and so do you with little health left.
+- **With each other (`meet.js`, `G.meet`).** `shake(p, q)` and `five(p, q)` work between any two bodies, you included: both sides are recordings of two people, and `a.hold` leads the two hands to one point. You shake hands by greeting somebody who likes you. Walkers who come towards each other sometimes stop, shake hands and talk, or slap hands in passing. Two people with the same `two` walk side by side (`G.crowd.beside`), and three in five pairs hold hands.
+- **What they carry (`carry.js`, `G.carry`).** Cups, bags, ice cream, surfboards, umbrellas in the rain (the far crowd's are one instanced mesh). The same person has the same thing every time. Frightened people drop it. New thing: a shape in `KIND`, a hand and a place in `HOW`, a share in `pick()`.
 - Hands and feet reach for things with `reach()` in `motion.js`: `wheelGrip(S)` puts hands on a steering wheel, `seatAt(S)` says where a driver sits. Set `hip`, `fig`, `seat` and `dash` in `CARS` for a new car.
 - To replace one with a Blender model you need the same bones and the same packed format. `bake.pack()` is the writer, `humans.js` the reader.
 

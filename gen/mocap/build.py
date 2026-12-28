@@ -39,6 +39,14 @@ put('talkA', loop('19_08', 5.6, lo=9.2, hi=16.95)); put('talkB', loop('19_08', 5
 put('dare', act('18_10', .95, 2.95, look=.7), loop=0); put('fuss', act('19_10', .35, 2.3, look=.7), loop=0); put('shoo', act('18_10', 4.55, 5.35, mir=1), loop=0); put('shrug', act('141_21', .5, 1.45, rate=.6, look=.8, pitch=-4), loop=0); put('calm', act('19_08', 15.25, 16.9, palm=75, rate=.85, look=.8), loop=0)
 put('scared', loop('79_73', 3.2, lo=2., hi=5.6, blend=.35)); put('cower', loop('77_09', 1.3, lo=5.15, hi=7., blend=.3, back=0, k=1)); put('laugh', act('80_44', .7, 4.45, fps=16), loop=0); put('laugh2', act('79_70', .75, 5.3, fps=16), loop=0)
 put('bump', act('22_12', .08, 1.45, fps=24, look=.7, pitch=-10), loop=0); put('guard', loop('14_01', .95, lo=35.8, hi=37.15, blend=.2, fps=20, back=0, k=1)); put('knock', act('90_18', .42, 1.75, fps=24, stay=0, face=.05), loop=0); put('getup', act('140_08', 1.3, 5.5, fps=18, face=1., yaw=12), loop=0) # the game moves the body the .7 m forward that getting up takes
+put('getupF', act('140_01', .95, 5.0, fps=18, face=1., yaw=0), loop=0) # from lying on the front
+# ---- killing time: a hand over the eyes to see who is coming, a good stretch, a hand on the hip, weight from one leg to the other
+put('peer', act('40_10', 18.35, 21.9, fps=16, look=.8, face=.2), loop=0); put('stretch', act('113_23', .35, 7.3, fps=14, who='wren', look=.8), loop=0); put('wait', loop('40_10', 4.4, lo=38.6, hi=44., blend=.7)); put('shift', loop('139_02', 5.6, lo=.3, hi=7.7, blend=.9)); put('wait2', loop('40_11', 5., lo=28.8, hi=35.8, blend=.7))
+# ---- a bang close by: down with the head, hands to the ears, and slowly up again
+for k in ('dodge', 'dodgeL'): D.pop(k, None)
+put('duck', act('77_09', 1.9, 4.2, fps=22, look=.5), loop=0);
+# ---- two people who meet: both sides of a handshake and of a high five in passing. Only the upper body is used; the hands are led together by meet.js
+put('shakeA', bend(act('18_01', .1, 2.2, fps=20, look=.8), {'spine_01': (4, 0, 0)}), loop=0); put('shakeB', bend(act('19_01', .1, 2.2, fps=20, look=.8), {'spine_01': (8, 0, 0), 'neck_01': (-4, 0, 0)}), loop=0); put('fiveA', act('20_11', .5, 1.7, fps=24, look=.8), loop=0); put('fiveB', act('21_11', .45, 1.65, fps=24, look=.8), loop=0)
 # ---- the beach: dancing, yoga, throwing. A dance is the stretch whose end fits its beginning best, melted together; it stays on its spot and ends facing the way it began
 def groove(n, a, b, d, blend=.5, hz=7, fps=15, look=None, pitch=-2., mir=0, face=0, first=0, **o): # first: it faces the way it starts, not the way it faces on average
     t = Take(n, a=a, b=b, travel=0, hz=hz, **o); Q = cont(m2q(t.L)); W = q2m(Q[:, 0]); yw = np.unwrap(np.arctan2(W[:, 0, 2], W[:, 2, 2])); N = t.n; bl = int(blend / t.dt); lo = int(d / t.dt); N0 = Q.copy(); N0[:, 0] = m2q(aa([0, 1, 0], -yw) @ W); best = None; S = [0, bl // 2, bl]
