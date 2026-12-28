@@ -3,7 +3,7 @@
 const F = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.split('|')]));
 export const SAYS = F({
   fight: 'one punch and good night|came out for a coffee, stayed for this|he said “make me”. so they did|nobody helped. we were all filming|left hook, right outside {z}|he walked in like a boss and left like a rug',
-  boom: 'he was fine and then he was confetti|there is stuffing on my sandwich|do NOT stand near this person|heard a pop, looked up, found a sandal|{z} is usually so quiet|is he okay?? (he is not)',
+  boom: 'that was not a car backfiring|everybody down at {z}. me too. the floor is cold|do NOT stand near this person|I came here for tacos|{z} is usually so quiet|somebody call somebody',
   jump: 'I thought it was a plane|they did not even slow down|landed it. LANDED IT|who needs a bridge|gravity called in sick at {z}|my car can’t even do speed bumps',
   crash: 'parallel parking is hard ok|found a parking spot. it was a wall|airbags: yes. brakes: no|the car is now a smaller car|heard it from inside the shower|that is NOT what the pole is for',
   sand: 'excuse me this is a BEACH|they drove over my sandcastle. it had a moat|beach parking is getting out of hand|the crabs are unionizing over this|new lifeguard just dropped. runs on gas',
@@ -20,7 +20,7 @@ export const SAYS = F({
 export const BACK = F({
   any: 'first|this is my commute|who is filming and why so shaky|I live on that corner|link to the shirt?|not all heroes wear seat belts|my aunt was there. she is fine. she is thrilled|this is why I moved here|this is why I moved away|fake. you can see the strings|can confirm, I was the palm tree|the pelican saw everything|10/10 would watch again from further away|somebody check on the seagull|vertical video. finally, a professional|when is part two|I have watched this forty times and I have a job|respectfully: what|my dog barked at this|my lawyer says I was never here|zoom in on the guy with the ice cream',
   fight: 'terrible form. great result|that was my dentist|he had it coming since the parking thing|I felt that in my chair',
-  boom: 'is that STUFFING|I found his hat in my pool|my dog brought home a sleeve|where did the rest of him go|so that’s what was on my balcony',
+  boom: 'I was two tables away|the tacos survived|where are the police when you film|that’s my corner. was my corner|I thought it was fireworks',
   jump: 'judges say 9.4|the landing gear is hopes and dreams|I was under that. hello|physics teacher here: no',
   crash: 'that will buff out|have they tried turning the wheel|the wall started it|I have that car. had',
   sand: 'my towel was THERE|lifeguard here: no|sand in the engine is forever|tide took my car once. karma',

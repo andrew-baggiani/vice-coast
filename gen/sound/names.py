@@ -23,6 +23,7 @@ N = {'short sounds': 'smg hit_stone hit_metal dry pump draw slime squeak gum_sti
  'set P': 'talk_m talk_m talk_f talk_f hi_m hi_f hey_m hey_f scream_f scream_m caralarm arcade gameover tree_fall can cone bikebell start_moto',
  'set Q': 'can can can shift rim swish buzz coins cash crash_light crash_light bush tree_fall hit_stone slime slime melon foot_slide drink',
  'set R': 'scrape scrape skid_dirt shop',
+ 'set S': 'rifle rifle hitbody hitbody pin clink gundrop gundrop shellin stick launcher boom magreload bodyfall',
  'set I': 'skid skid_dirt spray_road scrape fire siren_wail siren_yelp alarm magnet_hum afterburner propeller tyres windrush spray_boat shop'}
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__)); o = here + '/list.json'; L = json.load(open(o)) if os.path.exists(o) else {}
@@ -30,7 +31,7 @@ if __name__ == '__main__':
         s = open(f).read(); d = json.loads(s[s.index('{'):])
         for q in d.get('nodes', []) + d.get('created_nodes', []):
             if not q.get('asset') or not q['asset'].get('inline_array'): continue
-            k = q['label'].split(' - ')[-1]
+            k = q['label'].split(' - ')[-1].split(' (')[0]
             if k not in N: print('no names for', q['label']); continue
             it = [x['inline_text'] for x in q['asset']['inline_array']]; nm = N[k].split(); assert len(it) == len(nm), (k, len(it), len(nm))
             for n, p in zip(nm, it): L[p] = [n, k.split()[-1] if k.startswith('set') else k.split()[0]]

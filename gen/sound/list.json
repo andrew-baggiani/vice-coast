@@ -1798,5 +1798,61 @@
 "Quiet store interior, ventilation fan and air conditioning, realistic recording": [
 "shop",
 "R"
+],
+"Assault rifle firing one single shot outdoors, sharp loud crack with a short echo, realistic recording": [
+"rifle",
+"S"
+],
+"5.56 rifle, one shot, close, dry, hard crack, realistic recording": [
+"rifle",
+"S"
+],
+"Bullet hitting a body through clothes, one dull thud, realistic foley": [
+"hitbody",
+"S"
+],
+"Punching a heavy sandbag once, short dull thud, realistic foley": [
+"hitbody",
+"S"
+],
+"Hand grenade pin pulled and lever springing off, metallic ping, realistic foley": [
+"pin",
+"S"
+],
+"Metal grenade bouncing on concrete, two short heavy metallic clunks, realistic recording": [
+"clink",
+"S"
+],
+"Heavy pistol dropped on asphalt, metal and plastic clatter, realistic recording": [
+"gundrop",
+"S"
+],
+"Rifle falling onto the ground, metallic clatter, realistic recording": [
+"gundrop",
+"S"
+],
+"Shotgun shell pushed into a magazine tube, one click, realistic foley": [
+"shellin",
+"S"
+],
+"Strong magnet snapping onto a steel plate, one clack, realistic foley": [
+"stick",
+"S"
+],
+"Rocket launcher fired, loud whoosh and blast, realistic recording": [
+"launcher",
+"S"
+],
+"Hand grenade exploding outdoors, sharp loud bang with falling dirt, realistic recording": [
+"boom",
+"S"
+],
+"Assault rifle magazine taken out and a new one slapped in, bolt released, realistic recording": [
+"magreload",
+"S"
+],
+"Person collapsing onto pavement, body and clothes, one soft heavy fall, realistic foley": [
+"bodyfall",
+"S"
 ]
 }

@@ -2,7 +2,7 @@
 
 An original third-person cartoon crime game that runs in a web browser, on a phone or a PC. No install, no build step. Just HTML, CSS and JavaScript on three.js.
 
-You play Miko, who lost a yacht and now works for everybody. Or be **Cal** or **Wren**: pick a face on the title screen, or change over any time under Menu, Style. The city has a beach, a skyline, an Old Town, a port, a swamp with alligators, an airport and a pier with a coaster. One hit from anything makes a person explode into goo and stuffing. There is no blood.
+You play Miko, who lost a yacht and now works for everybody. Or be **Cal** or **Wren**: pick a face on the title screen, or change over any time under Menu, Style. The city has a beach, a skyline, an Old Town, a port, a swamp with alligators, an airport and a pier with a coaster. One hit is enough: whoever is shot drops the way a body does, and stays down. There is no blood.
 
 There is a second place to go: **Venice, Florida**, with its real streets, shoreline, waterway and drawbridges. Pick it on the title screen or on the Map page.
 
@@ -13,7 +13,7 @@ npm run dev
 ```
 Open http://localhost:5173 in Chrome. Any static file server pointed at `site/` works too.
 
-**Keyboard:** WASD and mouse, Shift sprint, Space jump (again in the air for spring boots, hold to glide), F enter or leave a car, E interact, left click shoot, right click lock on, 1 to 7 weapons and gadgets. In a car: Shift nitro, Space drift, C hop. In a helicopter: Space up, Shift down. Everything else is in Settings.
+**Keyboard:** WASD and mouse, Shift sprint, Space jump (in a long fall it opens the parachute), F enter or leave a car, E interact, left click shoot, right click lock on, 1 to 7 weapons. In a car: Shift nitro, Space drift, C hop. In a helicopter: Space up, Shift down. Everything else is in Settings.
 On the water: Shift nitro, C hop, E to jump across to a boat beside you. **Phone:** one thumb is enough. The left stick walks, sprints at the edge, and in a car it steers, drives and brakes. The right thumb looks, shoots, and has nitro, drift and hop. Tap a person to shoot them.
 
 ## What is in it
@@ -22,9 +22,9 @@ On the water: Shift nitro, C hop, E to jump across to a boat beside you. **Phone
 - Venice, Florida, 3.6 by 4.8 km from the real street map: beach, fishing pier, main street, airport, more than 6,000 doors that open. Three drawbridges stop the traffic for tall boats and can be jumped. Boats run up and down the waterway: race past them, or pull alongside, jump across and take one. Five kinds of boat, from a jet ski to a 42-foot yacht. Forty fossil shark teeth along the waterline
 - Three people to play as, with real eyes that blink and look around, and their own clothes to choose. The voiced jobs are Miko's, so he steps in for those and hands back afterwards
 - Street events every minute or so: a cash van to crack open, a race, a robber who needs a driver, a purse thief
-- People you can talk to, insult, rob or hold up
+- People you can talk to, shake hands with, insult, rob or hold up. They walk in pairs, carry things, sit down, lean on walls, and fall, stumble and run the way people do
 - Police that rely on witnesses, search where they last saw you, box you in, and use roadblocks, spike strips and a helicopter. Lose them by hiding, changing clothes, swapping cars or driving into a garage for a respray
-- A magnet that picks up cars and people and throws them, sticky gum bombs, spring boots, and an umbrella to glide on
+- A pistol, SMG, pump shotgun, rifle and rocket launcher that look and handle like real ones, hand grenades, remote charges that stick to what you put them on, and a parachute
 - Two helicopters to fly, and to jump out of
 - Nitro, drift boosts, car hops, flips and near misses that build a mayhem combo
 - Eight vehicles with sprung wheels, gears, burnouts, doors that swing and bodywork that crumples, plus carjacking and a driver's seat view with working dials

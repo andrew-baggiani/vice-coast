@@ -94,7 +94,7 @@ export class Police {
       if (d > 260) { drop(); continue; } if ((c.eT = (c.eT || 0) - dt) < 0) { c.eT = .1 + R() * .1; c.los = this.sees(c.x, c.y + 1.3, c.z, r); } if (c.los) see = 1; if (c.los || d < 9) close = Math.min(close, d); this.hunt(c, i, d, dt); Audio.siren(d, c);
     }
     if (h > 0) { for (const f of G.foes) if (f.team == 'cop' && f.on && f.los && !f.gone && G.dist(f.x, f.z) < r + 6) { see = 1; break; } if (G.chase?.eye(r)) see = 1; } this.memory(see, dt);
-    if (h > 0) { const slow = p.car ? p.car.speed < 1.3 && !p.car.S.heli : p.v < 5.2, T = p.car ? 7 : 4.6; this.bust = close < (p.car ? 5.5 : 4.2) && slow && !(G.mag?.q) ? this.bust + dt : Math.max(0, this.bust - dt * 1.5); G.ui.bust(this.bust / T); if (this.bust > T) { this.bust = 0; emit('busted'); } } else if (this.bust || !this.b0) { this.b0 = 1; this.bust = 0; G.ui.bust(0); }
+    if (h > 0) { const slow = p.car ? p.car.speed < 1.3 && !p.car.S.heli : p.v < 5.2, T = p.car ? 7 : 4.6; this.bust = close < (p.car ? 5.5 : 4.2) && slow ? this.bust + dt : Math.max(0, this.bust - dt * 1.5); G.ui.bust(this.bust / T); if (this.bust > T) { this.bust = 0; emit('busted'); } } else if (this.bust || !this.b0) { this.b0 = 1; this.bust = 0; G.ui.bust(0); }
   }
   draw(g, p, z) { // on the minimap: the search area, and which way each unit is looking
     if (G.heat <= 0) return; const k = this.known; if (k && this.eye <= 0) { g.beginPath(); g.arc(k.x - p.x, k.z - p.z, this.rad, 0, 7); g.fillStyle = 'rgba(255,74,74,.22)'; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = 'rgba(255,120,120,.9)'; g.stroke(); }

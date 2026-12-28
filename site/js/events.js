@@ -16,17 +16,17 @@ export class Events {
     this.bagStep(dt); this.arrow(); const e = this.cur; if (e) { e.t += dt; if (G.mission) return this.stop(); e.step(dt, e); return; } if (!this.free() || (this.next -= dt) > 0) return;
     const L = (G.player.car ? ['race', 'van', 'getaway', 'van'] : ['thief', 'van', 'thief']).filter(k => k != this.last); for (let i = 0; i < 4; i++) if (this.begin(pick(L))) return; this.next = 6;
   }
-  // ---- cash van: wreck it, blow it open or shake it with the magnet, then grab what falls out
+  // ---- cash van: wreck it or blow it open, then grab what falls out
   van() {
-    const c = G.traffic.spawn(0, 'manatee', '#2b7a55'); if (!c) return null; sideSign(c.m, 'COASTAL CASH', '#123c2a', '#f2c230'); c.hp = 150; c.van = 1; let left = 12, open = 0, sh = 0; const drop = (n, k) => { for (let i = 0; i < n && left > 0; i++, left--) this.toss(c.x + (R() - .5) * 1.5, c.y + 1.2, c.z + (R() - .5) * 1.5, k); };
-    this.text('Cash van nearby', 'Wreck it, blow it up, or shake it with the magnet'); return { off() { if (!c.dead) { c.van = 0; if (c.hp > 100) c.hp = 100; } }, step: (dt, e) => {
-      if (c.held && left > 0 && (sh -= dt) < 0) { sh = .3; drop(1, 3); if (!open) { open = 1; e.o = G.t; G.police.crime(1.3, 'Cash van robbed', 1); } } if (!open && (c.blown || c.hp < 70) || c.blown && left > 0) { if (!open) G.police.crime(1.3, 'Cash van robbed', 1); open = 1; e.o = G.t; drop(12, 7); G.ui.toast('It’s raining money', 'Grab it!'); G.buzz?.(50); }
+    const c = G.traffic.spawn(0, 'manatee', '#2b7a55'); if (!c) return null; sideSign(c.m, 'COASTAL CASH', '#123c2a', '#f2c230'); c.hp = 150; c.van = 1; let left = 12, open = 0; const drop = (n, k) => { for (let i = 0; i < n && left > 0; i++, left--) this.toss(c.x + (R() - .5) * 1.5, c.y + 1.2, c.z + (R() - .5) * 1.5, k); };
+    this.text('Cash van nearby', 'Wreck it or blow it open'); return { off() { if (!c.dead) { c.van = 0; if (c.hp > 100) c.hp = 100; } }, step: (dt, e) => {
+      if (!open && (c.blown || c.hp < 70) || c.blown && left > 0) { if (!open) G.police.crime(1.3, 'Cash van robbed', 1); open = 1; e.o = G.t; drop(12, 7); G.ui.toast('It’s raining money', 'Grab it!'); G.buzz?.(50); }
       if (c.hp < 148 && c.ai && !c.fled) { c.fled = 1; c.ai.scared = 60; c.ai.max = 17; } this.pts = open ? this.bags.map(b => ({ x: b.x, z: b.z, col: '#8dffb5' })) : [{ x: c.x, z: c.z, col: '#8dffb5' }]; if (open) { this.text('Cash van', `${this.bags.length + left} bags left`); if (!this.bags.length && (left <= 0 || c.dead) || G.t - e.o > 48) { this.stop(0, 'Van’s empty', ''); G.stats.events = (G.stats.events || 0) + 1; } } else if (c.dead || G.dist(c.x, c.z) > 330 || e.t > 150) this.stop(); } };
   }
   toss(x, y, z, k) { const m = bag(), a = R() * 6.28; G.scene.add(m); this.bags.push({ m, x, y, z, vx: Math.cos(a) * k * (.4 + R()), vy: 4 + R() * k, vz: Math.sin(a) * k * (.4 + R()), t: 45, r: R() * 6 }); }
   bagStep(dt) {
-    const P = G.player, mg = G.arsenal?.out && G.arsenal.cur == 'magnet' && P.st == 'foot'; for (let i = this.bags.length - 1; i >= 0; i--) {
-      const b = this.bags[i]; b.t -= dt; const dx = P.x - b.x, dz = P.z - b.z, d = Math.hypot(dx, dz), g = groundH(b.x, b.z, b.y + .4, .1); if (mg && d < 13 && d > .2) { b.vx += dx / d * 34 * dt; b.vz += dz / d * 34 * dt; b.vy += (P.y + 1 - b.y) * 6 * dt; } b.vy -= 14 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < g) { b.y = g; b.vy = b.vy < -2.5 ? -b.vy * .42 : 0; b.vx *= .7; b.vz *= .7; } b.r += dt * (b.vy ? 5 : 1.4); b.m.position.set(b.x, b.y + (b.vy ? 0 : .06 + Math.sin(G.t * 3 + i) * .05), b.z); b.m.rotation.y = b.r;
+    const P = G.player; for (let i = this.bags.length - 1; i >= 0; i--) {
+      const b = this.bags[i]; b.t -= dt; const dx = P.x - b.x, dz = P.z - b.z, d = Math.hypot(dx, dz), g = groundH(b.x, b.z, b.y + .4, .1); b.vy -= 14 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < g) { b.y = g; b.vy = b.vy < -2.5 ? -b.vy * .42 : 0; b.vx *= .7; b.vz *= .7; } b.r += dt * (b.vy ? 5 : 1.4); b.m.position.set(b.x, b.y + (b.vy ? 0 : .06 + Math.sin(G.t * 3 + i) * .05), b.z); b.m.rotation.y = b.r;
       if (d < (P.car ? 2.7 : 1.5) && Math.abs(P.y - b.y) < 2.6 && b.t < 44.4) { const n = 60 + R() * 90 | 0; G.money += n; Audio.fx('cash', .7); G.buzz?.(8); G.mayhem?.add('Cash bag', 35); b.t = 0; } if (b.t <= 0) { G.scene.remove(b.m); this.bags.splice(i, 1); } }
   }
   // ---- somebody at the lights wants a race

@@ -87,6 +87,6 @@ export function fit(T, kind, R) { // furniture and stock
   }
 }
 export function strip(C, x, z) { // Palm Plaza: five shops around a car park
-  C.slab(x, z, 72, 1, '#c9c0af'); room(C, x - 26, z - 24, 17, 14, 1, 'guns', 'BOOM ROOM', '#c9b79a', '#ff8a2a'); room(C, x - 8.5, z - 24, 17, 14, 1, 'clothes', 'STITCH LAB', '#e8d6dc', '#39e0ff'); room(C, x + 9, z - 24, 17, 14, 1, 'store', 'GULP & GO', '#f2eee4', '#ffd23d'); room(C, x + 26.5, z - 24, 17, 14, 1, 'arcade', 'PIXEL ARCADE', '#3a3350', '#22d8ff'); room(C, x + 24, z + 25, 22, 14, -1, 'diner', 'SUNSET DINER', '#f6e6d0', '#ff4fa3');
+  C.slab(x, z, 72, 1, '#c9c0af'); room(C, x - 26, z - 24, 17, 14, 1, 'guns', 'COAST ARMS', '#b7aa94', '#d9b36a'); room(C, x - 8.5, z - 24, 17, 14, 1, 'clothes', 'STITCH LAB', '#e8d6dc', '#39e0ff'); room(C, x + 9, z - 24, 17, 14, 1, 'store', 'GULP & GO', '#f2eee4', '#ffd23d'); room(C, x + 26.5, z - 24, 17, 14, 1, 'arcade', 'PIXEL ARCADE', '#3a3350', '#22d8ff'); room(C, x + 24, z + 25, 22, 14, -1, 'diner', 'SUNSET DINER', '#f6e6d0', '#ff4fa3');
   for (const X of [-34.64, 35.14]) C.box(x + X, .17, z - 24, .05, 3.86, 13.9, '#ffffff', 34, { ao: 1 }); C.lotLines(x - 4, z + 2, 60, 26); for (let k = 0; k < 18; k++) if (C.r() < .55) C.parks.push([x - 29 + (k % 9) * 6.2, z + (k < 9 ? 11.5 : -7.5), k < 9 ? 0 : Math.PI]); C.greens(x - 18, z + 27, 34, 12); C.cyl(x + 6, .15, z + 27, .3, 11, '#e9e4d8', 3, { n: 10 }); C.sign('PALM PLAZA', x + 6, 10, z + 27.4, 2.4, 0, '#ff4fa3'); C.sign('PALM PLAZA', x + 6, 10, z + 26.6, 2.4, Math.PI, '#ff4fa3'); C.spots.plazaShops = [x, z - 13];
 }

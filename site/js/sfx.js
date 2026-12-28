@@ -27,7 +27,7 @@ export const sfx = {
     r.at = now; this.fire(r, v, o.r, o.jit, pan, lp, at, o.to); return 1;
   },
   fire(r, v, rate = 1, jit = .05, pan, lp, at, to) {
-    if (G.kc || G.slow > 0) rate *= .7; // slow motion sounds slow too
+    if (G.slow > 0) rate *= .7; // slow motion sounds slow too
     if (live.length > 42) { let k = 0; for (let i = 1; i < live.length; i++) if (live[i].v < live[k].v) k = i; if (live[k].v > v) return; const q = live.splice(k, 1)[0]; try { q.g.gain.setTargetAtTime(0, C.currentTime, .015); q.s.stop(C.currentTime + .08); } catch (e) { } }
     let i = Math.random() * r.buf.length | 0; if (i == r.last && r.buf.length > 1) i = (i + 1) % r.buf.length; r.last = i; const s = C.createBufferSource(), g = C.createGain(), q = { s, g, v }; s.buffer = r.buf[i]; s.playbackRate.value = clamp(rate * (1 + rnd(jit)), .3, 4); g.gain.value = v; let e = s;
     if (lp && lp < 15000) { const f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .4; e.connect(f); e = f; } e.connect(g); e = g; if (pan && C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); e.connect(p); e = p; } e.connect(to || OUT); live.push(q); s.onended = () => { const k = live.indexOf(q); if (k >= 0) live.splice(k, 1); e.disconnect(); }; s.start(C.currentTime + at);

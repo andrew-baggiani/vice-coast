@@ -1,11 +1,11 @@
 // The other half of the pair. Whichever of Cal and Wren you are not: comes along on the jobs in Venice and, when you call (pal.js), anywhere else.
 // Walks beside you, gets in at the other door, crosses from boat to boat with you, and shoots when it matters. Nothing hurts them; nothing quiets them either.
 import { THREE, clamp, lerp, wrap, damp, dampAng } from './core.js'; import { G } from './state.js'; import { groundH, near, terrain, rayBlock, SEA } from './world.js'; import { LEADS } from './humans.js'; import { Foe } from './combat.js'; import { swing } from './automodels.js'; import { seatAt, climbOut } from './motion.js';
-const tough = p => { p.blowUp = () => { }; p.pop = () => { }; p.blast = function (x, z) { const d = Math.hypot(this.x - x, this.z - z) || 1; this.hit((this.x - x) / d * 5, (this.z - z) / d * 5, 0); }; return p; };
+const tough = p => { p.takeDown = () => { }; p.blast = function (x, z) { const d = Math.hypot(this.x - x, this.z - z) || 1; this.hit((this.x - x) / d * 5, (this.z - z) / d * 5, 0); }; return p; };
 const blocked = (x, z, y, r = .35) => near(x, z, r).some(c => c.y1 > y + .5 && c.y0 < y + 1.6);
 class Ally extends Foe { // same skills as the people who shoot at you, other side
   constructor(x, z, who, gun) { super(x, z, { team: 'ally', gun, skill: .8, angry: 1, who, friend: 1 }); this.power = 1; }
-  enemies() { return G.foes.filter(f => f.team != 'ally' && (G.mission || f.team != 'cop') && !f.gone && f.st != 'fuse' && Math.hypot(f.x - this.x, f.z - this.z) < 42); }
+  enemies() { return G.foes.filter(f => f.team != 'ally' && (G.mission || f.team != 'cop') && !f.gone && Math.hypot(f.x - this.x, f.z - this.z) < 42); }
   alert() { }
 }
 export class Mate {
@@ -20,7 +20,7 @@ export class Mate {
   halt() { this.drop(); this.held = 1; } go() { this.held = 0; if (this.here && !this.out) this.p.st = this.mode == 'follow' ? 'follow' : 'idle'; }
   stay(x, z, h = 0) { this.mode = 'stay'; this.drop(); const p = this.come(); if (x !== undefined) { p.x = x; p.z = z; p.y = groundH(x, z, 3); p.h = h; } p.st = 'idle'; p.t = 1e9; p.sync(); } follow() { this.mode = 'follow'; this.go(); }
   leave() { this.halt(); this.held = 0; this.p?.kill(); this.p = null; this.mode = 'away'; } // off doing something else
-  arm(gun = 'chatterbox') { const p = this.here; if (!p || p.foe) return; this.drop(); const x = p.x, z = p.z, h = p.h; p.kill(); this.p = this.dress(new Ally(x, z, this.id, gun)); this.p.h = h; this.p.y = groundH(x, z, G.player.y + .5); } calm() { const p = this.here; if (!p?.foe) return; const x = p.x, z = p.z, h = p.h; p.kill(); this.p = null; this.come(x, z).h = h; this.mode = 'follow'; }
+  arm(gun = 'smg') { const p = this.here; if (!p || p.foe) return; this.drop(); const x = p.x, z = p.z, h = p.h; p.kill(); this.p = this.dress(new Ally(x, z, this.id, gun)); this.p.h = h; this.p.y = groundH(x, z, G.player.y + .5); } calm() { const p = this.here; if (!p?.foe) return; const x = p.x, z = p.z, h = p.h; p.kill(); this.p = null; this.come(x, z).h = h; this.mode = 'follow'; }
   near_() { const s = this.spot(), p = this.p; p.x = s[0]; p.z = s[1]; p.y = groundH(p.x, p.z, G.player.y + .5); p.vx = p.vz = p.vy = p.v = 0; p.h = G.player.h; this.trail = []; this.lost = 0; p.sync(); }
   // ---- on foot: which way to face and how fast. Beside you when there is room, in your footsteps when there is not
   guide(dt) {

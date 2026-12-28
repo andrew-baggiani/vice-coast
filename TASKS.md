@@ -35,6 +35,14 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: nobody bursts, real weapons.** On `main`. Read the rows for `arms.js`, `grip.js`, `bodies.js`, `loot.js` in `HANDOFF.md`.
+- Andrew: "remove all the colorful stuff when bodies explode, you can't see anything... just make them get shot, no exploding... and switch to more realistic weaponry." So: goo, fluff, flying limbs, comic words, slow motion and the kill camera are gone. Whoever is hit falls from the pose they were in and stays there; their weapon and cash lie beside them, walk over to take them.
+- Seven weapons built in code (`arms.js`, no files to load): pistol, SMG, pump shotgun, rifle, rocket launcher, hand grenade, remote charge. Both hands are on them, long ones are carried low and shouldered to aim, slides, pumps and magazines move, casings land and clink, bullets leave holes. The magnet, gum, spring boots and the umbrella are gone; a parachute opens with Jump in a long fall. Old saves are converted.
+- Explosions are fire, smoke and debris. Smoke in front of the camera thins out, so you can see.
+- People bump, stumble, hesitate, shake hands, walk in pairs, carry things, sit down and lean on walls (`meet.js`, `carry.js`, `rag.js`).
+- 28 new recorded sounds for all of it. New checks: `npm run falls`, `npm run meet`.
+- **Astra:** `gen/guns.py` and `guns.js` are gone. If you want to improve a weapon, change its profile in `DEF` in `arms.js`; `part` names must stay.
+
 **2026-12-28, Claude: how everybody moves.** On `main`. Andrew wants movement and the way people deal with each other to be the best part of the game. Read "How people move" and the four points after it in `HANDOFF.md`; `npm run gait` and `npm run crowd` check it.
 - Walks go over a straight leg, feet stay where they are put down and find kerbs and slopes, small steps to stop and turn, weight in starting, stopping and turning. Everybody has a pace and a manner of their own and goes round the others. More people round you.
 - The new people have voices, shops and hands that close.

@@ -1,7 +1,7 @@
 // The planning table: a marker drawing of the bank, made from the real room, and three choices that redraw it.
 // planTable(hall, picks) resolves with { plan, driver, hand } once the player is happy.
 import { G } from './state.js'; import { Audio } from './audio.js'; import { PLAN_D, PLAN_W } from './homes.js'; import { focus } from './nav.js'; import { clamp } from './core.js';
-export const PLAN = { loud: ['Loud', 'Gum bombs on the vault. Fast, messy, and everyone hears it.', 'Most money'], quiet: ['Quiet', 'After closing time. Sneak past the guards and crack the dial.', 'No police if nobody sees you'], smooth: ['Smooth', 'Put on a suit and talk your way in. Keep your story straight.', 'Nobody gets hurt'] };
+export const PLAN = { loud: ['Loud', 'Breaching charges on the vault. Fast, messy, and everyone hears it.', 'Most money'], quiet: ['Quiet', 'After closing time. Sneak past the guards and crack the dial.', 'No police if nobody sees you'], smooth: ['Smooth', 'Put on a suit and talk your way in. Keep your story straight.', 'Nobody gets hurt'] };
 export const DRIVER = { juno: ['Juno', 'A fast car at the kerb, and nitro that never runs dry.', .10], sal: ['Stunt Sal', 'A helicopter. In the middle of the road.', .15], own: ['Nobody', 'You find your own way home.', 0] };
 export const HAND = { halogen: ['DJ Halogen', 'Jams the alarm for longer and hears the dial click.', .10], nacho: ['Nacho', 'Has a friend at the station. Fewer police, no helicopter.', .08], own: ['Nobody', 'More money for you.', 0] };
 export const share = C => 1 - DRIVER[C.driver][2] - HAND[C.hand][2];

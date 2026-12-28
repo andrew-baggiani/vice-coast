@@ -84,21 +84,18 @@
 "bank": "guns",
 "kind": "one",
 "from": [
-"launcher.M.8lu2ncE0vXPnOEIJMsmD",
-"launcher.B.fZnoi3SCzXumDvom3yYf",
-"launcher.B.6oDNu1UpgQ43qQHV5Syi"
+"launcher.S.iyqRa3h7JNE2YLdDc7DZ",
+"launcher.S.fOXCS5SskPqcUj1hg8Yw"
 ],
-"takes": 3,
-"secs": 3.0,
-"kb": 23.4,
+"takes": 2,
+"secs": 2.76,
+"kb": 21.4,
 "loud": [
--12.8,
--12.0,
--12.8
+-11.5,
+-11.3
 ],
 "peak": [
 -1.0,
--2.8,
 -1.0
 ]
 },
@@ -3223,6 +3220,192 @@
 ],
 "peak": [
 -6.3
+]
+},
+"rifle": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"rifle.S.wV2zWu3ULw3PZAcLXEFT+pistol.A.wD3QfmMLSV4Gw16UViV0",
+"rifle.S.i9TXt7l5S9nDbtj0Hoo5+pistol.M.90kgqcvyLtDWHvQRLGu2",
+"rifle.S.3IdmnTZZza6uTubYgI45+pistol.A.kYa51Q6v0I0v9cH7jVCM"
+],
+"takes": 3,
+"secs": 2.85,
+"kb": 25.2,
+"loud": [
+-12.0,
+-13.8,
+-14.9
+],
+"peak": [
+-1.1,
+-1.0,
+-1.0
+]
+},
+"hitbody": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"hitbody.S.Mo0rJcYK86keG8duaJl4",
+"hitbody.S.eGEHgKBChxd3reBJpgei",
+"hitbody.S.gg3ZnwMrmiHPYLBpZdZc",
+"hitbody.S.GUONm3Yzpr8jZrpTAbfY"
+],
+"takes": 4,
+"secs": 1.2,
+"kb": 13.7,
+"loud": [
+-15.6,
+-15.0,
+-21.1,
+-18.1
+],
+"peak": [
+-1.0,
+-1.1,
+-1.0,
+-1.0
+]
+},
+"pin": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"pin.S.c4L6r7xdC1E4NYfgCeE3",
+"pin.S.wLf1CYqSZVQ9nHpjg80o"
+],
+"takes": 2,
+"secs": 0.65,
+"kb": 7.4,
+"loud": [
+-21.0,
+-21.0
+],
+"peak": [
+-6.3,
+-4.3
+]
+},
+"clink": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"clink.S.bUomuugYcasooB5OIQ0w",
+"clink.S.rLW1ypOLzPouKVPJ7Nwn"
+],
+"takes": 2,
+"secs": 0.9,
+"kb": 9.3,
+"loud": [
+-18.0,
+-18.0
+],
+"peak": [
+-5.2,
+-5.3
+]
+},
+"gundrop": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"gundrop.S.32yM5GRu6zfrwzBn6fL8",
+"gundrop.S.4ug8Bhq1kHxwvFhhLEym",
+"gundrop.S.8XVq3CY4QLWt6umyFv0J",
+"gundrop.S.xFXPCfRVjeo3XFJNhmTE"
+],
+"takes": 4,
+"secs": 2.42,
+"kb": 22.7,
+"loud": [
+-18.0,
+-18.0,
+-18.0,
+-18.0
+],
+"peak": [
+-6.6,
+-6.9,
+-6.7,
+-5.2
+]
+},
+"stick": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"stick.S.gQ3pRIDI7IJnUi3gMPQ8",
+"stick.S.uNI2qSbpfbbe96LiagDM"
+],
+"takes": 2,
+"secs": 0.57,
+"kb": 6.0,
+"loud": [
+-18.0,
+-18.0
+],
+"peak": [
+-2.9,
+-2.6
+]
+},
+"shellin": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"shellin.S.BRjL2XNXdNAySy03O8TL",
+"shellin.S.rHBR3zxYFterRm8tOAqX"
+],
+"takes": 2,
+"secs": 0.52,
+"kb": 7.0,
+"loud": [
+-20.1,
+-20.0
+],
+"peak": [
+-1.0,
+-5.3
+]
+},
+"magin": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"magreload.S.L4GH6m3K0MWM0qhhzeNz",
+"magreload.S.gzY0ZThkC0w2hcke5Hfe"
+],
+"takes": 2,
+"secs": 1.17,
+"kb": 11.0,
+"loud": [
+-19.0,
+-19.0
+],
+"peak": [
+-5.4,
+-2.3
+]
+},
+"fall": {
+"bank": "guns",
+"kind": "one",
+"from": [
+"bodyfall.S.6vCoFbDRkTpNRFiUvn6G",
+"bodyfall.S.dVQ8oHQpzgyprY5g15JJ"
+],
+"takes": 2,
+"secs": 1.23,
+"kb": 11.4,
+"loud": [
+-15.5,
+-15.0
+],
+"peak": [
+-1.0,
+-1.5
 ]
 }
 }

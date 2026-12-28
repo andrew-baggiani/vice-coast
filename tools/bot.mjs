@@ -12,8 +12,8 @@ for(let k=0;k<1400&&won===null;k++){for(let i=0;i<10;i++)G.step(1/40);await new 
  else if(id=='heist'&&/Go inside|Get out|Leave when/.test(t)&&!q){const h=(await import('/js/heist.js')).bank(),d=/inside/.test(t)?-2.5:4,n=[Math.round(Math.sin(h.q*Math.PI/2)),Math.round(Math.cos(h.q*Math.PI/2))];P.x=h.door[0]+n[0]*d;P.z=h.door[1]+n[1]*d}
  else if(id=='map'){const C=[[90,-30],[771,-84],[-452,-160],[358,-175]];const n=+(/Clue (\d)/.exec(t)||[])[1];if(n&&P.st=='foot'){P.x=C[n-1][0]+2;P.z=C[n-1][1]+2;P.y=P.sy=2.5;P.vy=0}}
  else if(id=='tail'&&/Follow the white/.test(t)){const v=G.cars.find(c=>c.keep&&c.kind=='manatee');if(P.car){const s=Math.sin(v.yaw),k=Math.cos(v.yaw);P.car.x=v.x-s*40;P.car.z=v.z-k*40;P.car.vx=P.car.vz=0;P.car.y=.1}}
- else if(id=='pelicans'&&/Blow up the/.test(t)){const f=G.foes.find(f=>f.team=='gang');if(f){f.lastBy=P;f.blowUp(P)}G.health=100}
- else if(id=='arena'&&/First to/.test(t)){const f=G.foes.find(f=>f.st!='fuse');if(f){f.lastBy=P;f.blowUp(P)}G.health=100}
+ else if(id=='pelicans'&&/Clear out the/.test(t)){const f=G.foes.find(f=>f.team=='gang');if(f){f.lastBy=P;f.takeDown(P,[0,.5,1])}G.health=100}
+ else if(id=='arena'&&/First to/.test(t)){const f=G.foes.find(f=>!f.gone);if(f){f.lastBy=P;f.takeDown(P,[0,.5,1])}G.health=100}
  else if(id=='air'){if(/Air time/.test(t))for(const f of G.on.land)f(P.car,2,.9)}
  else if(q&&P.car&&P.st=='drive'){P.car.x=q.x;P.car.z=q.z;P.car.vx=P.car.vz=0;P.car.gy=null;P.car.y=P.car.S.boat?-1:(await import('/js/world.js')).groundH(q.x,q.z,20)+.05}else if(q&&P.st=='foot'){P.x=q.x;P.z=q.z}}
 return [id,won,'t='+(G.t-t0|0),'$'+G.money,...log]},id);console.log(r?.[1]===true?'PASS':'FAIL',r?.[0],r?.[1]===true?'':JSON.stringify(r));if(r?.[1]!==true)bad++}

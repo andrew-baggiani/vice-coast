@@ -55,14 +55,16 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `render.js` | Sky, shadows, reflections, ambient occlusion, bloom, depth of field, grading |
 | `humans.js`, `motion.js`, `clips.js`, `folk/` | Characters: loading and faces; animation layers; motion clips; the models |
 | `lead.js` | Who you play as (`G.lead`): picking, outfits, lending the body to Miko for his jobs |
-| `boom.js`, `combat.js`, `guns.js` | Explosions and goo; weapons, lock-on aim, AI fighters; gun models |
+| `boom.js`, `combat.js` | Explosions (fire, smoke, debris, scorch marks and bullet holes); weapons, lock-on aim, AI fighters. `Ped.takeDown(by, velocity, options)` is the one way anybody goes down |
+| `arms.js`, `grip.js` | The weapons themselves, built in code from side profiles in millimetres (`arm(kind)`), and how a body holds, aims, fires, pumps and reloads them (`hold`, `drop`, `place`) |
+| `bodies.js`, `loot.js` | Whoever is shot stays lying there (`G.bodies`, eight on a phone, sixteen elsewhere); the weapon and the cash they drop (`G.loot`) |
 | `vehicles.js`, `automodels.js`, `autos.js`, `crumple.js` | Driving physics with steering help (`aid`), flat tyres (`puncture`); car materials, painted detail, dials and doors; car models; crash damage |
 | `arcade.js`, `mayhem.js` | What makes driving fun: nitro, drift boost, hop, air tricks, near misses; the combo counter that pays for all of it (`G.mayhem.add(name, points)`) |
 | `heli.js`, `helimesh.js` | Helicopter: model (`gen/heli.py`), painted livery and windows, flight, the police autopilot |
 | `controls.js`, `nav.js` | All input: keyboard, mouse, controller, touch buttons and icons, weapon tray, vibration. Everything lands in `G.input`. Whatever was used last sets `G.ui.how` (`touch`, `keys` or `pad`). `nav.js` moves the highlight in menus for controllers and arrow keys |
 | `pace.js` | Keeps it smooth: lowers resolution, then the graphics level, undoes both if they did not help. Caps 120 Hz phones at 60 |
 | `police.js`, `chase.js` | Witnesses, sight, search circle, patrol car tactics; roadblocks, spike strips, helicopter unit, respray garages, helipads |
-| `gadgets.js` | Magnet, gum bombs, spring boots, umbrella |
+| `gadgets.js` | Hand grenades, remote charges, the parachute |
 | `events.js` | Street events in free roam: cash van, race, getaway passenger, purse thief. Add one as a method returning `{ step(dt, e), off(), items }` and list it in `update()` |
 | `heist.js`, `planboard.js` | The Solstice Job and its planning table. Plans, crew and their cuts are the three lists at the top of `planboard.js` |
 | `tips.js` | One-time hints, worded for touch, keys and controller |
@@ -172,7 +174,7 @@ Two dozen of the townspeople in the finished game come from the OpenGame charact
 - `humans.js` looks for `folk/guests.js` at the start (`invite()`). It is a list `{ role: { sex, dyes, like, town, sand, role } }`. A guest with the name of one of our own people (suit, night, worker, clerk ...) takes their place; a new name (jazz, fed, boxer, fisher, baller, reporter, nurse, roadcrew, marta, chef, velvet) joins the crowd; `role: 'cop'` or `'swat'` joins the police; `town: 'venice'` lives only there. Without the file our own cast plays every part and nothing else changes, so **the game has to work both ways**: move the file aside and run `npm run street` once in a while.
 - `sandy(w)`: may be sent to the beach scenes and sunbathing (`sand: 0` keeps coats and suits off the sand). `force(hot)`: who comes for you, tactical officers from three and a half stars. `keeper(kind, n)`: who stands behind the counter of which shop, always the same person in the same shop. `regular(kind, n)`: who sits or stands about in which kind of room.
 - Each new name has its own words in `lines.js` and its own voice in `voice/st_<name>.js`. Whoever keeps a shop speaks the shopkeeper's lines (`clerk`, or `clerkf` for women).
-- They cannot change clothes (`dyes` has one entry, only used for the colour of the stuffing when they burst).
+- They cannot change clothes (`dyes` has one entry, unused now that nobody bursts).
 
 ### Street life (`social.js`)
 Andrew wants meeting people to work the way the best open-world games do it: no menu, everything in passing, everybody different. Our own people, words and town; nothing taken from another game.
@@ -196,7 +198,7 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 ### The phone feed (`gull.js`)
 - **Nothing in it is staged.** `G.gull.shoot(kind, at, o)` looks for a witness: somebody within 46 m who can see it, else the dashcam of a car driving that way. If there is nobody, there is no clip. `frame()` puts a camera where their phone is, twelve times within two seconds, and `R.peep()` in `render.js` draws the scene once, small (234x416), and reads it back without stalling. `wrap_()` joins the frames into one sheet (4x3, about 200 KB), which the page plays with a CSS animation.
 - Kinds are in `KIND` (how soon it is news again, how many views, how much the picture shows, how long). Called from `social.js` (fight, mug), `fun.js` (till: the shop's own camera) and `update()` (jump, sand, chase) and by events (crash, boom). A new one: a line in `KIND`, captions in `SAYS`, comments in `BACK`, and a call.
-- Whoever films holds a phone in both hands (`a.film`) and follows you (`go_film` in `social.js`). If they are blown up while filming, the phone drops and the last frames are from the pavement.
+- Whoever films holds a phone in both hands (`a.film`) and follows you (`go_film` in `social.js`). If they are shot while filming, the phone drops and the last frames are from the pavement.
 - **Fame** is `fans` on a logarithmic scale. `known()` lets passers-by recognise you: they ask for a selfie (`go_fan`), or keep their distance. `selfie()` puts both shoulder to shoulder, turns them to the lens (`P.eyes`, `so.eye`), stretches out an arm (`a.hold`) and posts what the phone sees. Cal or Wren gets into the picture if they are with you.
 - The last eight posts are kept in the browser under their own key, `vicecoast_gull`; if there is no room, older ones lose their picture.
 - Nothing is filmed during a job.
@@ -254,7 +256,7 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - **Anything new on screen:** messages go inside `#msg` in `index.html`, which stacks them. A new overlay with buttons goes in `ROOTS` in `nav.js`. Then add it to `SC` in `tools/screens.mjs` and run `npm run screens`.
 - **A touch button:** one line in `PADS` and one icon in `ICON` (`controls.js`), its place in `game.css` as `#pad .b-name`. Hold buttons set `G.input`, tap buttons call `action()` in `ui.js`.
 - **A sound:** see "Sound". For something you can already hear in the game, `Audio.fx('name', .5, { x, z })` is all it takes; `npm run sound` fails if the name does not exist.
-- **A gadget:** an entry in `GUNS` (`combat.js`) with `tool: 1`, its model in `gen/guns.py`, what it does in `use()` in `gadgets.js`.
+- **A weapon:** an entry in `GUNS` (`combat.js`), its model in `DEF` in `arms.js` (part names `slide`, `mag`, `pump`, `rocket`, `pin`, `led` move by themselves), its hand positions `butt`, `fore`, `hand` in the same place, its reload time in `TIME` in `grip.js`. Something you throw or place gets `tool: 1` and its behaviour in `use()` in `gadgets.js`. Ids: pistol, smg, shotgun, rifle, launcher, grenade, charge, fists; old saves are converted by `OLD`.
 - **Damage a person:** `target.bullet(amount, dx, dy, dz, by, weapon)`; anything from the player is one hit. `blast(x, y, z, radius, power, by)` hits people, cars, props and animals.
 
 ## Budgets, measured 26 December

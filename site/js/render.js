@@ -109,7 +109,7 @@ vec2 c=v0-.5;vec3 s=texture2D(t,v).rgb;vec3 a1=texture2D(t,v+px*vec2(1.,0.)).rgb
  if(aoK>0.){float o=texture2D(ao,v).r;float lum=dot(s,vec3(.3,.6,.1));s*=mix(1.,o,aoK*smoothstep(6.,1.2,lum));}
  if(spd>.01){float m=smoothstep(.18,.75,length(c*vec2(1.,1.15)));vec3 a=s;for(int i=1;i<6;i++)a+=texture2D(t,v-c*float(i)*.013*spd*m).rgb;s=mix(s,a/6.,m);}
  s+=texture2D(b,v).rgb*bl;if(rays>.01)s+=texture2D(rt,v).rgb*rays*mix(vec3(1.),sc,.6);
- s*=expo;s=aces(max(s,0.)*1.12);s=pow(max(s,0.),vec3(1./2.2));float l=dot(s,vec3(.299,.587,.114));s=mix(vec3(l),s,1.08-.02*night);s+=mix(vec3(-.008,.002,.016)*(1.-l),vec3(.018,.008,-.014)*l,l);s=clamp(s,0.,1.);s=mix(s,s*s*(3.-2.*s),.24);s*=1.-dot(c,c)*.34;s=mix(s,vec3(.55,.03,.03),hurt*dot(c,c)*1.6);s+=(fract(sin(dot(v+fract(time),vec2(12.9898,78.233)))*43758.5453)-.5)*.014;gl_FragColor=vec4(s,1.);}`);
+ s*=expo;s=aces(max(s,0.)*1.12);s=pow(max(s,0.),vec3(1./2.2));float l=dot(s,vec3(.299,.587,.114));s=mix(vec3(l),s,1.08-.02*night);s+=mix(vec3(-.008,.002,.016)*(1.-l),vec3(.018,.008,-.014)*l,l);s=clamp(s,0.,1.);s=mix(s,s*s*(3.-2.*s),.24);s*=1.-dot(c,c)*.34;s=mix(s,vec3(.26,.01,.01),hurt*smoothstep(.30,1.25,dot(c,c)*1.6)*.72);s+=(fract(sin(dot(v+fract(time),vec2(12.9898,78.233)))*43758.5453)-.5)*.014;gl_FragColor=vec4(s,1.);}`);
   }
   setQ(Q) { this.Q = Q; this.sun.shadow.mapSize.set(Q.shadow, Q.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; const e = Q.shR; Object.assign(this.sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 1, far: 420 }); this.sun.shadow.camera.updateProjectionMatrix(); this.size(); }
   size(w = innerWidth, h = innerHeight) {
