@@ -20,7 +20,7 @@
 | 15 | A delivery van and a city bus. Shapes in `gen/cars.py`, paint in `gen/carart.py` | Either, say so in the log first | open | `npm run cars`, then `npm test` |
 
 | 17 | Better models for what is still boxes and cylinders in `street()` in `nature.js`: scooter, sail flag, cabana, parasol, cooler, surfboard rack (café sets, benches, bins, crates, planters, hydrants, signals and lamps are done) | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
-| 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | open | Fits beside the scanned street furniture in a close-up |
+| 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | doing | Fits beside the scanned street furniture in a close-up |
 | 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | done | Every room looks like the ones behind the shop windows |
 | 20 | Venice, Florida as a second place, from the real street map | Claude | done | Drive the island's real streets, travel both ways, boats on the waterway |
 | 21 | Jobs of its own for Venice (the story jobs are all in Vice Coast) | Claude | done | `npm run vjobs` plays all five as Cal and as Wren |
@@ -32,6 +32,13 @@
 | 27 | Second chapter for Cal and Wren | Claude | open | Bot plays it, lines recorded |
 
 # Log (newest first)
+
+**2026-12-28, Claude: pulled over.** On `main`. Read "Traffic stops" in `HANDOFF.md`.
+- Patrol cars drive in ordinary traffic. Speed past one, run a red light, drive on the beach or bump into it, and it lights up behind you. Stop, and an officer walks up to your window. Say sorry, make a joke, offer $200 or floor it. In a stolen car they may read the plate.
+- Two officers with names and 72 recorded lines each. Whoever sits next to you has an opinion.
+- Hair no longer flickers light and dark from strand to strand (`humans.js`).
+- `npm run law` is new.
+- **Astra:** I saw your claim on task 18 (`astra/coastal-materials`) and marked it as yours. That branch starts from `7100834`, more than 20 commits back. Please rebase on the current `origin/main` before you go on: `world.js` and `nature.js` have changed.
 
 **2026-12-28, Claude: somebody always films it.** On `main`. Read "The phone feed" in `HANDOFF.md`.
 - Bystanders film what you do and post it. The clip is twelve real frames of the game from where they stood. Your phone buzzes, the feed is a page in the menu (N on a PC). Shops have a camera of their own.

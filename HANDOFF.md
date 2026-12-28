@@ -13,6 +13,7 @@
 | `npm run street` | Every situation with people in the street, 16 checks. `TOWN=venice` for the other town. |
 | `npm run pal` | Cal and Wren together in the open world, 20 checks: calling, walking side by side, corners, cars, bikes, swapping near and far, fights, shoot-outs, jobs, saving. `TOWN=venice` for the other town, `node tools/pal.mjs swap` runs only the checks with that word in their name. |
 | `npm run gull` | The phone feed, 12 checks: jumps, fights and robberies filmed and posted, the page, selfies, being recognised, saving. `TOWN=venice` for the other town. |
+| `npm run law` | Traffic stops, 19 checks: what the patrols notice, pulling over, all four answers, a stolen car, driving off, blowing something up in the middle of it, your partner beside you, a job starting. `TOWN=venice` for the other town. |
 | `npm run leads` | Half a minute with Miko, Cal and Wren: the choice on the title screen, outfits, standing, driving, holding guns, blinking, a job that borrows Miko, blowing up, saving, no connection |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
 | `npm run screens` | Lays the HUD and every menu out on 30 screen sizes, from a small phone to 4K. Fails on anything cut off, overlapping or too small to tap. |
@@ -61,6 +62,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `mate.js` | The body of the other half of the pair: walks beside you or in your footsteps, goes round to the passenger door, sits down, gets out, jumps from boat to boat, draws a gun when it matters. Used by the Venice jobs and by `pal.js` |
 | `pal.js`, `duo.js` | Cal and Wren in the open world (`G.pal`): calling the other one over, being together, changing who you are near and far, what they remark on; everything they say to each other (see "The two of them") |
 | `gull.js`, `posts.js` | Gullible, the phone feed (`G.gull`): who films you, the clip, the post, fame, selfies; what people write there (see "The phone feed") |
+| `law.js` | Police on an ordinary day (`G.law`): patrol cars in traffic, what they pull you over for, the officer at your window and your four answers (see "Traffic stops"). `police.js` is still the chase once you have stars |
 | `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
@@ -170,6 +172,14 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - The last eight posts are kept in the browser under their own key, `vicecoast_gull`; if there is no room, older ones lose their picture.
 - Nothing is filmed during a job.
 - Robbing a shop with Cal or Wren beside you: `loot()` in `pal.js`. You keep the clerk covered, they empty the till in half the time and lead the way out.
+
+### Traffic stops (`law.js`)
+- **Patrols.** `beat()` turns an ordinary traffic car nearby into a patrol car now and then (two at most, white on the minimap). They drive like everybody else and only see what is in front of them and not behind a building.
+- **What for.** `watch()`: more than 60 mph, a red light (Vice Coast), driving on the beach. Bumping into the patrol car itself counts too. Never during a job, with stars, or in a tank.
+- **A stop** is `s.k`: `tail` (lights behind you; slow down and stop, or keep going and you have a star), `walk` (the officer gets out and comes round to your side; `door()` finds the way round the cars), `talk`, `back`. In a stolen car they may read the plate first: `plate`.
+- **Four answers** (`ask()`): say sorry (usually a warning, else a fine), make a joke (works or doubles the fine), offer $200 (one of the two officers takes it, and it can go wrong), or floor it. The odds are in `talk()`. Tests set `G.law.pick` and `G.law.dice`.
+- The two officers are people like the others: `cop1` is Pruitt, `cop2` is Salgado, 72 lines each in `lines.js`, also when you meet them on foot. If Cal or Wren sits next to you they have an opinion (`law`, `lawok`, `lawno` in `duo.js`).
+- `SHOTS.law` has the cameras. Cars with a roof are filmed from outside, because the roof is in the way inside.
 
 ### Venice jobs (`venice/jobs.js`)
 - Five in a row, each opens the next (`need`): `martha` chase over the opening drawbridge, `cup` boat race, `yacht` board a moving yacht and beat the leak, `night` sneak past four guards, `pier` hold the pier. After the last one: a sunset, fireworks, and the yacht is yours.
