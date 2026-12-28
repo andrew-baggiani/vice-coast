@@ -24,7 +24,7 @@ python3 gen/guests/see.py night                         # draws poses and faces 
 2. `retopo.py` wraps one closed surface round it (what air can reach), drops whatever nobody can see, lays it onto the real surface and thins it out. Space is stretched round the face and the hands first (`Warp`), which is why they keep more triangles.
 3. `faces.py` draws the head from the front and lets a face finder mark 478 points on it. The same points are found on our bare base head, so the two can be laid over each other to about a millimetre.
 4. `charts.py` lays out a new texture sheet by body part. The face is one piece and gets four times the pixels. A corner stays free for eyes, teeth and tongue.
-5. `sheets.py` moves colour, fine relief and roughness from the original pictures onto that sheet.
+5. `sheets.py` moves colour, fine relief and roughness from the original pictures onto that sheet. On the head it only takes what can be seen from somewhere outside (these models have layers underneath), the front view first. Shade and shine painted onto the skin are mostly taken off again (`unlight` in `make.py`), or it glows red in the sun.
 6. `make.py` puts it together: which triangle is skin, hair, cloth, leather, metal; face shapes from the base head; real eyes and mouth with the tools in `gen/rodin/`; our rest pose; levels of detail; packing.
 
 ## Adding somebody

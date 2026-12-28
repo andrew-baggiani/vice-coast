@@ -77,13 +77,13 @@ def layout(V, T, W, BI, J, oval, S=2048, room=None, dens=None, pad=4, say=print)
         s = (lo + hi) / 2; sz = [(int(np.ceil(w * s)) + 2 * pad + 1, int(np.ceil(h * s)) + 2 * pad + 1) for _, _, (w, h) in items]
         if max(max(a) for a in sz) > S: hi = s; continue
         p = rectpack.newPacker(rotation=True, pack_algo=rectpack.MaxRectsBssf, sort_algo=rectpack.SORT_LSIDE); [p.add_rect(*a, rid=i) for i, a in enumerate(sz)]
-        if room[0]: p.add_rect(*room, rid=-1)
-        p.add_bin(S, S); p.pack(); r_ = p.rect_list()
-        if len(r_) == len(items) + (1 if room[0] else 0): best = (s, {a[5]: a[1:5] for a in r_}); lo = s
+        bins = [(S, S - room[1], 0, room[1])] + ([(S - room[0], room[1], room[0], 0)] if room[0] else []) # the kept corner is top left; the rest goes under it and beside it
+        [p.add_bin(*b[:2]) for b in bins]; p.pack(); r_ = p.rect_list()
+        if len(r_) == len(items): best = (s, {a[5]: (a[1] + bins[a[0]][2], a[2] + bins[a[0]][3], a[3], a[4]) for a in r_}); lo = s
         else: hi = s
     s, B = best
     for i, (sel, q, (w, h)) in enumerate(items):
         x, y, bw, bh = B[i]; q = q * s; turned = (bw, bh) != (int(np.ceil(w * s)) + 2 * pad + 1, int(np.ceil(h * s)) + 2 * pad + 1)
         if turned: q = np.stack([h * s - q[..., 1], q[..., 0]], -1) # a quarter turn, not mirrored
         uv[sel] = (q + pad + (x, y)) / S
-    ch = np.zeros(nt, int); [ch.__setitem__(it[0], i) for i, it in enumerate(items)]; use = sum(cv2.contourArea(cv2.convexHull((uv[it[0]].reshape(-1, 2) * S).astype(np.float32))) for it in items) / S / S; say('  sheet: pieces', len(items), 'pixels a metre', round(s), 'on the face', round(s * fc), 'filled about', round(use, 2)); return uv, B.get(-1), ch, part
+    ch = np.zeros(nt, int); [ch.__setitem__(it[0], i) for i, it in enumerate(items)]; use = sum(cv2.contourArea(cv2.convexHull((uv[it[0]].reshape(-1, 2) * S).astype(np.float32))) for it in items) / S / S; say('  sheet: pieces', len(items), 'pixels a metre', round(s), 'on the face', round(s * fc), 'filled about', round(use, 2)); return uv, (0, 0, *room), ch, part

@@ -3,7 +3,7 @@ import sys; from paths import *
 import numpy as np, cv2, mh, bake, paint, wardrobe as WR
 from scipy.spatial import cKDTree
 from rig import PI, BI, BONES
-from eyes import Front, bil, sst, un, cut, delaunay_2d_cdt, Vector, S
+from eyes import Front, bil, sst, un, cut, fits, turn, delaunay_2d_cdt, Vector, S
 from pieces import Body
 # c = middle of the lip line, hw = half its width, hole = half axes of the piece of face that is remeshed (dm); sheets: x, y, width, height of free room in the 2048 picture
 MOUTH={'cal':dict(c=(.098,16.612),hw=.318,hole=(.445,.200),patch=(796,430,248,130),teeth=(796,564,152,86),tongue=(952,564,78,86),dark=(1034,564,10,86),lips=(1.0,.93,.92)),
@@ -12,15 +12,16 @@ def split(V,F,UV,MD): # one corner per place and texture spot
     q=np.round(UV.reshape(-1,2)*8192).astype(np.int64); key=F.reshape(-1).astype(np.int64)*(1<<30)+q[:,0]*16384+q[:,1]; _,fi,inv=np.unique(key,return_index=True,return_inverse=True); vi=F.reshape(-1)[fi]; return V[vi],UV.reshape(-1,2)[fi],MD[vi],inv.reshape(-1,3)
 def normals(V,F): n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); N=np.zeros_like(V); [np.add.at(N,F[:,k],n) for k in range(3)]; return un(N)
 def insert(n,R,V,N,UV,W,MD,T,P,D,Nm):
-    E=MOUTH[n]; cx,cy=E['c']; hw=E['hw']; ax,ay=E['hole']; px,py,pw,ph=E['patch']; L=R.LB; dens=pw/(2*ax+.10); F=Front(V,T,(cx-.75,cx+.75,cy-.55,cy+.5,L['ear_l'][2]+.3)); tex=lambda q:np.stack([(px+pw/2+(q[:,0]-cx)*dens)/S,(py+ph/2-(q[:,1]-cy)*dens)/S],1)
+    E=MOUTH[n]; cx,cy=E['c']; hw=E['hw']; ax,ay=E['hole']; px,py,pw,ph=E['patch']; L=R.LB; dens=pw/((2*ax+.10)*E.get('wide',1)); F=Front(V,T,(cx-.75,cx+.75,cy-.55,cy+.5,L['ear_l'][2]+.3)); tex=lambda q:np.stack([(px+pw/2+(q[:,0]-cx)*dens)/S,(py+ph/2-(q[:,1]-cy)*dens)/S],1)
     # ---- the skin round the mouth, seen from the front, in a sharper picture of its own
-    X,Y=np.meshgrid(np.arange(pw)+.5,np.arange(ph)+.5); q=np.stack([cx+(X.ravel()-pw/2)/dens,cy-(Y.ravel()-ph/2)/dens],1); t,w=F.at(q); uv=(UV[t]*w[...,None]).sum(1); C=bil(D,uv[:,0]*S-.5,uv[:,1]*S-.5).reshape(ph,pw,3)
+    X,Y=np.meshgrid(np.arange(pw)+.5,np.arange(ph)+.5); q=np.stack([cx+(X.ravel()-pw/2)/dens,cy-(Y.ravel()-ph/2)/dens],1); t,w=F.at(q); uv=(UV[t]*w[...,None]).sum(1); C=bil(D,uv[:,0]*S-.5,uv[:,1]*S-.5).reshape(ph,pw,3); N0=turn(V,UV,t,bil(Nm,uv[:,0]*S-.5,uv[:,1]*S-.5)).reshape(ph,pw,3)
     # the lip line is the darkest row between the corners
     lum=cv2.GaussianBlur(C.mean(2),(0,0),1.6); xs=np.linspace(cx-hw,cx+hw,60); cols=np.clip(((xs-cx)*dens+pw/2).astype(int),0,pw-1); band=np.arange(int(ph/2-.052*dens),int(ph/2+.052*dens)); pen=((band-ph/2)/(.05*dens))**2*9; row=np.array([band[np.argmin(lum[band,c]+pen)] for c in cols]); ly=cy-(row+.5-ph/2)/dens; u=(xs-cx)/hw; k=np.polyfit(u,ly,4,w=np.where(np.abs(u)<.9,1.,.4)); line=lambda x:np.polyval(k,np.clip((np.asarray(x)-cx)/hw,-1,1)); print('  lips','line',line(np.array([cx-hw,cx-hw/2,cx,cx+hw/2,cx+hw])).round(3))
     lx=q[:,0]; yl=line(lx); d=q[:,1]-yl; inn=np.clip(1-np.abs((lx-cx)/hw)**3,0,1); red=(C.reshape(-1,3)[:,0]-C.reshape(-1,3)[:,1]); base=np.median(red); lip=np.clip((red-base-6)/22,0,1)*(1-sst(.095,.150,np.abs(d)))*inn**.5; c2=C.reshape(-1,3); c2*=1-lip[:,None]*(1-np.array(E['lips'])); 
     seam=np.exp(-(d/.010)**2)*np.where(np.abs(lx-cx)<hw,1,np.exp(-((np.abs(lx-cx)-hw)/.03)**2)); c2*=1-.45*seam[:,None]*np.array([.75,.95,1.]); C=c2.reshape(ph,pw,3); D[py:py+ph,px:px+pw]=C; Nm[py:py+ph,px:px+pw]=(128,128,255)
+    if 'wide' in E: kn=np.maximum(sst(.05,.12,np.abs(d)),sst(0,.05,np.abs(lx-cx)-hw)).reshape(ph,pw,1); Nm[py:py+ph,px:px+pw,:2]=(np.array([128,128.])*(1-kn)+N0[...,:2]*kn).round().clip(0,255)
     # ---- cut the old piece out, keep its rim
-    tc=V[T].mean(1); key=np.round(V*400).astype(np.int64); _,wd=np.unique(key,axis=0,return_inverse=True); wd=wd.reshape(-1); e=np.hypot((tc[:,0]-cx)/ax,(tc[:,1]-cy)/ay); sel,loop=cut(T,wd,V,e,tc[:,2]>L['ear_l'][2]+.3,np.stack([np.linspace(cx-hw,cx+hw,24),line(np.linspace(cx-hw,cx+hw,24))],1)); Tp=T[sel]; bd=V[loop]; nb=len(loop); B2=bd[:,:2]; poly=B2.astype(np.float32).reshape(-1,1,2); inside=lambda p,g:np.array([cv2.pointPolygonTest(poly,(float(a),float(b)),True)>g for a,b in p])
+    tc=V[T].mean(1); key=np.round(V*400).astype(np.int64); _,wd=np.unique(key,axis=0,return_inverse=True); wd=wd.reshape(-1); e=np.hypot((tc[:,0]-cx)/ax,(tc[:,1]-cy)/ay); sel,loop=cut(T,wd,V,e,tc[:,2]>L['ear_l'][2]+.3,np.stack([np.linspace(cx-hw,cx+hw,24),line(np.linspace(cx-hw,cx+hw,24))],1)); Tp=T[sel]; bd=V[loop]; nb=len(loop); B2=bd[:,:2]; fits(E,B2,cx,cy,dens,pw,ph); poly=B2.astype(np.float32).reshape(-1,1,2); inside=lambda p,g:np.array([cv2.pointPolygonTest(poly,(float(a),float(b)),True)>g for a,b in p])
     # ---- points: the lip line, rows that follow it, a loose grid
     M=29; g=np.linspace(-1,1,M); g=.55*g+.45*np.sin(g*np.pi/2); LX=cx+hw*g; lin=np.stack([LX,line(LX)],1); tp=np.sqrt(np.clip(1-g*g,0,1)); rows=[]
     for s_,off in ((1,(.016,.038,.068,.105)),(-1,(.018,.045,.080,.118))):
