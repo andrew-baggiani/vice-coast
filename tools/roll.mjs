@@ -1,4 +1,4 @@
-// Reproduce an aim release during the 620 ms dodge, before traffic audio samples distance.
+// Reproduce an aim release during the 780 ms dodge, before traffic audio samples distance.
 import assert from 'node:assert/strict';
 import { p, close } from './play.mjs';
 
@@ -15,7 +15,7 @@ try {
     const started = player.roT > 0;
     G.input.jump = 0;
     player.aiming = false;
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 18; i++) {
       player.update(.05);
       if (![player.x, player.z, player.h].every(Number.isFinite)) return 'invalid position';
     }

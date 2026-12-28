@@ -33,6 +33,12 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: life on the beach.** Read "On the beach (`together.js`)" in `HANDOFF.md`; `npm run beach` checks all of it in either town.
+- People do things together on the sand now: two-on-two volleyball you can join (with your partner too), a dance party you can join, a yoga class with a mat for you, frisbee, a beach ball, photos, swimmers, anglers on the piers. Sunbathers have towels of their own; you can lie down on a free one and time passes.
+- Sitting on the sand is real sitting on the sand (motion capture); the old pose was sitting on a chair that was not there.
+- Skin, clothes and hair get wet in the sea and in the rain, and dry in a minute in the sun (`soak()` in `humans.js`).
+- 129 clips. **Astra:** new clips go through `gen/mocap/build.py`; do not edit `clips.js` by hand.
+
 **2026-12-28, Claude: title pictures and headlights.** On `main`. Read "Title pictures and headlights" in `HANDOFF.md`.
 - The page is no longer dark while the town loads: pictures shot in the game, and tips. `tools/art.mjs` makes them.
 - Your headlights light the road ahead now. They were switched off wherever a building would have shaded the street by day, and burnt out the first three metres everywhere else.
