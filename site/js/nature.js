@@ -1,4 +1,5 @@
 // Instanced palms, trees, bushes, grass and knock-over street furniture.
+import { coastalMaterial, dressKit } from './coastal.js';
 import { THREE, U, mat, lin, clamp, lerp, rng, WORLD } from './core.js';
 import { SEA, NX, NZ, J0, faded, groundH, terrain, addCol, delCol, near } from './world.js'; import { BLOOM } from './verge.js'; import { Turf } from './turf.js'; import { loft } from './north.js'; import { Audio } from './audio.js'; import KIT from './kit.js'; import { unpack } from './core.js'; import { G as G_ } from './state.js'; import { trees, shrub, pic, FAT } from './flora.js'; import { scanMat, scanGeo, scanSet, roomSet } from './scan.js';
 const cv = (w, h, f) => { /* colour bleeds past the cut-out so mips stay clean */ const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -17,9 +18,10 @@ float w1=sin(uTime*(1.1+uWind)+ip.x*.13+ip.y*.17),w2=sin(uTime*(3.7+uWind*2.)+ip
 const UP = new THREE.Vector3(0, 1, 0);
 const NEAR = new Set(['stop', 'pot1', 'pot2', 'bag', 'meter', 'cone', 'news', 'trash', 'mailbox', 'bollard', 'cafe', 'board', 'cooler', 'ball', 'hydrant', 'post']); // small things need not be drawn from far off
 export class Nature {
-  constructor(scene, city, Q) { this.trunks = new Map(); this.logs = []; this.scene = scene; this.city = city; this.flora(Q); this.street(Q); this.kit(); this.turf = new Turf(scene, city.land, Q.lite); if (city.turf) this.turf.grow = city.turf; }
+  constructor(scene, city, Q) { this.trunks = new Map(); this.logs = []; this.scene = scene; this.city = city; this.flora(Q); this.street(Q); this.kit(Q.lite); this.turf = new Turf(scene, city.land, Q.lite); if (city.turf) this.turf.grow = city.turf; }
   // Batch each kit by material palette, with collision in model-local metres.
-  kit() {
+  kit(lite) {
+    const material = coastalMaterial(lite);
     const up = new THREE.Vector3(0, 1, 0);
     for (const [name, k] of Object.entries(KIT)) {
       const place = this.city.town ? this.city.kitAt?.[name] || [] : k.place; if (!place.length) continue;
@@ -32,7 +34,8 @@ export class Nature {
       }
       g.setAttribute('color', new THREE.BufferAttribute(colors, 3, true));
       g.setAttribute('aMat', new THREE.BufferAttribute(surfaces, 1));
-      const im = new THREE.InstancedMesh(g, this.city.solid, place.length);
+      dressKit(g, name, k.mats);
+      const im = new THREE.InstancedMesh(g, material, place.length);
       place.forEach(([x, z, yaw = 0, scale = 1], i) => {
         const y = name === 'yacht' ? SEA : groundH(x, z, 1, 0);
         const rotation = new THREE.Quaternion().setFromAxisAngle(up, yaw);
