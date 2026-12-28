@@ -29,6 +29,17 @@ for m in re.split(r"\{ id: '", v)[1:]:
     L = re.findall(Q, m) + re.findall(r"M\.say\('([^']+)', '((?:[^'\\]|\\.)*)'", m) + [x for a, b in re.findall(r"\{ Cal: " + q + ", Wren: " + q, m) for x in (('Cal', a), ('Wren', b))]; jobs[i] = [x for x in L if x[0] in VOICE]
 if '--list' in sys.argv: print({k: len(v) for k, v in jobs.items()}, sum(map(len, jobs.values()))); sys.exit()
 only = [a for a in sys.argv[1:] if not a.startswith('-')]; jobs = {k: v for k, v in jobs.items() if not only or k in only}
+if '--check' in sys.argv: # listens to the recordings with a small speech recogniser and lists the lines it hears differently
+    import sherpa_onnx, difflib; m = os.environ.get('ASR', '/home/claude/src/asr/sherpa-onnx-whisper-tiny.en'); A = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=m + '/tiny.en-encoder.int8.onnx', decoder=m + '/tiny.en-decoder.int8.onnx', tokens=m + '/tiny.en-tokens.txt', num_threads=1); norm = lambda s: re.sub(r'[^a-z0-9 ]', '', re.sub(r'[-—]', ' ', s.lower().replace('’', '')).replace('  ', ' ')).strip(); n = bad = 0
+    for j, L in jobs.items():
+        if not os.path.exists(out + j + '.js'): print(j, 'not recorded'); continue
+        D = json.loads(re.search(r'export default (\{.*\});', open(out + j + '.js').read(), re.S).group(1))
+        for w, t in dict.fromkeys(L):
+            d = D.get(key(w, t)); n += 1
+            if not d: print('  missing', j, w, t); bad += 1; continue
+            a = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-ar', '16000', '-ac', '1', '-f', 's16le', 'pipe:1'], input=base64.b64decode(d), capture_output=True).stdout, np.int16).astype(np.float32) / 32768; st = A.create_stream(); st.accept_waveform(16000, np.concatenate([np.zeros(4000, np.float32), a, np.zeros(6000, np.float32)])); A.decode_stream(st); h = st.result.text; q = difflib.SequenceMatcher(None, norm(t), norm(h)).ratio(); r = len(t) / (len(a) / 16000)
+            if q < .8 or r > 24 or r < 6: bad += 1; print(f'  {j:8s} {w:14s} {q:.2f} {r:4.1f}/s  {t}  ->  {h.strip()}')
+    print(n, 'lines,', bad, 'to look at'); sys.exit()
 from kokoro_onnx import Kokoro
 K = Kokoro(src + '/kokoro.onnx', src + '/voices.bin'); tot = 0
 for j, L in jobs.items():

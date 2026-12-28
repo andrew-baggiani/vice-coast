@@ -57,7 +57,15 @@ const drive = {
     } off(); say(`over after ${(G.t - t0).toFixed(0)}s, close calls ${hurt ? 'yes' : 'no'}`);
   }
 };
-const names = process.argv.slice(2).length ? process.argv.slice(2) : ['martha', 'cup', 'yacht', 'night', 'night:loud', 'pier'];
+const names = process.argv.slice(2).length ? process.argv.slice(2) : ['martha', 'cup', 'yacht', 'night', 'night:loud', 'pier', 'again'];
+if (names.includes('again')) { // give up in the middle, everything is tidied away, and Try again starts it over
+  names.splice(names.indexOf('again'), 1); const r = await ev(async () => {
+    const out = [], J = G.missions.list, W = document; for (const d of J) {
+      G.heat = 0; G.police.clear(); if (G.player.car) G.player.exit(1); G.player.st = 'foot'; for (const j of J) G.done[j.id] = 1; const c0 = G.cars.filter(c => c.keep && !c.crew).length, M = await job(d.id); if (!M) { out.push(d.id + ': did not start'); continue; } await ticks(120); const pal = M.mate, had = !!pal.here; M.fail('test'); await sl(30); await ticks(30); const why = W.getElementById('res').textContent; await ticks(420); const left = G.foes.filter(f => f.team != 'street' && !f.gone).length, near = G.near?.t || '';
+      if (G.mission) out.push(d.id + ': still going after giving up'); if (!had) out.push(d.id + ': no partner'); if (!/test/.test(why)) out.push(d.id + ': says ' + why); if (left) out.push(d.id + ': ' + left + ' armed people left'); if (pal.here) out.push(d.id + ': partner still there'); if (G.cars.some(c => c.dead)) out.push(d.id + ': dead cars in the list');
+      foot(d.at[0] + (d.id == 'cup' ? -14 : 14), d.at[1]); G.retry = { d, t: G.t + 14 }; await ticks(4); if (G.near?.t != 'Try again') out.push(`${d.id}: no Try again (${G.near?.t}, was ${near})`); else { G.near.f(); for (let i = 0; i < 300 && !G.mission; i++) { await sl(30); G.step(.02); } await ticks(60); if (!G.mission) out.push(d.id + ': did not start again'); else { if (!G.mission.mate.here) out.push(d.id + ': no partner the second time'); G.mission.fail('test'); await sl(30); await ticks(60); } }
+    } return { out, who: G.player.hero.who, errs: [...errs] }; }).catch(e => ({ out: [String(e).slice(0, 500)], errs: [] })); const good = !r.out.length && !r.errs.length; console.log((good ? 'PASS' : 'FAIL') + ' giving up and trying again  ' + [...r.out, ...r.errs].join('\n   ')); if (!good) bad.push('again');
+}
 for (const n of names) {
   const [id, opt] = n.split(':'), t = Date.now(), r = await ev(async ([id, src, opt]) => {
     const log = []; window.JOB = id; window.say = s => log.push(s); window.until = async (f, n = 900) => { let r; await ticks(n, () => r = f()); return r; }; errs.length = 0; G.heat = 0; G.police.clear(); G.blind = 0; if (G.player.car) G.player.exit(1); G.player.st = 'foot'; delete G.done[id]; const m0 = G.money; let won = null; (G.on.mend ||= []).push((ok, d) => { if (d.id == id) won = ok; }); const M = await job(id); if (!M) return { ok: 0, log: ['did not start'], errs };
