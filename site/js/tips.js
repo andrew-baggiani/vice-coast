@@ -16,9 +16,9 @@ const TIPS = { // id: [when, then a title and a line for touch, for keyboard, fo
   gum: [s => G.gad.gums.length > 0, 'Tap the pink button', 'It blows up everything you’ve stuck', 'Press B', 'It blows up everything you’ve stuck', 'Press down on the D-pad', 'It blows up everything you’ve stuck']
 };
 export class Tips {
-  constructor(seen) { this.seen = new Set(seen || []); this.t = 0; this.w = 0; on('enter', () => this.t = 0); on('exit', () => this.t = 0); }
+  constructor(seen) { this.seen = new Set(seen || []); this.t = 0; this.w = 0; const gone = () => { /* a tip about the car goes when you get out, a tip about walking when you get in */ this.t = 0; const e = document.querySelector('#toast'); if (this.last && e.innerHTML == this.last && G.ui.tq > 0) { G.ui.tq = 0; e.classList.remove('on'); } this.last = 0; }; on('enter', gone); on('exit', gone); }
   update(dt) {
     if (!G.started || G.cine || G.paused) return; this.t += dt; if ((this.w -= dt) > 0 || G.mission || G.heat > 0 && !this.car || G.ui.tq > 0) return; const P = G.player, s = { car: P.st == 'drive' ? P.car : null, foot: P.st == 'foot' && !P.busy, t: this.t };
-    for (const k in TIPS) { if (this.seen.has(k) || !TIPS[k][0](s)) continue; this.seen.add(k); this.w = 7; const T = TIPS[k], o = G.ui.touch ? 1 : G.ui.how == 'pad' ? 5 : 3; G.ui.toast(G.ui.glyph(T[o]), G.ui.glyph(T[o + 1])); G.ui.tq = 5; break; }
+    for (const k in TIPS) { if (this.seen.has(k) || !TIPS[k][0](s)) continue; this.seen.add(k); this.w = 7; const T = TIPS[k], o = G.ui.touch ? 1 : G.ui.how == 'pad' ? 5 : 3; G.ui.toast(G.ui.glyph(T[o]), G.ui.glyph(T[o + 1])); G.ui.tq = 5; this.last = document.querySelector('#toast').innerHTML; break; }
   }
 }
