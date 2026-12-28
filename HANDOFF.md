@@ -13,6 +13,7 @@
 | `npm run street` | Every situation with people in the street, 16 checks. `TOWN=venice` for the other town. |
 | `npm run pal` | Cal and Wren together in the open world, 20 checks: calling, walking side by side, corners, cars, bikes, swapping near and far, fights, shoot-outs, jobs, saving. `TOWN=venice` for the other town, `node tools/pal.mjs swap` runs only the checks with that word in their name. |
 | `npm run gull` | The phone feed, 12 checks: jumps, fights and robberies filmed and posted, the page, selfies, being recognised, saving. `TOWN=venice` for the other town. |
+| `node tools/art.mjs pair` | Shoots a title picture in the game, sideways and upright (`pair`, `boom`, `chase`, `pier`). `TRY=/tmp` writes PNGs there to look at first. |
 | `npm run law` | Traffic stops, 19 checks: what the patrols notice, pulling over, all four answers, a stolen car, driving off, blowing something up in the middle of it, your partner beside you, a job starting. `TOWN=venice` for the other town. |
 | `npm run leads` | Half a minute with Miko, Cal and Wren: the choice on the title screen, outfits, standing, driving, holding guns, blinking, a job that borrows Miko, blowing up, saving, no connection |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
@@ -62,6 +63,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `mate.js` | The body of the other half of the pair: walks beside you or in your footsteps, goes round to the passenger door, sits down, gets out, jumps from boat to boat, draws a gun when it matters. Used by the Venice jobs and by `pal.js` |
 | `pal.js`, `duo.js` | Cal and Wren in the open world (`G.pal`): calling the other one over, being together, changing who you are near and far, what they remark on; everything they say to each other (see "The two of them") |
 | `gull.js`, `posts.js` | Gullible, the phone feed (`G.gull`): who films you, the clip, the post, fame, selfies; what people write there (see "The phone feed") |
+| `title.js` | The loading screen: pictures and tips until the town is ready. A plain script, not a module, so it runs before everything else |
 | `law.js` | Police on an ordinary day (`G.law`): patrol cars in traffic, what they pull you over for, the officer at your window and your four answers (see "Traffic stops"). `police.js` is still the chase once you have stars |
 | `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
@@ -191,6 +193,10 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - **Scenes** (`scene()` in `story.js`) take up to four people: `with` is who stands opposite, `M.mate` stands beside you, `also: { Vale: ped }` brings more, `at: [x, z, y]` moves the spot, `pre()` runs in the dark. The street waits while they talk. `post(x, z)` finds a place off the road with room for a camera and never indoors.
 - Voices: `python3 gen/voice/make.py martha`, then `python3 gen/voice/make.py --check martha` has a speech recogniser listen to them.
 - **Cameras for people:** when you talk or box, `G.social.wq` is the other person and `cam.js` goes over the shoulder. At night `light()` in `cam.js` gives people, and only people, a soft light (`uKey` in `core.js`).
+
+## Title pictures and headlights
+- **Loading screen** (`title.js`, `#art` in `game.css`): three pictures per town, 1600x900 and 900x1600, fading into each other until `main.js` calls `artOff()`. All of them are real frames of the game: a scene in `tools/art.mjs` places people, cars and camera with the game's own code. A new one: add a scene there, run it, add its name to `L` in `title.js`. Keep the bottom left free for the lettering (upright: the lower third).
+- **Your headlights** are the only spot light in the game. `core.js` replaces three.js' cone with the pattern of real lamps (two pools, even brightness on the road from 5 to 30 m) and keeps lamp light apart from sunlight (`spD_`, `spS_`), because the sun's far shadows used to switch the headlights off in every shaded street. Other cars use a painted beam on the road (`beamMat`).
 
 ## Vehicles, guns, scenery
 `gen/cars.py` and `gen/guns.py` sculpt with signed distance fields. `python3 gen/export_glb.py` writes `blender/*.glb`; after editing, `python3 import_glb.py x.glb --car marlin` puts it back. New scenery: `python3 import_glb.py tower.glb --kit lifeguard --at 360,50`.

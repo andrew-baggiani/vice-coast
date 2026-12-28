@@ -33,6 +33,11 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: title pictures and headlights.** On `main`. Read "Title pictures and headlights" in `HANDOFF.md`.
+- The page is no longer dark while the town loads: pictures shot in the game, and tips. `tools/art.mjs` makes them.
+- Your headlights light the road ahead now. They were switched off wherever a building would have shaded the street by day, and burnt out the first three metres everywhere else.
+- The police helicopter's search light no longer draws a huge arc when the camera is inside it. Shine on hair follows the strands.
+
 **2026-12-28, Claude: pulled over.** On `main`. Read "Traffic stops" in `HANDOFF.md`.
 - Patrol cars drive in ordinary traffic. Speed past one, run a red light, drive on the beach or bump into it, and it lights up behind you. Stop, and an officer walks up to your window. Say sorry, make a joke, offer $200 or floor it. In a stolen car they may read the plate.
 - Two officers with names and 72 recorded lines each. Whoever sits next to you has an opinion.
