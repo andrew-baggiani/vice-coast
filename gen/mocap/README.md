@@ -10,7 +10,7 @@ CMU=~/cmu/data python3 build.py        # rewrites site/js/clips.js, needs numpy 
 
 - `bvh.py` reads a take and works out where every joint is.
 - `retarget.py` puts it on the game's skeleton (`Take`): limb by limb, soles flat, palms turned the way they hang.
-- `loops.py` cuts it: `stride` averages every step of a take and its mirror image into one clean stride that starts with the left foot furthest forward, `still` finds the calmest stretch of standing, `plant` nails the feet down, `tall`, `lower`, `wild`, `gaze` and `floor` correct posture.
+- `loops.py` cuts it: `stride` averages every step of a take and its mirror image into one clean stride that starts with the left foot furthest forward, `still` finds the calmest stretch of standing, `plant` nails the feet down, `vault` lets a walk go over a nearly straight standing leg (people in a studio keep their knees bent, which looks like sneaking), `tall`, `lower`, `wild`, `gaze` and `floor` correct posture.
 - `hands.py` makes the resting hands and the open one.
 - `act` in `build.py` cuts one gesture out of a take and turns it to face forward; `loop` makes a gesture that can go on. `air=.35` is for takes where the feet leave the ground. Where a gesture moves the body along (getting up takes .7 m), the clip stays in place and the game moves the person.
 - `build.py` is the list: which take becomes which clip. Running it twice gives the same file. `real` in `clips.js` lists the captured clips; the others are the hand-made ones from `gen/humans/clips.py`.

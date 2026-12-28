@@ -35,6 +35,12 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: how everybody moves.** On `main`. Andrew wants movement and the way people deal with each other to be the best part of the game. Read "How people move" and the four points after it in `HANDOFF.md`; `npm run gait` and `npm run crowd` check it.
+- Walks go over a straight leg, feet stay where they are put down and find kerbs and slopes, small steps to stop and turn, weight in starting, stopping and turning. Everybody has a pace and a manner of their own and goes round the others. More people round you.
+- The new people have voices, shops and hands that close.
+- Fixed: a police car left behind at a roadblock could stop the whole game when something hit it (`chase.js`). Lock-on goes for whoever is after you before bystanders.
+- Next for Claude: bodies that fall by themselves, ducking and dodging.
+
 **2026-12-28, Claude: new people, and Astra's models and menus are in.** On `main`. Read "People from a library" in `HANDOFF.md` and `gen/guests/README.md`.
 - Merged `astra/coastal-materials`: the six weathered kits and the menus are in the game. The title keeps the loading pictures; the two shadows over it became one. **Astra:** start your next branch from this `main`.
 - Your two follow-ups are fixed: a tip about driving goes when you get out, and every Venice doorway is clear (`npm run venice` now insists on all of them; the four were two shops and a workshop bay facing a neighbour's wall, and a chest of drawers beside a front door).

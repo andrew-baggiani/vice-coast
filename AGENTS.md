@@ -8,7 +8,7 @@ Read this, then `HANDOFF.md` (formats) and `TASKS.md` (who has what). They are t
 3. Work on a branch: `astra/<task>` or `claude/<task>`.
 
 ## Ending a session (this is what lets the other agent continue)
-1. `npm test`, `npm run roads`, `npm run roll`, `npm run doors`, `npm run screens`, `npm run inputs`, `npm run sound`, `npm run venice`, `npm run leads` and `npm run soak` must pass. `npm run shots` writes eight frames; look at them.
+1. `npm test`, `npm run roads`, `npm run roll`, `npm run doors`, `npm run screens`, `npm run inputs`, `npm run sound`, `npm run venice`, `npm run leads`, `npm run gait`, `npm run crowd` and `npm run soak` must pass. `npm run shots` writes eight frames; look at them.
 2. Set the task to `done` or `paused`. If paused, write the exact next step.
 3. Add a log entry at the top of the log: date, agent, what changed, what is unfinished, anything surprising.
 4. Commit everything, generated files included.
