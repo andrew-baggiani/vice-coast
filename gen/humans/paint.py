@@ -89,15 +89,6 @@ def ringlets(w, h, n, amp, turns, seed, strands_=11, th=2.2, fill=.6): # ribbons
     return _card(col, al, w, h)
 def _card(col, al, w, h):
     col = cv2.resize(col, (w, h), interpolation=cv2.INTER_AREA); al = cv2.resize(al, (w, h), interpolation=cv2.INTER_AREA); c = np.where(al > .02, col / np.maximum(al, .02), 0); m = al > .3; c = grow(c[..., None], m, 40)[..., 0]; c = np.where(m | (c > 0), c, .4); return np.dstack([c, c, c, np.clip(al * 1.15, 0, 1)]).astype(np.float32)
-def strands(kind, w=256, h=512, seed=0): # one clump card: RGBA, root at the top
-    if kind == 'curl': return ringlets(w, h, 5, .125, 3.3, seed)
-    if kind == 'spring': return ringlets(w, h, 3, .17, 2.4, seed, 15, 2.6)
-    if kind == 'coil': return ringlets(w, h, 13, .062, 6.5, seed, 7, 1.8, .7)
-    r = np.random.default_rng(seed); S = 2; W, H = w * S, h * S; col = np.zeros((H, W), np.float32); al = np.zeros((H, W), np.float32); n = {'wave': 120, 'straight': 170, 'fuzz': 220}[kind]
-    for i in range(n):
-        x0 = r.normal(.5, .17 if kind != 'fuzz' else .24); ln = r.uniform(.62, .98) if i % 5 else r.uniform(.35, .6); y0 = r.uniform(-.02, .05) if kind != 'fuzz' else r.uniform(0, .55); ph = r.random() * 6.28; amp = {'wave': r.uniform(.015, .05), 'straight': r.uniform(0, .014), 'fuzz': r.uniform(.01, .05)}[kind]; fr = {'wave': r.uniform(1, 2.2), 'straight': 1., 'fuzz': r.uniform(1, 2.5)}[kind]; dr = r.normal(0, .10); br = r.uniform(.45, 1.); k = 60; t = np.linspace(0, 1, k); y = y0 + t * ln * (1 if kind != 'fuzz' else .5); a = ph + t * 6.28 * fr; x = x0 + dr * t + amp * np.sin(a) * np.minimum(1, t * 5); lit = .55 + .45 * np.cos(a + .6) if kind == 'wave' else np.ones(k) * .9; th = {'wave': 3., 'straight': 2.6, 'fuzz': 2.4}[kind] * S
-        for q in range(k - 1): tw = max(1, int(round(th * (1 - .75 * t[q])))); p0 = (int(x[q] * W * 8), int(y[q] * H * 8)); p1 = (int(x[q + 1] * W * 8), int(y[q + 1] * H * 8)); cv2.line(col, p0, p1, float(br * (.45 + .75 * lit[q]) * (.62 + .5 * t[q])), tw, cv2.LINE_AA, 3); cv2.line(al, p0, p1, 1., tw, cv2.LINE_AA, 3)
-    return _card(col, al, w, h)
 # ---- original fabric prints, drawn in texture space (u,v in repeats)
 def pattern(kind, h, w, scale, cols, seed=3):
     c = [lin(hexc(x)) for x in cols]; im = np.ones((h, w, 3), np.float32) * c[0]; r = np.random.default_rng(seed); s = scale; y, x = np.mgrid[0:h, 0:w].astype(np.float32)

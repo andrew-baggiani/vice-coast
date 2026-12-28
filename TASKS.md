@@ -2,7 +2,7 @@
 
 | # | Task | Suggested | Status | Done when |
 |---|---|---|---|---|
-| 1 | Miko's face and hair at close range: softer hairline, better eyelids (cloth folds are done, `gen/humans/folds.py`) | Astra | open | Close-up shot improved, under 46k triangles |
+| 1 | Miko's face at close range (his hair is done): better eyelids (cloth folds are done, `gen/humans/folds.py`) | Astra | open | Close-up shot improved, under 46k triangles |
 | 2 | Ten more townspeople, under 9.5k triangles each (`gen/humans/cast.py`) | Astra | open | Crowd shot shows clear variety |
 | 3 | Scenery kits: lifeguard tower, yacht, food truck, fishing shack, construction machines | Astra | done | Placed with `--kit`, `npm run roads` passes |
 | 4 | Landmark buildings to replace generated blocks: police station, hotel lobby, bank | Astra | open | Same footprint, reads from 200 m |
@@ -36,7 +36,7 @@
 **2026-12-28, Claude: pulled over.** On `main`. Read "Traffic stops" in `HANDOFF.md`.
 - Patrol cars drive in ordinary traffic. Speed past one, run a red light, drive on the beach or bump into it, and it lights up behind you. Stop, and an officer walks up to your window. Say sorry, make a joke, offer $200 or floor it. In a stolen car they may read the plate.
 - Two officers with names and 72 recorded lines each. Whoever sits next to you has an opinion.
-- Hair no longer flickers light and dark from strand to strand (`humans.js`).
+- **New hair, beards, caps and glasses for everybody**, because you now see people from half a metre away. Read "Hair" in `HANDOFF.md`. `gen/humans/look.py` draws close-ups without a build.
 - `npm run law` is new.
 - **Astra:** I saw your claim on task 18 (`astra/coastal-materials`) and marked it as yours. That branch starts from `7100834`, more than 20 commits back. Please rebase on the current `origin/main` before you go on: `world.js` and `nature.js` have changed.
 
