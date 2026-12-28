@@ -13,7 +13,7 @@ EYE={'cal':dict(view=(.10,17.37,1.05,.46,900),up=[(62,250),(95,218),(140,200),(1
 def bil(I,x,y): x=np.asarray(x,np.float32).ravel(); y=np.asarray(y,np.float32).ravel(); I=I.astype(np.float32); return np.concatenate([cv2.remap(I,x[i:i+30000].reshape(1,-1),y[i:i+30000].reshape(1,-1),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)[0] for i in range(0,len(x),30000)])
 class Front: # look up the surface from the front: which triangle lies at x, y
     def __init__(s,V,T,box): # box: x0,x1,y0,y1,zmin
-        c=V[T].mean(1); n=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]); m=(c[:,0]>box[0])&(c[:,0]<box[1])&(c[:,1]>box[2])&(c[:,1]<box[3])&(c[:,2]>box[4])&(n[:,2]>0); s.ix=np.where(m)[0]; s.T=T[m]; s.V=V; q=V[s.T]; s.a=q[:,0,:2]; s.e1=q[:,1,:2]-s.a; s.e2=q[:,2,:2]-s.a; s.den=s.e1[:,0]*s.e2[:,1]-s.e2[:,0]*s.e1[:,1]; s.lo=q[...,:2].min(1)-.004; s.hi=q[...,:2].max(1)+.004; s.z=q[...,2].max(1)
+        c=V[T].mean(1); n=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]); m=(c[:,0]>box[0])&(c[:,0]<box[1])&(c[:,1]>box[2])&(c[:,1]<box[3])&(c[:,2]>box[4])&(n[:,2]>0); s.ix=np.where(m)[0]; s.zlo=box[4]; s.T=T[m]; s.V=V; q=V[s.T]; s.a=q[:,0,:2]; s.e1=q[:,1,:2]-s.a; s.e2=q[:,2,:2]-s.a; s.den=s.e1[:,0]*s.e2[:,1]-s.e2[:,0]*s.e1[:,1]; s.lo=q[...,:2].min(1)-.004; s.hi=q[...,:2].max(1)+.004; s.z=q[...,2].max(1)
     def at(s,P): # -> triangle corners (n,3), weights (n,3)
         P=np.asarray(P,float); tri=np.zeros((len(P),3),int); W=np.zeros((len(P),3))
         for a in range(0,len(P),4000):
@@ -22,6 +22,37 @@ class Front: # look up the surface from the front: which triangle lies at x, y
 def lids(n):
     E=EYE[n]; vx,vy,vw,vh,px=E['view']; f=lambda q:np.array([[vx-vw/2+a/px*vw,vy+vh/2-b/px*vw] for a,b in q]); return f(E['up']),f(E['lo'])
 def curve(q,x): return PchipInterpolator(q[:,0],q[:,1])(x)
+def disc(T,wd,sel): # the chosen triangles as one piece without holes or pinched corners, so its rim is a single loop
+    import scipy.sparse as sp; from scipy.sparse.csgraph import connected_components as cc
+    F=wd[T]; m=wd.max()+1; near=np.zeros(m,bool); near[F[sel].reshape(-1)]=True
+    for _ in range(3): near[F[near[F].any(1)].reshape(-1)]=True
+    ix=np.where(near[F].all(1))[0]; f=F[ix]; s=sel[ix].copy(); n=len(ix); e=np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1); k=e[:,0].astype(np.int64)*m+e[:,1]; o=np.argsort(k,kind='stable'); q=np.where(k[o][1:]==k[o][:-1])[0]; a,b=o[q]%n,o[q+1]%n
+    def big(mask): c=cc(sp.csr_matrix(((mask[a]&mask[b]).astype(float),(a,b)),(n,n)),directed=False)[1]; ct=np.bincount(c[mask],minlength=c.max()+1); return mask&(c==ct.argmax())
+    for _ in range(12):
+        s=big(s); s=~big(~s); p=f[s]; ed=np.concatenate([p[:,[0,1]],p[:,[1,2]],p[:,[2,0]]]); have=set(map(tuple,ed.tolist())); st=[x for x,y in have if (y,x) not in have]; u,c=np.unique(st,return_counts=True); bad=u[c>1]
+        if not len(bad): break
+        s|=np.isin(f,bad).any(1)
+    out=np.zeros(len(T),bool); out[ix[s]]=True; return out
+def rim(Tp,wd,V=None): # the corners round the outside of the piece, in order; small holes the mesh had already do not count, and what lies inside the outer ring goes with the piece
+    c={(wd[a],wd[b]):a for a,b in np.concatenate([Tp[:,[0,1]],Tp[:,[1,2]],Tp[:,[2,0]]])}; nxt={a:(b,i) for (a,b),i in c.items() if (b,a) not in c}; best=[]; left=set(nxt); all_=[]
+    while left:
+        st=a=next(iter(left)); loop=[]
+        while a in left: left.discard(a); b,i=nxt[a]; loop.append(i); a=b
+        all_.append(loop)
+        if a==st and len(loop)>len(best): best=loop
+    if V is not None and best: p=V[best][:,:2].astype(np.float32).reshape(-1,1,2); nxt=[i for l in all_ for i in l if l is best or cv2.pointPolygonTest(p,(float(V[i,0]),float(V[i,1])),False)<=0]
+    assert len(best)>.75*len(nxt),(len(best),len(nxt)); return best
+def simple(q): # a loop whose sides do not cross each other
+    n=len(q); a,b=q,np.roll(q,-1,0); x=lambda p,r,s:(r[...,0]-p[...,0])*(s[...,1]-p[...,1])-(r[...,1]-p[...,1])*(s[...,0]-p[...,0]); i,j=np.triu_indices(n,2); k=~((i==0)&(j==n-1)); i,j=i[k],j[k]; return not ((x(a[i],b[i],a[j])*x(a[i],b[i],b[j])<=0)&(x(a[j],b[j],a[i])*x(a[j],b[j],b[i])<=0)).any()
+def cut(T,wd,V,e,mask,ring,also=None): # the smallest change to the size of the hole that gives a clean rim round everything that has to go in
+    for m_,k in [(mask,k) for k in (1.,.94,1.07,.88,1.14,1.22)]+([(also,k) for k in (1.,.94,1.07,.88,1.14,1.22)] if also is not None else [])+[(mask,.82),(mask,1.3)]:
+        sel=disc(T,wd,m_&(e<k))
+        if not sel.any(): continue
+        try: loop=rim(T[sel],wd,V)
+        except AssertionError: continue
+        q=V[loop][:,:2]; p=q.astype(np.float32).reshape(-1,1,2)
+        if simple(q) and min(cv2.pointPolygonTest(p,(float(a),float(b)),True) for a,b in ring)>.012: return sel,loop
+    raise AssertionError('no clean hole')
 def insert(n,R,V,N,UV,W,MD,T,P,D,Nm):
     """V.. all corners (posed), T triangles of the close-up level, P their parts; D colour sheet, Nm normal sheet (red, green, opacity)"""
     E=EYE[n]; up,lo=lids(n); mid=E['mid']; x0,x1=up[0,0],up[-1,0]; cx=(x0+x1)/2; cy=(curve(up,cx)+curve(lo,cx))/2; L=R.LB; F=Front(V,T,(cx-.6,2*mid-cx+.6,cy-.6,cy+.6,L['ear_l'][2]+.25)); ax_,ay_=.27,.172
@@ -31,8 +62,10 @@ def insert(n,R,V,N,UV,W,MD,T,P,D,Nm):
     # the same skin mirrored round the left eye on the body sheet, so both sides meet their patch
     Pm=R.pos; on=R.K>=0; m=on&(np.abs(Pm[...,0]-(2*mid-cx))<.55)&(np.abs(Pm[...,1]-cy)<.42)&(Pm[...,2]>L['ear_l'][2]+.3); pm=Pm[m]; qm=np.stack([2*mid-pm[:,0],pm[:,1]],1); e=np.hypot((qm[:,0]-cx)/ax_,(qm[:,1]-cy)/ay_); al=(1-sst(1.32,1.75,e))*sst(-.02,.05,mid-qm[:,0]); t,w=F.at(qm); uv=(UV[t]*w[...,None]).sum(1); c2=bil(D,uv[:,0]*S-.5,uv[:,1]*S-.5); D[m]=D[m]*(1-al[:,None])+c2*al[:,None]
     # ---- lids and lashes painted along the opening
-    gx=q[:,0]; gy=q[:,1]; inx=np.clip(gx,x0,x1); yu,yl=curve(up,inx),curve(lo,inx); xd=np.linspace(x0,x1,400); du=cKDTree(np.stack([xd,curve(up,xd)],1)).query(q)[0]; dl=cKDTree(np.stack([xd,curve(lo,xd)],1)).query(q)[0]; inside=(gy<yu)&(gy>yl)&(gx>x0)&(gx<x1); dd_=np.where(inside,0,np.minimum(du,dl)); u=(inx-x0)/(x1-x0); fem=n=='wren'; r=np.random.default_rng(3); C=C.reshape(-1,3)
+    gx=q[:,0]; gy=q[:,1]; inx=np.clip(gx,x0,x1); yu,yl=curve(up,inx),curve(lo,inx); xd=np.linspace(x0,x1,400); du=cKDTree(np.stack([xd,curve(up,xd)],1)).query(q)[0]; dl=cKDTree(np.stack([xd,curve(lo,xd)],1)).query(q)[0]; inside=(gy<yu)&(gy>yl)&(gx>x0)&(gx<x1); dd_=np.where(inside,0,np.minimum(du,dl)); u=(inx-x0)/(x1-x0); fem=E.get('fem',n=='wren'); r=np.random.default_rng(3); C=C.reshape(-1,3)
     skin=np.median(C[(du>.045)&(du<.075)&(gy>yu)&(np.abs(gx-cx)<.09)],0); skl=np.median(C[(dl>.04)&(dl<.08)&(gy<yl)&(np.abs(gx-cx)<.09)],0); lw_=sst(-.02,.02,gy-(yu+yl)/2)[:,None]; skin=skl*(1-lw_)+(skin if fem else skl*np.array([.93,.90,.89]))*lw_; clean=1-sst(.016,.058,dd_); C=C*(1-clean[:,None]*.75)+skin*np.array([.95,.89,.87])*clean[:,None]*.75 # old painted lashes fade into plain lid skin
+    if E.get('soft'): # heavy painted shade over the eye is lifted a little: on a closed lid it would be a black patch
+        lu=C@[.3,.59,.11]; ls=float((skin if skin.ndim==1 else np.median(skin,0))@[.3,.59,.11]); want=ls*E['soft']*(1-.25*sst(.05,.13,dd_)); g_=np.where(lu<want,want/np.maximum(lu,8),1.)**.9; k_=(1-sst(.10,.17,dd_))*((gy>yl)|(dl<.05)); t_=((g_-1)*k_).clip(0,1)[:,None]; C=C*(1+(g_-1)*k_)[:,None]; C=C*(1-t_*.8)+(skin if skin.ndim==1 else np.median(skin,0))*(want/ls)[:,None]*t_*.8
     line=np.exp(-(du/(.0125 if fem else .009))**2)*(gy>(yu+yl)/2-.01)*(.55+.45*(1-u)); wing=np.exp(-(np.hypot((gx-x0+.018)/.030,(gy-yu[0]*0-up[0,1]-.004)/.008))**2)*(.55 if fem else 0); crease=np.exp(-((du-(.052 if fem else .040))/.012)**2)*(gy>yu)*sst(0,.18,u)*sst(1.02,.80,u)*.34; low=np.exp(-(dl/.009)**2)*(gy<(yu+yl)/2)*(.40 if fem else .26)
     k=np.clip(line*.92+wing,0,.94)[:,None]; C=C*(1-k)+np.array([26,18,15])*k; C*=1-np.array([.62,.72,.78])*crease[:,None]; C=C*(1-low[:,None])+np.array([92,52,44])*low[:,None]; ins=(gy<yu)&(gy>yl)&(gx>x0)&(gx<x1); C[ins]=np.where((gy[ins]-yl[ins]<yu[ins]-gy[ins])[:,None],np.array([176,112,100]),np.array([44,28,24]))
     C=C.reshape(ph,pw,3); C[ins.reshape(ph,pw)]=cv2.GaussianBlur(C,(0,0),1.0)[ins.reshape(ph,pw)]; D[py:py+ph,px:px+pw]=C; Nm[py:py+ph,px:px+pw]=(128,128,255)
@@ -54,16 +87,8 @@ def insert(n,R,V,N,UV,W,MD,T,P,D,Nm):
     # ---- geometry, one eye at a time
     out=dict(V=[V],N=[N],UV=[UV],W=[W],MD=[MD.copy()],T=[],P=[]); base=len(V); keep=np.ones(len(T),bool); out['MD'][0][:,[0,10,11]]=0; key=np.round(V*400).astype(np.int64); _,wd=np.unique(key,axis=0,return_inverse=True); wd=wd.reshape(-1); tc=V[T].mean(1); info={}
     for q_,mir in (('r',0),('l',1)):
-        fx=(lambda a:2*mid-a) if mir else (lambda a:a); ecx=fx(cx); e=np.hypot((tc[:,0]-ecx)/ax_,(tc[:,1]-cy)/ay_); sel=np.zeros(len(T),bool); sel[F.ix]=e[F.ix]<1; keep&=~sel; Tp=T[sel]
-        ed_=np.concatenate([Tp[:,[0,1]],Tp[:,[1,2]],Tp[:,[2,0]]]); nxt={}; cnt_={}
-        for a_,b_ in ed_: cnt_[(wd[a_],wd[b_])]=(a_,b_)
-        for (a_,b_),(i_,j_) in cnt_.items():
-            if (b_,a_) not in cnt_: nxt[a_]=(b_,i_)
-        st=next(iter(nxt)); loop=[]; a_=st
-        while True:
-            b_,i_=nxt[a_]; loop.append(i_); a_=b_
-            if a_==st: break
-        assert len(loop)==len(nxt),(len(loop),len(nxt)); bd=V[loop]; nb=len(loop)
+        fx=(lambda a:2*mid-a) if mir else (lambda a:a); ecx=fx(cx); e=np.hypot((tc[:,0]-ecx)/ax_,(tc[:,1]-cy)/ay_); fr=np.zeros(len(T),bool); fr[F.ix]=True; lp_=np.concatenate([np.stack([fx(x_),curve(c_,x_)],1) for x_ in [np.linspace(x0,x1,24)] for c_ in (up,lo)]); sel,loop=cut(T,wd,V,e,fr,lp_,tc[:,2]>F.zlo); keep&=~sel; Tp=T[sel]
+        bd=V[loop]; nb=len(loop)
         M=22; tt=(1-np.cos(np.linspace(0,np.pi,M)))/2*.5+np.linspace(0,1,M)*.5; xs=x0+(x1-x0)*tt; uL=np.stack([xs,curve(up,xs)],1); lL=np.stack([xs,curve(lo,xs)],1); ring=np.concatenate([uL,lL[-2:0:-1]]); nr=len(ring); isup=np.r_[np.ones(M,bool),np.zeros(M-2,bool)]; tan=un(np.roll(ring,-1,0)-np.roll(ring,1,0)); nor=np.stack([-tan[:,1],tan[:,0]],1); nor*=np.sign((nor*(ring-[cx,cy])).sum(1))[:,None]; 
         for _ in range(3): nor=un(.5*nor+.25*np.roll(nor,1,0)+.25*np.roll(nor,-1,0))
         rings=[ring]+[ring+nor*d for d in (.011,.026,.046,.072)]; pts=np.concatenate(rings); B2=np.stack([fx(bd[:,0]),bd[:,1]],1); poly=B2.astype(np.float32).reshape(-1,1,2); ins_=lambda p,g:np.array([cv2.pointPolygonTest(poly,(float(a),float(b)),True)>g for a,b in p]); ok=ins_(pts,.012); ok[:nr]=True; idr=np.where(ok)[0]

@@ -1,7 +1,7 @@
 // What people do together on the beach: volleyball, a disc or a ball going to and fro, dancing round a speaker, a yoga class, somebody having their picture taken,
 // people up to their waists in the sea, anglers on the pier. A Scene owns a few pedestrians in state 'follow' and tells each of them where to go (guide).
 // Scare, hit or rob one of them and they are ordinary people again; once they have calmed down they come back and carry on. You can join the game and the dance.
-import { THREE, U, clamp, lerp, damp, dampAng, wrap, sstep } from './core.js'; import { G } from './state.js'; import { groundH, near, SEA } from './world.js'; import { Audio } from './audio.js';
+import { FOLK, sandy } from './humans.js'; import { THREE, U, clamp, lerp, damp, dampAng, wrap, sstep } from './core.js'; import { G } from './state.js'; import { groundH, near, SEA } from './world.js'; import { Audio } from './audio.js';
 const R = Math.random, one = L => L[R() * L.length | 0], grav = 9.8, V = new THREE.Vector3(), W = new THREE.Vector3(), at2 = (p, q) => Math.atan2(q.x - p.x, q.z - p.z), gap = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
 const M = {}, mat = (k, o) => M[k] ||= new THREE.MeshStandardMaterial(typeof o == 'function' ? o() : o);
 const paint = k => { // pictures for the balls, the disc and the net
@@ -33,7 +33,7 @@ const by = (p, l, f) => [p.x + Math.cos(p.h) * l + Math.sin(p.h) * f, p.z - Math
 function hands(p, w, L, r, dt, k = 13) { const m = p.gm, a = p.a; m.w = damp(m.w || 0, w, k, dt); if (L) { if (!m.L || m.w < .04) { m.L = [...L]; m.R = [...r]; } else for (let i = 0; i < 3; i++) { m.L[i] = damp(m.L[i], L[i], 20, dt); m.R[i] = damp(m.R[i], r[i], 20, dt); } } if (m.w < .012) { if (m.f && a.hold === m.f) a.hold = null; return; } if (!m.L) return; m.f ||= go => { const s = (p.p?.obj || p.obj).scale.x || 1, q = p.gm; if (!q) return; go('hl', q.L[0] / s, q.L[1] / s, q.L[2] / s, q.w * (q.one ? 0 : 1)); go('hr', q.R[0] / s, q.R[1] / s, q.R[2] / s, q.w); }; a.hold = m.f; }
 
 class Scene {
-  constructor(S) { this.S = S; this.P = []; this.t = 0; this.s = Math.sin(S.a || 0); this.c = Math.cos(S.a || 0); this.y = groundH(S.x, S.z, S.y ?? 2); this.cast = [...this.constructor.folk].sort(() => R() - .5); }
+  constructor(S) { this.S = S; this.P = []; this.t = 0; this.s = Math.sin(S.a || 0); this.c = Math.cos(S.a || 0); this.y = groundH(S.x, S.z, S.y ?? 2); const C = this.constructor, L = [...C.folk, ...(C.also || [])].filter(w => FOLK[w] && (C.dry || sandy(w))); this.cast = (L.length ? L : [...C.folk]).sort(() => R() - .5); }
   at(l, u) { return [this.S.x + this.c * l + this.s * u, this.S.z - this.s * l + this.c * u]; } // the scene's own metres: l to the left, u ahead of where it faces
   to(x, z) { const dx = x - this.S.x, dz = z - this.S.z; return [dx * this.c - dz * this.s, dx * this.s + dz * this.c]; }
   add(l, u, folk) { const [x, z] = this.at(l, u), p = new G.Ped(x, z, { folk: folk || this.cast[this.P.length % this.cast.length], st: 'follow', h: (this.S.a || 0) + (u > 0 ? Math.PI : 0) }); p.scn = this; p.gm = { l, u, w: 0, on: 1 }; p.guide = dt => this.guide(p, dt); if (this.S.y !== undefined) p.y = this.y; this.P.push(p); return p; }
@@ -56,7 +56,7 @@ const ready = p => (p.p?.obj || p.obj).scale.x || 1;
 // ---- beach volleyball, two against two. l runs along the net, u across it; over the net in three touches: up, set, smash
 const NET = 2.3, HL = 4, HU = 7, TO = 5, OVER = { serve: 1, spike: 1, tip: 1 };
 export class Volley extends Scene {
-  static folk = ['surfer', 'beach', 'runner', 'jogger', 'street', 'student'];
+  static folk = ['surfer', 'beach', 'runner', 'jogger', 'street', 'student']; static also = ['boxer', 'baller', 'marta'];
   constructor(S) { super(S); this.ball = new Ball('volley', .107); this.score = [0, 0]; for (const [l, u] of [[-1.9, -4], [1.9, -4.2], [1.9, 4], [-1.9, 4.2]]) this.add(l, u).gm.tm = u < 0 ? 0 : 1; this.tm = this.n = 0; this.serveTo(R() < .5 ? 0 : 1); this.ball.held = this.srv; this.st = 'walk'; this.w = 1; }
   team(t) { const L = this.P.filter(p => p.gm.tm == t && !p.gm.out && this.ok(p)); if (this.you && G.player.gm.tm == t) L.push(G.player); return L; }
   pick(t, l, u) { const [x, z] = this.at(l, u); let b = null, m = 1e9; for (const p of this.team(t)) { const d = Math.hypot(p.x - x, p.z - z) * (p === G.player ? .7 : 1); if (d < m) { m = d; b = p; } } return b; }
@@ -149,7 +149,7 @@ class Pair extends Scene {
   fetch(p, dt) { const b = this.ball, m = p.gm, fb = at2(p, b); if (m.pk > G.t) { if (m.pk - G.t < .42 && !b.held) { b.held = p; b.fly = 0; this.f = null; this.w = 1.1; } return [fb, 0]; } const r = this.go(p, b.x, b.z, 3.8, fb, dt); if (m.gap < .55) { m.pk = G.t + .8; p.a.play('pick', { fade: .15, out: .3, id: 'gm' }); return [fb, 0]; } return r; }
 }
 export class Disc extends Pair { // thrown with a flick from across the body, ten metres and more
-  static folk = ['surfer', 'beach', 'runner', 'student', 'jogger', 'street'];
+  static folk = ['surfer', 'beach', 'runner', 'student', 'jogger', 'street']; static also = ['baller', 'marta'];
   constructor(S) { super(S); this.ball = new Ball('disc', .136); this.add(0, -5.6); this.add(0, 5.6); this.w = 1.4; this.ball.held = this.P[0]; }
   guide(p, dt) {
     const b = this.ball, m = p.gm, q = this.mate(p), f = q ? at2(p, q) : p.h, have = b.held === p; m.eye = have && q ? q : b; const T = b.fly == 1 && this.who === p ? b.T - b.t : 9;
@@ -185,7 +185,7 @@ const BPM = 112, S16 = 60 / BPM / 4, BEAT = 60 / BPM, LEN = { dance: 1, dance2: 
 const swing = k => { const n = Math.max(2, Math.round(LEN[k] / BEAT / 2) * 2); return LEN[k] / (n * BEAT); }; // a whole number of beats
 const BASS = [45, 0, 0, 45, 0, 0, 52, 0, 41, 0, 0, 41, 0, 48, 0, 43], PLUCK = [69, 0, 72, 0, 76, 0, 0, 74, 0, 72, 0, 69, 0, 67, 0, 0, 69, 0, 72, 0, 77, 0, 0, 76, 0, 74, 0, 72, 0, 71, 0, 67], hz = n => 440 * 2 ** ((n - 69) / 12);
 export class Party extends Scene {
-  static folk = ['street', 'beach', 'night', 'surfer', 'student', 'sundress', 'tourist', 'bigman'];
+  static folk = ['street', 'beach', 'night', 'surfer', 'student', 'sundress', 'tourist', 'bigman']; static also = ['boxer', 'marta', 'baller'];
   constructor(S) { super(S); const n = G.Q.peds < 20 ? 3 : 4 + (R() * 2 | 0); for (let i = 0; i < n; i++) { const a = (i + .5) / n * 6.283 + (R() - .5) * .4, r = 1.75 + R() * .5; const m = this.add(Math.sin(a) * r, Math.cos(a) * r).gm; m.k = null; } this.k = 0; this.star = this.P[0]; this.w = 8; }
   guide(p, dt) {
     const m = p.gm, star = p === this.star, S = this.S, [x, z] = star ? this.at(.1, 1.05) : this.at(m.l, m.u), face = star ? Math.atan2(G.cam.position.x - p.x, G.cam.position.z - p.z) : at2(p, this.you && this.sp ? G.player : { x: S.x, z: S.z }); m.eye = star ? null : this.you ? G.player : this.star; if (!m.dn || m.dn < G.t && !star) { const L = MOVES[p.p.sex] || MOVES.m; m.k = one(L.filter(k => k != m.k)); m.dn = G.t + 9 + R() * 9; m.mv = 1; if (R() < .5) p.p.express('smile', 1, 6); }
@@ -236,7 +236,7 @@ export class Wade extends Scene {
 // ---- a rod over the rail and all the time in the world
 let ROD; const rod = () => { const m = new THREE.Mesh(ROD ||= new THREE.CylinderGeometry(.006, .02, 2.5, 6).translate(0, 1.1, 0), mat('rod', { color: '#2e2620', roughness: .5 })); m.userData.q = new THREE.Quaternion().setFromEuler(new THREE.Euler(1.0, 0, 0)); m.castShadow = true; return m; };
 export class Angle extends Scene {
-  static folk = ['grandpa', 'vaquero', 'worker', 'bigman', 'tourist'];
+  static folk = ['grandpa', 'vaquero', 'worker', 'bigman', 'tourist']; static also = ['fisher', 'fisher']; static dry = 1; // dry: on planks, any clothes will do
   constructor(S) { super(S); for (const l of R() < .45 ? [-.9, .9] : [0]) { const p = this.add(l, 0); p.h = S.a; p.gm.w0 = 4 + R() * 9; } this.w = 6 + R() * 9; }
   gear(p, on) { const m = p.gm; if (on && !m.rod) { m.rod = rod(); p.p.R.attach('hand_r', m.rod, 0, -.05, .03); m.line = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), M.fl ||= new THREE.LineBasicMaterial({ color: '#e9eef2', transparent: true, opacity: .55 })); m.line.frustumCulled = false; G.scene.add(m.line); } else if (!on && m.rod) { p.p.R.detach(m.rod); G.scene.remove(m.line); m.line.geometry.dispose(); m.rod = m.line = null; } }
   guide(p, dt) { const m = p.gm, r = this.go(p, ...this.at(m.l, m.u), 1.2, this.S.a, dt); m.eye = null; if (r[1]) { if (m.dn) { p.a.halt('dn'); m.dn = 0; } } else if (!m.dn) { m.dn = 1; this.gear(p, 1); p.a.play('fish', { fade: .4, out: .4, loop: 1, end: 1e9, at: R() * 2, id: 'dn' }); } if ((m.w0 -= dt) < 0) { m.w0 = 9 + R() * 16; if (m.dn) p.a.play(R() < .5 ? 'reel' : 'cast', { fade: .25, out: .4, id: 'gm' }); } if (m.line) { const d = G.dist(p.x, p.z); m.line.visible = d < 45; if (d < 45) { m.rod.updateWorldMatrix(true, false); W.set(0, 2.34, 0).applyMatrix4(m.rod.matrixWorld); const a = m.line.geometry.attributes.position, x = p.x + Math.sin(this.S.a) * 6.5, z = p.z + Math.cos(this.S.a) * 6.5; a.setXYZ(0, W.x, W.y, W.z); a.setXYZ(1, lerp(W.x, x, .55), lerp(W.y, SEA, .72), lerp(W.z, z, .55)); a.setXYZ(2, x, SEA, z); a.needsUpdate = true; } } return r; }

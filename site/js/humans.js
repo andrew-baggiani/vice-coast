@@ -1,7 +1,7 @@
 // People: loads baked characters, their textures and shading, detail levels and faces.
 import { THREE, U, mat, unpack, paint, clamp, lerp, damp, sstep, rng, pick, wrap, GL_BUMP } from './core.js';
 import { BONES, BI, NB, inflate, makeRig, newAnim, animate, loadClips } from './motion.js';
-import INFO from './folk/info.js'; import { SEA, terrain } from './world.js'; import { lipStep } from './story.js'; import { Audio } from './audio.js'; import { emit } from './state.js';
+import INFO from './folk/info.js'; import { SEA, terrain } from './world.js'; import { VENICE } from './place.js'; import { lipStep } from './story.js'; import { Audio } from './audio.js'; import { emit } from './state.js';
 export { newAnim, animate, makeRig }; const V3 = THREE.Vector3;
 export const MORPHS = ['blink', 'jaw', 'smile', 'frown', 'browUp', 'browDown', 'oo', 'ee', 'press', 'teeth', 'squint', 'wide', 'sneer'], MI = Object.fromEntries(MORPHS.map((m, i) => [m, i]));
 const PART = ['skin', 'eye', 'mouth', 'brow', 'hair', 'top', 'bottom', 'accent', 'shoes', 'metal', 'hat', 'glass', 'extra', 'under', 'sole'];
@@ -26,8 +26,8 @@ if(kd==3.){reflectedLight.indirectDiffuse+=diffuseColor.rgb*uAmb*.35;reflectedLi
 });
 // ---- textures: one layer per character
 const img = u => new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('texture ' + u)); m.src = u; });
-export async function sheets(count, size, aniso) { // crowd textures come as 4 x 2 sheets
-  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true }), D = [new Uint8Array(size * size * 4 * count), new Uint8Array(size * size * 4 * count)]; await Promise.all(Array.from({ length: Math.ceil(count / 8) }, (_, h) => Promise.all([0, 1].map(async k => { const m = await img(`tex/p/crowd${h}_${'an'[k]}_${size}.webp`); for (let i = h * 8; i < Math.min(count, h * 8 + 8); i++) { g.drawImage(m, (i % 4) * size, ((i % 8) >> 2) * size, size, size, 0, 0, size, size); D[k].set(g.getImageData(0, 0, size, size).data, i * size * size * 4); } })))); return arrays(D, size, count, aniso);
+export async function sheets(count, size, aniso, own = count, also = []) { // crowd textures come as 4 x 2 sheets, those of guests one by one: also = [layer, name]
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true }), D = [new Uint8Array(size * size * 4 * count), new Uint8Array(size * size * 4 * count)]; const taken = new Set(also.map(q => q[0])); await Promise.all(also.flatMap(([i, w]) => [0, 1].map(async k => { const m = await img(`tex/p/${w}_${'an'[k]}_${size}.webp`); g.drawImage(m, 0, 0, size, size); D[k].set(g.getImageData(0, 0, size, size).data, i * size * size * 4); })).concat(Array.from({ length: Math.ceil(own / 8) }, (_, h) => Promise.all([0, 1].map(async k => { const m = await img(`tex/p/crowd${h}_${'an'[k]}_${size}.webp`); for (let i = h * 8; i < Math.min(own, h * 8 + 8); i++) { if (taken.has(i)) continue; g.drawImage(m, (i % 4) * size, ((i % 8) >> 2) * size, size, size, 0, 0, size, size); D[k].set(g.getImageData(0, 0, size, size).data, i * size * size * 4); } }))))); return arrays(D, size, count, aniso);
 }
 function arrays(D, size, n, aniso) { const mk = (d, srgb) => { const t = new THREE.DataArrayTexture(d, size, size, n); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }; return { a: mk(D[0], true), n: D[1] && mk(D[1], false) }; }
 export async function layers(names, size, aniso) {
@@ -91,7 +91,9 @@ export class Hero extends Body {
 }
 // ---- everyone else
 export const FOLK = {}; let CM = null; export const crowd = () => CM; const ROLE = {}; for (const k in INFO) (ROLE[INFO[k].role || 'town'] = ROLE[INFO[k].role || 'town'] || []).push(k);
-export const roleKits = r => (ROLE[r] || []).filter(k => FOLK[k]);
+export const roleKits = r => (ROLE[r] || []).filter(k => FOLK[k]), LIKE = {}, sandy = w => FOLK[w] && INFO[w].sand !== 0, force = hot => hot && roleKits('swat').length ? 'swat' : 'cop'; // LIKE: whose words a guest speaks; sandy: dressed for the beach; force: who comes for you
+// Guests: people from a library that may be used in the game but not handed on in the open, so a plain copy of the project does without them (gen/guests/README.md)
+let GUEST = {}; const invite = async () => { GUEST = await import('./folk/guests.js').then(m => m.default, () => ({})); for (const w in GUEST) { const g = GUEST[w]; if (g.town && (g.town == 'venice') != VENICE) { delete GUEST[w]; continue; } const r = g.role || INFO[w]?.role || 'town'; INFO[w] = { ...INFO[w], ...g, role: r == 'town' ? undefined : r }; if (g.like) LIKE[w] = g.like; for (const k in ROLE) ROLE[k] = ROLE[k].filter(q => q != w); (ROLE[r] ||= []).push(w); } };
 export const STAND = { f: ['idleF', 'idleF', 'clasp', 'hips'], m: ['idle', 'look', 'look', 'clasp'] }, STRIDE = { f: ['walkF', 'walkF', 'walkC', 'walkU'], m: ['walk', 'walk2', 'walk3', 'walk3'] }; // everyone has a way of standing and walking
 export class Person extends Body {
   constructor(r = Math.random, o = {}) {
@@ -104,7 +106,7 @@ export async function loadMate(w, W) { // whichever of Cal and Wren you are not,
 }
 export function dropCast(name) { const k = FOLK[name]; if (!k) return; k.tex.a.dispose(); k.tex.n.dispose(); k.mat.dispose(); delete FOLK[name]; }
 export async function loadPeople(q, prog = () => { }) { // boot: clips, hero, first half of the town; the rest streams in after
-  const town = Object.keys(INFO).filter(k => INFO[k].role != 'cast'), [hk, ht] = await Promise.all([kit('miko'), layers(['miko'], 1024, 8), loadClips()]); HK = LK.miko = hk; HK.mat = skinMat(ht); HK.tex = ht; prog(.35); const tx = await sheets(town.length, q.folk || 512, 8); CM = skinMat(tx); CM.uniforms_a = tx.a; prog(.7); const one = async w => { const k = await kit(w, [0, 1, 2, 4, 5, 11]); k.layer = town.indexOf(w); FOLK[w] = k; }; const first = q.lite ? town.slice(0, 8).concat(['cop1', 'pelican', 'clerk']) : town; await Promise.all([...new Set(first)].map(one)); prog(1); return Promise.all(town.filter(w => !FOLK[w] && !first.includes(w)).map(one));
+  const own = Object.keys(INFO).filter(k => INFO[k].role != 'cast').length; await invite(); const town = Object.keys(INFO).filter(k => INFO[k].role != 'cast'), [hk, ht] = await Promise.all([kit('miko'), layers(['miko'], 1024, 8), loadClips()]); HK = LK.miko = hk; HK.mat = skinMat(ht); HK.tex = ht; prog(.35); const tx = await sheets(town.length, q.folk || 512, 8, own, town.flatMap((w, i) => GUEST[w] ? [[i, 'x_' + w]] : [])); CM = skinMat(tx); CM.uniforms_a = tx.a; prog(.7); const one = async w => { const k = await kit(GUEST[w] ? 'x_' + w : w, [0, 1, 2, 4, 5, 11]); k.name = w; k.layer = town.indexOf(w); FOLK[w] = k; }; const first = q.lite ? town.slice(0, 8).concat(['cop1', 'pelican', 'clerk']) : town; await Promise.all([...new Set(first)].map(one)); prog(1); return Promise.all(town.filter(w => !FOLK[w] && !first.includes(w)).map(one));
 }
 // plain painted surface for weapons and small props
 let PM; export const charMat = () => mat({ key: 'prop', vertexColors: true, ao: true, rim: .3, roughness: 1, metalness: 1, v: { head: 'attribute vec3 aPM;varying vec3 vPM;', begin: 'vPM=aPM;' }, f: { head: 'varying vec3 vPM;', rough: 'roughnessFactor=vPM.x;', metal: 'metalnessFactor=vPM.y;' } }); export const charMaterial = () => PM || (PM = charMat());

@@ -5,3 +5,9 @@ cars.log
 people.json
 gen/scan/out/
 gen/rodin/work/
+
+# people from the OpenGame library: may be used in the game, not published as files
+site/js/folk/x_*.js
+site/js/folk/guests.js
+site/tex/p/x_*
+gen/guests/work/

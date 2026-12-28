@@ -1,5 +1,5 @@
 // Chases: roadblocks, spike strips, the police helicopter, respray garages, and the helicopters you can take yourself.
-import { THREE, U, clamp, damp, wrap } from './core.js';
+import { force } from './humans.js'; import { THREE, U, clamp, damp, wrap } from './core.js';
 import { G, on, emit } from './state.js';
 import { RX, RZ, NX, NZ, J0, groundH, near, terrain, SEA } from './world.js';
 import { Car } from './vehicles.js';
@@ -40,7 +40,7 @@ export class Chase {
   setBlock() {
     const A = this.ahead(112, 215); if (!A) return 0; this.sweep(A, 17); const hard = G.heat > 3.4, gap = R() < .5 ? 1 : -1, L = hard ? [[-5.1, 1.2], [0, -1.25], [5.1, 1.2]] : [[-gap * 5, 1.2], [-gap * -.4, -1.2]], cars = [], foes = [], props = [];
     for (const [l, a] of L) { const [x, z] = this.at(A, (R() - .5) * .8, l), c = new Car(G.heat > 2.6 && R() < .5 ? 'manatee' : 'calypso', x, z, A.yaw + a, { color: COP }); G.police.add(c); G.police.cars.pop(); c.keep = 1; c.brake = c.hand = 1; c.sx = x; c.sz = z; cars.push(c); }
-    for (let i = 0; i < 2 + (G.heat > 3); i++) { const [x, z] = this.at(A, 3.6 + R(), (i - .7) * 3.4), f = new Foe(x, z, { team: 'cop', role: 'cop', gun: G.heat > 3 ? 'chatterbox' : i ? 'inflator' : 'apology', skill: .25 + G.heat * .07, angry: 1, bound: [x - 5, x + 5, z - 5, z + 5] }); f.h = A.yaw; foes.push(f); }
+    for (let i = 0; i < 2 + (G.heat > 3); i++) { const [x, z] = this.at(A, 3.6 + R(), (i - .7) * 3.4), f = new Foe(x, z, { team: 'cop', role: force(G.heat > 3), gun: G.heat > 3 ? 'chatterbox' : i ? 'inflator' : 'apology', skill: .25 + G.heat * .07, angry: 1, bound: [x - 5, x + 5, z - 5, z + 5] }); f.h = A.yaw; foes.push(f); }
     const put = (o, u, l, r, m) => { const [x, z] = this.at(A, u, l); o.position.set(x, groundH(x, z, 1), z); o.rotation.y = A.yaw + (R() - .5) * .3; G.scene.add(o); props.push({ o, x, z, r, m }); }; for (const l of hard ? [-5, -1.7, 1.7, 5] : [-gap * 6, -gap * 3.4, -gap * .8]) put(barrier(), -7.5, l, 1.2, 1); for (let i = 0; i < 6; i++) put(cone(), -11.5 - (i % 2) * 1.4, hard ? -6 + i * 2.4 : -gap * (6.6 - i * 1.5), .3, 0);
     this.block = { A, cars, foes, props, t: 0 }; this.tell('block', 'Roadblock ahead', hard ? 'Turn off, or hit the gap between the cars' : 'One side is open'); return 1;
   }
