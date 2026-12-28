@@ -65,6 +65,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `gull.js`, `posts.js` | Gullible, the phone feed (`G.gull`): who films you, the clip, the post, fame, selfies; what people write there (see "The phone feed") |
 | `title.js` | The loading screen: pictures and tips until the town is ready. A plain script, not a module, so it runs before everything else |
 | `law.js` | Police on an ordinary day (`G.law`): patrol cars in traffic, what they pull you over for, the officer at your window and your four answers (see "Traffic stops"). `police.js` is still the chase once you have stars |
+| `together.js` | What people do together on the beach (`G.scenes`): volleyball you can join, a dance you can join, frisbee, beach ball, a yoga class, photos, swimmers, anglers (see "On the beach") |
 | `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
@@ -185,6 +186,15 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - **Four answers** (`ask()`): say sorry (usually a warning, else a fine), make a joke (works or doubles the fine), offer $200 (one of the two officers takes it, and it can go wrong), or floor it. The odds are in `talk()`. Tests set `G.law.pick` and `G.law.dice`.
 - The two officers are people like the others: `cop1` is Pruitt, `cop2` is Salgado, 72 lines each in `lines.js`, also when you meet them on foot. If Cal or Wren sits next to you they have an opinion (`law`, `lawok`, `lawno` in `duo.js`).
 - `SHOTS.law` has the cameras. Cars with a roof are filmed from outside, because the roof is in the way inside.
+
+### On the beach (`together.js`)
+- **A Scene owns a few ordinary pedestrians** in state `follow`. Each frame it tells every one of them where to go and which way to face (`guide()` returns `[heading, speed]`; `go()` turns the last two metres into side steps). `p.gm` holds what the game needs to know about a person, `p.scn` keeps the crowd from sending them home. Greet, scare, rob or hit one of them and they leave the scene like anybody else (`loose()` takes every trace of it off them); once they are calm they come back.
+- **Places** are in `G.city.scenes`, made while the town is built: `sands()` in `world.js`, `beach()` in `venice/sights.js`, the piers in `sands()` and `things()` in `venice/town.js`. `C.spot(kind, x, z, angle)` adds one, `C.taken(x, z)` tells whether a spot is reserved, `clearSand()` removes what stood there. A scene starts within 80 m, out of sight if it can, and ends beyond 98 m; one to four at a time, depending on the graphics level. Not at night (except the party and the anglers), in the rain, during a job or a chase.
+- **Volleyball.** `send()` throws the ball so that it clears the net and lands where it says; `pick()` sends whoever is nearest; `touch()` decides what happens when it arrives (up, set, smash); `point()` counts. Arms are `hands()` on top of the clips `set` and `pitch`; `jump()` lifts a smasher. You join by taking somebody's place (`join()`, `mine()`): run to the ring, the touch is automatic, and how close to the right moment you press Smash decides how hard it is. `G.camc.court` is the camera behind your own half. First to five, $80 and up.
+- **The party** has a dance per person (`MOVES`), all stretched to whole beats of 112 a minute, and its own music written note by note through `Audio.bus()`, which has a place in the world. Joining keeps you busy until you move.
+- **Yoga** is one 21 second recording (`yoga`), everybody a little behind the teacher.
+- Dances, yoga and throws are motion capture: `groove()` in `gen/mocap/build.py` finds the stretch of a take that loops best. Lines are in `SAND` in `lines.js`.
+- `npm run beach` checks all of it; `TOWN=venice npm run beach` for the other town.
 
 ### Venice jobs (`venice/jobs.js`)
 - Five in a row, each opens the next (`need`): `martha` chase over the opening drawbridge, `cup` boat race, `yacht` board a moving yacht and beat the leak, `night` sneak past four guards, `pier` hold the pier. After the last one: a sunset, fireworks, and the yacht is yours.

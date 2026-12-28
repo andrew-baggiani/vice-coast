@@ -32,6 +32,7 @@
     "pal": "node tools/pal.mjs",
     "gull": "node tools/gull.mjs",
     "law": "node tools/law.mjs",
+    "beach": "node tools/beach.mjs",
     "portraits": "node tools/portraits.mjs",
     "street": "node tools/street.mjs",
     "streetvoices": "cd gen/voice && python3 street.py && python3 listen.py",

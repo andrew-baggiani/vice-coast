@@ -31,7 +31,11 @@ export const DUO = F({
     fame: 'Hey. We’re famous!|They know us. I kind of like it.',
     law: 'Be cool. Be cool. Be cool.|Hands on the wheel. Smile a little.',
     lawok: 'I can’t believe that worked.|We should be polite more often.',
-    lawno: 'So that’s a no on the bribe.|I told you. Smile less.'
+    lawno: 'So that’s a no on the bribe.|I told you. Smile less.',
+    volley: 'You and me against the whole beach? Easy.|I’ll cover the back. And the front.',
+    point: 'Yes! Did you see their faces?|We should do this for money. Wait. We are.',
+    lost: 'That one was the wind.|I had it. I had it and then I didn’t.',
+    dance: 'I only know one move. Watch.|Okay, okay, I like this one!'
   },
   wren: {
     ring: 'Cal. Get over here.|Cal? I need a second pair of hands.|You awake? Come find me.',
@@ -62,7 +66,11 @@ export const DUO = F({
     fame: 'They recognize us. That’s not good.|Famous. Exactly what we didn’t need.',
     law: 'Don’t say anything weird.|Act normal. More normal than that.',
     lawok: 'I hate that that worked.|Never tell anybody how easy that was.',
-    lawno: 'Great. Really great.|Next time, I do the talking.'
+    lawno: 'Great. Really great.|Next time, I do the talking.',
+    volley: 'I was captain at school. You were not.|Just pass it to me. Trust me.',
+    point: 'Point. Obviously.|Keep feeding me those.',
+    lost: 'I was looking at a pelican. Don’t start.|Fine. That one’s on me.',
+    dance: 'Nobody at work hears about this.|Try to keep up.'
   }
 });
 export const TALK = [

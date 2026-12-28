@@ -167,7 +167,7 @@ export class Social {
 
   // ---- where people look. Not at you all the time: a glance in passing, longer when there is a reason
   gaze(p, d) {
-    const P = G.player; if (p.st == 'soc' && p.so.eye) return clamp(wrap(at(p, p.so.eye) - p.h), -1.1, 1.1); if (p.st == 'soc') { const q = p.so.k == 'watch' ? p.so.f && !p.so.f.dead ? p.so.f : P : P; return clamp(wrap(at(p, q) - p.h), -1.1, 1.1); } if (p.st == 'flee') return 0; const to = q => { const l = wrap(at(p, q) - p.h); return Math.abs(l) > 1.5 ? 0 : clamp(l, -1.1, 1.1); }; if (p.gl > G.t && d < 14) return to(P);
+    const P = G.player; if (p.st == 'follow' && p.gm?.eye) return clamp(wrap(at(p, p.gm.eye) - p.h), -1.1, 1.1); if (p.st == 'soc' && p.so.eye) return clamp(wrap(at(p, p.so.eye) - p.h), -1.1, 1.1); if (p.st == 'soc') { const q = p.so.k == 'watch' ? p.so.f && !p.so.f.dead ? p.so.f : P : P; return clamp(wrap(at(p, q) - p.h), -1.1, 1.1); } if (p.st == 'flee') return 0; const to = q => { const l = wrap(at(p, q) - p.h); return Math.abs(l) > 1.5 ? 0 : clamp(l, -1.1, 1.1); }; if (p.gl > G.t && d < 14) return to(P);
     if ((p.glT || 0) < G.t) { p.glT = G.t + 1.6 + R() * 4; p.gx = R() < .5 ? 0 : (R() - .5) * 1.5; if (d < 6 && R() < (this.armed() ? .9 : .3)) p.gl = G.t + .7 + R() * 1.3; } return p.bud && p.st == 'chat' ? to(p.bud) : p.v > .4 ? p.gx * .6 : p.gx || 0;
   }
   // two people talking: one speaks, the other listens and answers

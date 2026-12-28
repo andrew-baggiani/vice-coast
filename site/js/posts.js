@@ -13,6 +13,8 @@ export const SAYS = F({
   till2: 'Do you know these two? Our camera does.|Took ${n} and did not even buy gum. Either of them.|Camera 2. They found the good light.|One holds the gun, one holds the bag. Teamwork makes the crime work.',
   two: 'there are TWO of them|they finish each other’s felonies|one of them was not enough apparently',
   selfie: 'look who I met!!|nicest outlaw I ever met|smells like sunscreen and gasoline|mom I am famous by association|asked for a photo, got a photo, still have my wallet',
+  dance: 'who invited them. never uninvite them|those moves are from another decade. nobody knows which|the speaker is fine. the dancing is not|been trying to copy this step since lunch|{z} has a floor show now|knees: gone. spirit: enormous',
+  volley: 'that ball did nothing to deserve this|we have a ringer at {z}|smashed it so hard the crabs applauded|first to seven, last to leave|I was the referee. nobody asked me to be|playing like there is rent on the line',
   mine: 'good light today|working from home|wish you were here. not you, though|no filter, no permit|another quiet day'
 });
 export const BACK = F({
@@ -26,6 +28,8 @@ export const BACK = F({
   mug: 'I would have given them my ex’s number too|cash? in this economy?|he has a family. and shares',
   till: 'that clerk deserves a raise|they wiped their feet on the way in|I was in aisle three. it was very calm|the snacks are overpriced so who is the real thief',
   selfie: 'jealous|blink twice if you need help|you two look great|ask them about the van|your thumb is in it',
+  dance: 'my hips hurt from watching this|teach me. slowly|dad? is that you|somebody check on the speaker',
+  volley: 'that was out|sign them|the ball wants a lawyer|I lost twenty on this',
   mine: 'icon|posting your own face is brave|turn yourself in|hire a photographer|we know where that is'
 });
 export const TAGS = 'irl|offline|_real|941|.sandy|.nofilter|.afterdark|_onthecoast|.tanlines|.exe|_official|.wav|_again|88'.split('|');
