@@ -4,7 +4,7 @@ from multiprocessing import Pool
 from PIL import Image
 S = bake.SITE; TMP = '/tmp/folk'; os.makedirs(TMP, exist_ok=True); os.makedirs(S + '/js/folk', exist_ok=True); os.makedirs(S + '/tex/p', exist_ok=True)
 def one(n):
-    B, ms, sk, m = cast.CAST[n](); c = bake.finish(n, B, ms, sk, 1024, **m.get('bake', {})); z = bake.pack(c, f'{S}/js/folk/{n}.js'); np.savez_compressed(f'{TMP}/{n}.npz', A=(c['A'] * 255 + .5).clip(0, 255).astype(np.uint8), N=(c['Nm'] * 255 + .5).clip(0, 255).astype(np.uint8)); json.dump(dict(role=m.get('role', '') or ('' if n in cast.TOWN else 'cast'), sex='f' if n in ('coral', 'juno', 'pilar') else m.get('sex', 'm'), dyes=m.get('dyes', [m['dye']])), open(f'{TMP}/{n}.json', 'w')); return n, [len(l) for l in c['L']], len(c['V']), z // 1024
+    B, ms, sk, m = cast.CAST[n](); c = bake.finish(n, B, ms, sk, 1024, **m.get('bake', {})); z = bake.pack(c, f'{S}/js/folk/{n}.js'); np.savez_compressed(f'{TMP}/{n}.npz', A=(c['A'] * 255 + .5).clip(0, 255).astype(np.uint8), N=(c['Nm'] * 255 + .5).clip(0, 255).astype(np.uint8)); json.dump(dict(role=m.get('role', '') or ('' if n in cast.TOWN else 'cast'), sex='f' if n in ('coral', 'juno', 'pilar', 'dot') else m.get('sex', 'm'), dyes=m.get('dyes', [m['dye']])), open(f'{TMP}/{n}.json', 'w')); return n, [len(l) for l in c['L']], len(c['V']), z // 1024
 if __name__ == '__main__':
     names = sys.argv[1].split(',') if len(sys.argv) > 1 and sys.argv[1] else list(cast.CAST)
     with Pool(2) as p:

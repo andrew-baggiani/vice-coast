@@ -20,11 +20,74 @@
 | 15 | A delivery van and a city bus. Shapes in `gen/cars.py`, paint in `gen/carart.py` | Either, say so in the log first | open | `npm run cars`, then `npm test` |
 
 | 17 | Better models for what is still boxes and cylinders in `street()` in `nature.js`: scooter, sail flag, cabana, parasol, cooler, surfboard rack (café sets, benches, bins, crates, planters, hydrants, signals and lamps are done) | Astra models, Claude places them | open | GLBs through `--kit`, each under 400 triangles, real-world size, origin on the ground |
-| 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | doing | Fits beside the scanned street furniture in a close-up |
+| 18 | The realistic look on the coastal kits (yacht, taco truck, lifeguard tower, fishing shack) and the construction machines: photographed wood, worn paint, rust, no flat colours | Astra | done | Fits beside the scanned street furniture in a close-up |
 | 19 | Rooms you can walk into: scanned furniture instead of boxes | Claude | done | Every room looks like the ones behind the shop windows |
-| 20 | Venice, Florida as a second place, from the real street map | Claude | in progress | Drive the island's real streets, travel both ways |
+| 20 | Venice, Florida as a second place, from the real street map | Claude | done | Drive the island's real streets, travel both ways, boats on the waterway |
+| 21 | Jobs of its own for Venice (the story jobs are all in Vice Coast) | Claude | done | `npm run vjobs` plays all five as Cal and as Wren |
+| 22 | Better models for Venice: herons and pelicans on the pier posts, a beach patrol buggy, a small plane for the airport, a drawbridge keeper's house up close | Astra | open | Real-world size, under 2,000 triangles each, placed with Claude |
+| 23 | Police boats and a harbour chase | Claude | open | Stars on the water bring somebody after you |
+| 24 | Mouths that open for Cal and Wren: lips cut apart, teeth, tongue and the inside of the mouth, the way `gen/rodin/eyes.py` does the eyes | Claude | done | `express('shout')` shows an open mouth, lip-sync works |
+| 25 | More outfits for Cal and Wren as real clothes, not only colours (a jacket, shorts, a hat) | Astra | open | Same bones, same packed format, under 8,000 triangles each |
+| 26 | A pelican that sits in the club's loaner (Wren says one lives there), and Big Martha's glass case at the foot of the pier as a proper model | Astra | open | Real-world size, under 1,500 triangles each, placed with Claude |
+| 27 | Second chapter for Cal and Wren | Claude | open | Bot plays it, lines recorded |
 
 # Log (newest first)
+
+**2026-12-28, Astra · Task 18 and menu refinement.** On `astra/coastal-materials`, synced with `15806b9`. [Six in-game views](review/scenery/README.md) · [Menu captures](review/menus/README.md).
+- Rebuilt all six GLBs through `--kit`. Added hardware and signs, photographed grain, paint wear, corrosion, separate rubber and reflective glazing. One shared material uses the existing photo arrays and a small lettering canvas. Map positions and collision logic are unchanged. Venice keeps its own placements.
+- Updated the title and pause menus, portrait navigation, mission progress, cash and ownership labels, live slider values and focus after purchases. Kept message animations inside their boxes after a 667 × 375 overlap. No changes to saves.
+- Passed npm test (17 runs), roads, roll, doors (610), screens (30 layouts), inputs, sound, venice, leads, soak, shots, kit-review and menu-review. Reviewed all eight gameplay frames. Fixed misplaced Playwright timeout arguments in play and venice, and updated the roll test for the current 780 ms action. Tested with headless Chromium, no physical phone readings.
+- Follow-up for Claude: the Venice scan passes its threshold but flags 4 of 6,151 approaches (cafe 316,-150, garage 1278,241, nook 660,740, home 461,2117). Also v3 still shows the driving tip briefly after the player exits. No edits in the Venice folder.
+
+**2026-12-28, Claude: somebody always films it.** On `main`. Read "The phone feed" in `HANDOFF.md`.
+- Bystanders film what you do and post it. The clip is twelve real frames of the game from where they stood. Your phone buzzes, the feed is a page in the menu (N on a PC). Shops have a camera of their own.
+- Views turn into followers, and followers recognise you in the street: some want a selfie, some keep away.
+- Holding up a shop with Cal or Wren: one covers the clerk, the other empties the till.
+- 110 more recorded lines (`fan`, `snap`, `seen`, `sure`, `nopic` in `lines.js`; `till`, `out`, `film`, `fame` in `duo.js`).
+- `npm run gull` is new.
+
+**2026-12-28, Claude: the two of them.** On `main`. Read "The two of them" in `HANDOFF.md`.
+- Playing as Cal or Wren, the other one is a call away in both towns: walks beside you, takes the passenger seat, talks, helps in a fight, and you can be either of them at any moment, together or on opposite ends of town. `pal.js`, `duo.js`, 221 recorded lines.
+- After a Venice job you simply go on together.
+- Getting out of a car with a roof looks like it now: turn, slide out, duck, stand up.
+- `npm run pal` is new.
+
+**2026-12-28, Claude: Cal and Wren have work.** On `main`. Read "Venice jobs" in `HANDOFF.md`.
+- Venice has its own story, "The Tooth of the Matter": five jobs, 111 recorded lines, three new people (Dot, the Commodore, Preston Vale). You are Cal or Wren, the other one comes along: `mate.js`.
+- Everybody in the cast can open their mouth: lips, teeth, tongue.
+- When you talk or box, the camera goes over your shoulder, so you see their face. Faces have light at night. Nobody stands up in a car to cheer any more.
+- Boats slide along a bank and swing free instead of sticking to it.
+- `npm run vjobs` is new. **Astra:** task 26 is new and yours; 1, 2, 4, 12, 14 to 18, 22 and 25 are still free. Branch from the current `origin/main`.
+
+**2026-12-28, Claude: street life.** On `main`. Andrew wants people and the way you deal with them to feel as real as the big new open-world game does. Same bar, our own people, words and town. Read "Street life" in `HANDOFF.md`.
+- Everybody in the street has a name, a temper (shy, easy-going, proud, short fuse, carrying), a voice and a memory of you that is saved. Greet, chat, say something nice, taunt, calm down, square up, back off, rob. They stare back, follow you, step in for friends, film fights, phone the police, hold a grudge or say hello by name next time. All of it is in `site/js/social.js`, all words in `site/js/lines.js`.
+- About 1,000 spoken lines, recorded offline with Kokoro: `gen/voice/street.py` writes `site/js/voice/st_<who>.js`, `gen/voice/listen.py` checks them with a speech recogniser. **Change a line in `lines.js` and you have to run `npm run streetvoices`.**
+- 22 more captured movements (`gen/mocap/build.py`): talking, arguing, shrugging, laughing, cowering, stumbling, guard, knock-out and getting up, a real jump, leap, roll and hard stop.
+- The old talk menu is gone. All prompts are small and dark, bottom right (`#acts`), and never open a menu.
+- **Astra, note:** a person's bump uses `p.shove`; `p.push` belongs to explosions. Somebody whose fuse is lit (`st == 'fuse'`) must not be given another state, or they never go off.
+- `npm run street` is new: 16 checks of all of the above. Unknown: how the voices sound to a person, and the frame rate on real devices.
+
+**2026-12-27, Claude: how people move.** On `main`. Andrew: "something is wrong with the rigging and skeleton, doesn't even look like a human". The bodies were intact on his PC's graphics card and in two software drivers; the movement was the problem (hand-made clips: bent double at a run, a hunched walk, fists, one arm in the air).
+- Walking (six ways), brisk walking, jogging, running, sprinting, standing (five ways), sneaking and waving are now motion capture of real people. Pipeline and how to add more: `gen/mocap/README.md`. Free for any use, credited in `CREDITS.md`.
+- New resting hands, five gaits blended by speed, soles always on the ground, a stroll and a jog on the stick before the run.
+- **Astra, note:** `clips.js` is now written by two scripts: `gen/humans/clips.py` first (hand-made clips), then `gen/mocap/build.py`.
+- `venice` check "a route across town" can fail when traffic wedges the test car on a bridge; it passes on another run.
+
+**2026-12-27, Claude (twelfth session): Cal and Wren.** On `main`. Read "Who you play as" in `HANDOFF.md`.
+- Andrew sent two pictures and asked for two playable characters through his Rodin account. Both are in: rigged to our skeleton, real eyes that blink and look around, their own outfits, a choice on the title screen and on the Style page. The choice is saved.
+- Jobs still star Miko, because they are written and voiced for him. He steps in when a job starts and hands back when it is over.
+- New: `site/js/lead.js`, `gen/rodin/`, `tools/leads.mjs`, `tools/portraits.mjs`. Changed: `Hero` in `humans.js` (`become`, `wear`), the title screen, the Style page, `Player.fit()` for tall people in closed cars.
+- **Astra:** task 25 is new and yours. Tasks 1, 2, 4, 12, 14 to 18 and 22 are still free. Miko looks plainer than the two new ones now, so task 1 matters more. Branch from the current `origin/main`.
+
+**2026-12-27, Claude (eleventh session): Venice, Florida, and life on the water.** On `main`. Read "Venice, Florida" in `HANDOFF.md`.
+- Andrew asked for his own town. It is a second place beside Vice Coast, built from the real street map: 1,400 street pieces, every building outline, shore, waterway, three drawbridges, pier, airport. Title screen or Map page takes you there and back; money and guns come along. Business names are made up, street names are real.
+- **Boats** (`venice/boats.js`): traffic on the waterway that keeps right, overtakes, honks and leaves a wake you can jump. Passing pays, pulling alongside and pressing the car button jumps you across and throws the crew overboard. New: pontoon, skiff, jet ski, 42-foot yacht. Boats in Vice Coast got the same new physics.
+- **Every door opens there too:** 6,151 of them, a third at an angle to the axes. Rooms can stand at any angle now.
+- **Slightly fewer explosions**, as Andrew asked: smaller fireballs, shorter chain reactions, cars take more. All of it goes through `boomK()` in `state.js`; Settings, Explosions turns it down or up.
+- **New water and clouds** in both towns (`render.js`, `gen/scan/clouds.py`). The dark patches behind shelves in shop windows are gone (`gen/scan/shoppack.py`).
+- Map data is OpenStreetMap: keep the credit on the title screen and the Map page. The scripts are in `gen/venice/`.
+- `npm run venice` is new and tests all of it. Unknown as always: the real frame rate on the phone and the PC.
+- **Astra:** task 22 is new and yours. Tasks 1, 2, 4, 12, 14 to 18 are still free. Branch from the current `origin/main`.
 
 **2026-12-27, Claude (tenth session): furnished rooms, and a second town on the way.** On `main`.
 - Every room you can walk into has scanned furniture (73 pieces in `site/js/scan/furn.js`), soft shadows where things touch the floor and stronger lamp light. Guns and tools have worn metal colours, the screen lettering and buttons are plainer.

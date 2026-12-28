@@ -8,6 +8,12 @@
 | `npm test` | A bot plays all 15 jobs, the heist in three versions. Must print PASS for each. |
 | `npm run roads` | Fails if anything solid stands in a lane or a job marker cannot be reached. |
 | `npm run doors` | Walks in and out of every door (610 of them, about eight minutes). `node tools/doors.mjs 200 garage` checks one kind. |
+| `npm run venice` | The same for the second town, about ten minutes: traffic, bridges, boats, boarding, jobs list, all 6,151 doorways checked and 40 of them walked through. `node tools/venice.mjs 40 boat` runs only the checks with that word in their name. |
+| `npm run vjobs` | Plays the five Venice jobs with the controls a player has, then gives each one up and tries again. `WHO=wren npm run vjobs` plays as Wren, `node tools/vjobs.mjs pier` one job, `SCENES=1 PICS=folder` also plays the conversations and takes a picture of every line. |
+| `npm run street` | Every situation with people in the street, 16 checks. `TOWN=venice` for the other town. |
+| `npm run pal` | Cal and Wren together in the open world, 20 checks: calling, walking side by side, corners, cars, bikes, swapping near and far, fights, shoot-outs, jobs, saving. `TOWN=venice` for the other town, `node tools/pal.mjs swap` runs only the checks with that word in their name. |
+| `npm run gull` | The phone feed, 12 checks: jumps, fights and robberies filmed and posted, the page, selfies, being recognised, saving. `TOWN=venice` for the other town. |
+| `npm run leads` | Half a minute with Miko, Cal and Wren: the choice on the title screen, outfits, standing, driving, holding guns, blinking, a job that borrows Miko, blowing up, saving, no connection |
 | `npm run roll` | A quick check that rolling while aiming does not break the player. |
 | `npm run screens` | Lays the HUD and every menu out on 30 screen sizes, from a small phone to 4K. Fails on anything cut off, overlapping or too small to tap. |
 | `npm run inputs` | Plays with a made-up controller, then keyboard, mouse and fingers: menus, hints, driving, switching between them. |
@@ -39,6 +45,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `device.js` | Picks the starting graphics level from the name of the graphics chip. After a visit that died while loading it starts a level lower and remembers that |
 | `render.js` | Sky, shadows, reflections, ambient occlusion, bloom, depth of field, grading |
 | `humans.js`, `motion.js`, `clips.js`, `folk/` | Characters: loading and faces; animation layers; motion clips; the models |
+| `lead.js` | Who you play as (`G.lead`): picking, outfits, lending the body to Miko for his jobs |
 | `boom.js`, `combat.js`, `guns.js` | Explosions and goo; weapons, lock-on aim, AI fighters; gun models |
 | `vehicles.js`, `automodels.js`, `autos.js`, `crumple.js` | Driving physics with steering help (`aid`), flat tyres (`puncture`); car materials, painted detail, dials and doors; car models; crash damage |
 | `arcade.js`, `mayhem.js` | What makes driving fun: nitro, drift boost, hop, air tricks, near misses; the combo counter that pays for all of it (`G.mayhem.add(name, points)`) |
@@ -50,17 +57,39 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `events.js` | Street events in free roam: cash van, race, getaway passenger, purse thief. Add one as a method returning `{ step(dt, e), off(), items }` and list it in `update()` |
 | `heist.js`, `planboard.js` | The Solstice Job and its planning table. Plans, crew and their cuts are the three lists at the top of `planboard.js` |
 | `tips.js` | One-time hints, worded for touch, keys and controller |
-| `player.js`, `ai.js`, `beasts.js` | Miko's moves; townspeople and traffic; gators and flamingos |
+| `player.js`, `ai.js`, `beasts.js` | The player's moves; townspeople and traffic; gators and flamingos |
+| `mate.js` | The body of the other half of the pair: walks beside you or in your footsteps, goes round to the passenger door, sits down, gets out, jumps from boat to boat, draws a gun when it matters. Used by the Venice jobs and by `pal.js` |
+| `pal.js`, `duo.js` | Cal and Wren in the open world (`G.pal`): calling the other one over, being together, changing who you are near and far, what they remark on; everything they say to each other (see "The two of them") |
+| `gull.js`, `posts.js` | Gullible, the phone feed (`G.gull`): who films you, the clip, the post, fame, selfies; what people write there (see "The phone feed") |
+| `social.js`, `lines.js` | Street life: who people are, what they do about you, fist fights, robbery, memory; everything they and the three leads say (see "Street life") |
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
-| `fun.js` | Rides, clerks, robbery, talking, snacks, arcade, fishing, hoops, benches, photo mode |
+| `fun.js` | Rides, clerks, till robbery, snacks, arcade, fishing, hoops, benches, photo mode |
 | `ui.js`, `fx.js`, `state.js` | Screen, small particles, the shared `G` object |
 | `audio.js`, `sfx.js`, `sfx/` | Sound: what plays when, the sample player, the packed recordings (see "Sound") |
+
+## Venice, Florida (`site/js/venice/`)
+The second place, 3.6 by 4.8 km, built from the real map: 1,400 street pieces, every building outline, the shore, the Intracoastal Waterway and its three drawbridges. `place.js` says which town is loaded (`VENICE`); `?town=venice` opens it, `goTown(t)` switches and reloads. Both towns share one save, one player and every system; only the world differs. When you change a shared file, test both.
+- **Coordinates:** x east, z south, 0, 0 is West Venice Avenue at Harbor Drive. Ground is flat at 0, sea at -1. `land.js` answers what is where: `shore(x, z)` metres to the water (minus = in it), `kind(x, z)`, `road(x, z)` metres to the nearest road edge, `terrain`, `deckAt` for bridges.
+- **Real or made up:** street names, shape and places are real. Business names are invented, and that rule stays: the restaurant at the pier is The Salty Tooth.
+| File | Holds |
+|---|---|
+| `data.js`, `land.js`, `net.js` | The packed map, the ground, the street network. Rebuild the map with `gen/venice/` |
+| `town.js`, `yard.js`, `shops.js`, `rooms.js` | Buildings: a plain shell always, details and rooms near the player; porch, garage, drive, pool, dock, paths; main street; small room plans |
+| `ground.js`, `verge.js`, `plants.js` | Ground shader maps, seawalls, pavements, road paint; street signs, wires, parked cars; planting |
+| `bridges.js`, `sights.js` | Drawbridges that open for tall boats; pier, pavilion, depot, gazebo, airport |
+| `streets.js`, `map.js`, `things.js` | Traffic, lights, walkers, routes; the paper map and place names; shark teeth, bridge button, list on the Jobs page |
+| `jobs.js` | Five jobs for Cal and Wren, "The Tooth of the Matter", with all their dialogue (see "Venice jobs") |
+| `boats.js`, `hulls.js` | Boat traffic on the waterway, wakes, overtaking points, jumping across to take a boat, races, delivery of your own boat; the hulls (`gen/boats.py`) |
+- **`G.city.under(x, z, margin)`** is the building over a spot, or null. Ask it before you put somebody or something "outside".
+- **Rooms at any angle:** a record in `C.halls` may have any `q` (quarter turns, so 0.5 is 45 degrees). `h.turn` is true when it is not square to the axes. Use `within(R, P, margin)` from `shops.js`, never `Math.abs(P.x - R.x)`, to ask whether someone is inside. `C.obb()` adds a turned wall.
+- **Boats** are entries in `CARS` with `boat: 1`: `hull`, `crew` (seats), `cam`, `turn`, `lean`. The route down the waterway is `RAW` in `boats.js`; a boat's place on it is one number, metres from the inlet (`at(s)`, `nearest(x, z)`).
+- **How big the bangs are:** `boomK()` in `state.js`. Andrew asked for slightly less, so everything passes through it: fireballs, chain reactions, damage to cars. Settings, Explosions has Small, Normal and Huge.
 
 ## World (metres)
 +Z is forward for a character or car, and +X is its left. City blocks: x -315..315, z -1080..360, one road every 90. `RX(i)` for i 0..7 and `RZ(j)` for j -8..8 give the road lines. Beach x 335..392. Causeway along z = -90 to Flamingo Key at (700, -90). Pier at (335..522, -640). Swamp and airport x -1000..-326. Sea level y = -1. `northDist(i, j)` and `SPECIAL` in `north.js` say what each northern block is.
 
-**Surface ids** for `C.box` and friends: 0 paint, 1 paving, 2 grass, 3 metal, 4 wood, 5 roof tile, 6 neon, 7 warm lamp at night, 9 asphalt, 10 dark glass, 11 water, 12 corrugated, 13 concrete, 15 clear panel, 16 LED screen, 17 hedge, 18 railing, 19 mural, 20 chain link, 21 window pane, 22 always-on lamp, 23 checker tile, 24 ceiling tile, 25 arcade carpet, 26 wave paving, 27 herringbone brick, 28 granite with bands, 29 tiles with teal diamonds, 30 striped canvas (the box colour with cream), 31 flowers, 32 lamp-post banner, 33 sunset mural for a 10 m wall, 34 the same for a 4 m wall, 35 soil in tree pits, 36 poured concrete pavement with stains, 37 plain awning canvas. Add 64 for a surface that is indoors.
+**Surface ids** for `C.box` and friends: 0 paint, 1 paving, 2 grass, 3 metal, 4 wood, 5 roof tile, 6 neon, 7 warm lamp at night, 9 asphalt, 10 dark glass, 11 water, 12 corrugated, 13 concrete, 15 clear panel, 16 LED screen, 17 hedge, 18 railing, 19 mural, 20 chain link, 21 window pane, 22 always-on lamp, 23 checker tile, 24 ceiling tile, 25 arcade carpet, 26 wave paving, 27 herringbone brick, 28 granite with bands, 29 tiles with teal diamonds, 30 striped canvas (the box colour with cream), 31 flowers, 32 lamp-post banner, 33 sunset mural for a 10 m wall, 34 the same for a 4 m wall, 35 soil in tree pits, 36 poured concrete pavement with stains, 37 plain awning canvas, 38 standing-seam metal roof, 39 shingles, 41 brick pavers. Add 64 for a surface that is indoors.
 
 ## The look
 **Direction since 27 December: realistic.** Andrew said the city looked "too close to Roblox". So: photographed or scanned surfaces and objects, faded paint, stains, clutter, natural trees and bodies, real shop fittings. No flat-coloured boxes, no candy colours, no thick outlines or toy proportions. Only the violence stays a cartoon.
@@ -75,6 +104,8 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 - **Bodies** have natural proportions (`SOFT` in `gen/humans/cast.py`), cloth is dyed with natural dyes (`nat()`).
 - **Light.** `K` in `render.js` lists colours by sun height. The sun travels on diagonals (`real`), so streets always have a lit side and a shaded side. What cars and windows mirror is a second version of the sky (`#define ENV`) with a street and a ring of buildings in it.
 - **Shade.** `mat()` in `core.js` takes most of the blue out of shaded daylight and adds the shade of passing clouds (`cloudSh`).
+- **Water** is one shader, `ocean()` in `render.js`: four layers of a small wind sea (`waves()`), the mirror picture smeared upwards, sun sparkle, a waterline that comes and goes. Inland water is dark (`bay`), the gulf is clear.
+- **Clouds** are a photographed sky; `clouds.py` fills in their shaded middles, otherwise they look like rings.
 - **Shine.** `U.uWet` is how wet the ground looks. `G.R.wet` is how wet it is. Streets shine every night like a film set; only `G.R.wet` changes grip, spray and tyre noise.
 - **Roads** are one shader, `ground` in `world.js`: lanes, bike lanes, arrows, crossings, tar, drains. `U.uDist` holds one colour per block; its alpha says whether crossings are painted by artists (1), junctions get a yellow box (.6) or neither (0).
 - **District style:** pavement in `slab()`, road colours in `bakeMaps()`, tree kinds in `WHICH` in `verge.js`, wall colours where each district calls `mid()`.
@@ -99,8 +130,54 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - Skeleton: 22 body bones plus fingers, named as in `clips.js` (`pelvis`, `spine_01` ... `hand_l`, `ball_r`). Four levels of detail: 48k triangles for Miko, 22 to 24k for story characters, 9.5 to 11.6k for townspeople. Creases are painted per garment by `gen/humans/folds.py`; garments under 4,300 triangles are never simplified up close.
 - Creases, hems and the skin inside sleeves come from `folds.py`, worked out on the body, so every new garment gets them without extra work.
 - Faces: 13 blend shapes used by `express()` and by lip-sync.
+- **How people move.** Walking, running, sprinting, stopping, jumping, rolling, standing, sneaking, talking, arguing, laughing, being knocked down and getting up are motion capture of real people, put on the skeleton by `gen/mocap/` (read its README before adding a movement). `clips.js` lists them under `real`; the other clips are hand-made. `animate()` in `motion.js` blends the two of five forward gaits nearest to the speed (`GAIT`, `AT`) and turns distance into stride, so feet do not skate; a last step puts every sole on the ground because legs differ. Everyone has a way of standing and walking: `STAND` and `STRIDE` in `humans.js`, `a.stance` and `a.sWalk` on a body. Stick below half is a stroll, then a jog, then a run (`player.js`).
 - Hands and feet reach for things with `reach()` in `motion.js`: `wheelGrip(S)` puts hands on a steering wheel, `seatAt(S)` says where a driver sits. Set `hip`, `fig`, `seat` and `dash` in `CARS` for a new car.
 - To replace one with a Blender model you need the same bones and the same packed format. `bake.pack()` is the writer, `humans.js` the reader.
+
+### Who you play as: Miko, Cal and Wren
+- `G.player.hero` is one object whoever you are. `become('wren')` swaps the mesh, the material and the rest joints and keeps everything else, so guns, seats, clips and cameras need to know nothing about it. `hero.who` is the body on screen, `G.lead.who` the one the player picked. Use `await G.lead.pick(name)`; it loads what is needed, saves, and says so if there is no connection.
+- **Vice Coast's jobs are Miko's**, Venice's are for Cal and Wren (`duo: 1`: whoever of the two you picked plays, the other comes along; Miko players get Cal). `Missions.start` calls `lead.lend()`, `Run.go` calls `lead.back()` once the job, the phone call and the Try again offer are over. Jobs with `free: 1` (taxi) leave you as you are.
+- **Another person to play as:** a kit in `folk/`, `<name>_a` and `<name>_n` pictures at 1024 and 2048 in `tex/p/`, a line in `LEADS` (`rest` is the resting face, `f` a narrower stance, `sit` scales a tall figure in closed cars), a line in `WARDROBE` in `lead.js`, then `npm run portraits` for the small picture and `npm run leads`.
+- **Outfits** for Cal and Wren repaint the picture where that part's triangles lie (`wear()` in `humans.js`), so any colour works, folds and prints stay.
+- **From a Rodin model to the game** (`gen/rodin/`, `sh make.sh`, two and a half minutes, needs `gen/humans/setup.sh` and `pip install bpy`): Rodin gives one closed skin with painted eyes and no skeleton. `who.py` holds the joints measured on the model, `rig.py` lays our base body and face over it and takes weights and face shapes from there, then undoes the arms-out pose. `skin.py` paints out smudges on the unrolled head and brings hands, arms and face to one tone. `eyes.py` cuts the lids open and puts in eyeballs, a wet rim, lashes and lids that close along the ball. `build.py` rounds the mesh for close-ups (42k and 46k triangles), makes three lighter levels and packs it. `pose.py cal` draws test poses without starting the game.
+- The two `.glb` files and the pictures they came from are Andrew's and are not in this public repo. They are in his Rodin account ("Assets", both private).
+- `mouth.py` cuts the lips apart and puts in teeth, tongue and the inside of the mouth. Everybody else in the cast got the same from `gen/humans/build.py`.
+
+### Street life (`social.js`)
+Andrew wants meeting people to work the way the best open-world games do it: no menu, everything in passing, everybody different. Our own people, words and town; nothing taken from another game.
+- **Prompts.** `focus()` picks the one person you would be talking to (near, in front, in sight), `options()` gives two choices for the situation: Greet / Taunt, then Chat, Compliment, Say goodbye; Calm down / Provoke once somebody is angry; Rob / Let go at gunpoint. `offer()` hands them to `G.near`, so keys, controller and the two buttons on a phone work like any other prompt. Holding aim with empty hands near somebody turns to them (`hold`) instead of drawing. It works from a stopped car too.
+- **Who they are.** `soul(p)`: name, voice, temper (`shy`, `easy`, `proud`, `hot`, `packing`; the odds per character are `MIX` in `lines.js`), `like` from -1 to 1 and `heat` right now. Somebody from the far crowd has an id (`sid`, block and number) and is the same person every time. Whoever you had dealings with is remembered (`mem`, 48 people, saved as `folk`), comes by again near where you met (`again()`), and greets you or not. The pause page lists them.
+- **What they do.** A person busy with you is in state `soc`; `p.so.k` is one of `face`, `tense`, `square`, `fight`, `held`, `lurk`, `watch`, and `go_<k>()` drives them once a frame. `take(p, k)` starts one, `done(p)` sends them back to their day. `ko()` and `out()` are falling and getting up. New behaviour: write `go_name()` and call `take(p, 'name')`.
+- **On their own account** (`update()`, five times a second): being stared at, followed, listened in on, bumped into, seeing a gun, meeting somebody they know. Two people talking take turns (`pair()`), nobody walks through anybody (`part()`), walkers step aside (`aside()`), and people look where there is something to look at (`gaze()`).
+- **Fists:** when somebody squares up, Fire brings up your fists instead of a gun. Losing puts you on the ground, it never kills you. Bystanders film; some call the police.
+- **Words and voices.** `lines.js` has 40 lines for each of 19 kinds of people and 33 to 35 for each lead, by occasion; `fits()` keeps "good morning" out of the evening. `gen/voice/street.py` records what is new or changed with Kokoro (about two and a half minutes of computing for one minute of speech), one file per character, loaded when somebody with that voice is near. `gen/voice/listen.py` has a speech recogniser check every line. `Audio.say(b64, who)` plays a line from where the person stands. Subtitles: `G.ui.heard()`.
+- During a job nobody starts anything: only bumps, robberies and fear.
+- `npm run street` plays every situation.
+
+### The two of them (`pal.js`)
+- `G.pal.st`: `away` (somewhere in town), `coming`, `with`, `going` (you said goodbye), `there` (you walked past where they were). `act()` is the button: T, the face under the map, D-pad down. Away it offers Call and Switch, together it swaps at once.
+- **Being the other one.** Together: `swap()` changes `G.lead` and puts the other one where you stood, in a car they take the wheel. Apart: `far()` lifts the camera over the town and comes down where they are. `pos` keeps where each of them was left, per town, in the save.
+- `keep()`: after a job in Venice the partner of the job (`M.mate`) becomes this one and nobody disappears. During Miko's jobs they step aside and come back.
+- `guide()` in `mate.js` answers with a direction and a speed every frame: beside you when there is room, along your own trail when a corner is in between, `near_()` as the last resort when out of reach.
+- **Words.** `DUO` in `duo.js` holds remarks by occasion (`tell('crash', 7)`: at most every 7 seconds), `TALK` conversations, tagged for the car, on foot, at night, one town. Change a line and run `cd gen/voice && python3 street.py duo && python3 listen.py duo`.
+- Getting out of a car with a roof is `climbOut()` in `motion.js`, for you and for them.
+
+### The phone feed (`gull.js`)
+- **Nothing in it is staged.** `G.gull.shoot(kind, at, o)` looks for a witness: somebody within 46 m who can see it, else the dashcam of a car driving that way. If there is nobody, there is no clip. `frame()` puts a camera where their phone is, twelve times within two seconds, and `R.peep()` in `render.js` draws the scene once, small (234x416), and reads it back without stalling. `wrap_()` joins the frames into one sheet (4x3, about 200 KB), which the page plays with a CSS animation.
+- Kinds are in `KIND` (how soon it is news again, how many views, how much the picture shows, how long). Called from `social.js` (fight, mug), `fun.js` (till: the shop's own camera) and `update()` (jump, sand, chase) and by events (crash, boom). A new one: a line in `KIND`, captions in `SAYS`, comments in `BACK`, and a call.
+- Whoever films holds a phone in both hands (`a.film`) and follows you (`go_film` in `social.js`). If they are blown up while filming, the phone drops and the last frames are from the pavement.
+- **Fame** is `fans` on a logarithmic scale. `known()` lets passers-by recognise you: they ask for a selfie (`go_fan`), or keep their distance. `selfie()` puts both shoulder to shoulder, turns them to the lens (`P.eyes`, `so.eye`), stretches out an arm (`a.hold`) and posts what the phone sees. Cal or Wren gets into the picture if they are with you.
+- The last eight posts are kept in the browser under their own key, `vicecoast_gull`; if there is no room, older ones lose their picture.
+- Nothing is filmed during a job.
+- Robbing a shop with Cal or Wren beside you: `loot()` in `pal.js`. You keep the clerk covered, they empty the till in half the time and lead the way out.
+
+### Venice jobs (`venice/jobs.js`)
+- Five in a row, each opens the next (`need`): `martha` chase over the opening drawbridge, `cup` boat race, `yacht` board a moving yacht and beat the leak, `night` sneak past four guards, `pier` hold the pier. After the last one: a sunset, fireworks, and the yacht is yours.
+- Written for both leads: `pal(M, { Cal: '...', Wren: '...' })` is a line for whoever came along, `you()` for whoever you are. A line for a third person is `M.say('Vale', '...')`. `chat(M, f)` talks while you keep driving.
+- `prep()` sets the hour and the weather. It runs behind the black screen, before the first line.
+- **Scenes** (`scene()` in `story.js`) take up to four people: `with` is who stands opposite, `M.mate` stands beside you, `also: { Vale: ped }` brings more, `at: [x, z, y]` moves the spot, `pre()` runs in the dark. The street waits while they talk. `post(x, z)` finds a place off the road with room for a camera and never indoors.
+- Voices: `python3 gen/voice/make.py martha`, then `python3 gen/voice/make.py --check martha` has a speech recogniser listen to them.
+- **Cameras for people:** when you talk or box, `G.social.wq` is the other person and `cam.js` goes over the shoulder. At night `light()` in `cam.js` gives people, and only people, a soft light (`uKey` in `core.js`).
 
 ## Vehicles, guns, scenery
 `gen/cars.py` and `gen/guns.py` sculpt with signed distance fields. `python3 gen/export_glb.py` writes `blender/*.glb`; after editing, `python3 import_glb.py x.glb --car marlin` puts it back. New scenery: `python3 import_glb.py tower.glb --kit lifeguard --at 360,50`.
@@ -110,7 +187,7 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 - Part ids (material name `pNN_label`): 0 paint, 1 glass, 2 black trim, 3 chrome, 4 headlamp, 5 tail lamp, 6 interior, 7 seat, 8 grille, 9 stripe, 10 plate, 11 indicator, 12 rubber, 13 rim, 14 disc, 15 reverse lamp, 16 wood, 17 roof and pillars, 18 painted extras. Guns: 0 body, 1 grip, 2 chrome, 3 glow, 4 trim, 5 muzzle.
 
 ## Recipes
-- **A job:** append to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at: [x, z], pay, blurb, async run(M) {...} }`. `M` offers `goto, say, talk, scene, cine, race, tail, guard, ride, car, ped, mark, clock, wait, fail`. Add its id to `tools/bot.mjs`.
+- **A job:** append to `MISSIONS` in `missions.js`: `{ id, name, who, kind, at: [x, z], pay, blurb, async run(M) {...} }`. `M` offers `goto, say, talk, scene, cine, race, tail, guard, ride, car, ped, mark, clock, wait, fail`. Add its id to `tools/bot.mjs`. Venice jobs go in `venice/jobs.js` and get a driver in `tools/vjobs.mjs`.
 - **Dialogue:** opening lines go in `INTRO`, closing lines in `OUTRO`, phone calls in `CALL`, all in `script.js`. Then `npm run voices` records what is missing (Kokoro runs offline) and writes `voice/<job>.js` with mouth timing. A line without a recording still shows as a subtitle.
 - **A building you can enter:** when you build it, push a record to `C.halls`: `{ x, z, w, d, y1, H, q, bays, bw, win, door: [x, z], seed, kind, name }`. `q` is the side the door is on: 0 faces +z, 1 +x, 2 -z, 3 -x. `win: [0, 0]` means no windows. `C.wall(..., { door: [side], hall: 'kind' })` does it for you.
 - **A new kind of room:** add its size to `PLAN_W` and `PLAN_D`, its colours to `LOOK`, its door to `DOORS`, and a function to `PLANS` in `places.js`. In there `T.g` is a box, `T.cy` a cylinder, `T.hit` something solid, `R.act` things to do, `R.cast` people, `R.seats` chairs, `R.bay` a parked car. Then add the action to `bigRoom()` in `fun.js` and run `npm run doors`.

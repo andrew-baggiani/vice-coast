@@ -25,7 +25,16 @@
     "screens": "node tools/screens.mjs",
     "sound": "node tools/sound.mjs",
     "sounds": "cd gen/sound && python3 pack.py",
-    "inputs": "node tools/inputs.mjs"
+    "inputs": "node tools/inputs.mjs",
+    "venice": "node tools/venice.mjs 40",
+    "leads": "node tools/leads.mjs",
+    "vjobs": "node tools/vjobs.mjs",
+    "pal": "node tools/pal.mjs",
+    "gull": "node tools/gull.mjs",
+    "portraits": "node tools/portraits.mjs",
+    "street": "node tools/street.mjs",
+    "streetvoices": "cd gen/voice && python3 street.py && python3 listen.py",
+    "mocap": "cd gen/mocap && python3 build.py"
   },
   "dependencies": {
     "three": "0.180.0"

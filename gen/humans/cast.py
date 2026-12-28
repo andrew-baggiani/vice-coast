@@ -116,6 +116,28 @@ def nacho(): # boss of Chrome Club, the chop shop
     m = W.shirt(B, .80, 0, .03, print_='palm', scale=190, cols=['#1b1a24', '#e2b04a', '#7a5a22', '#f0d58a']); p = W.jeans(B, 0, None, .8); sk = _look(B, '#b27a52', {'middleage_african_male': .35, 'middleage_caucasian_male': .65}, scalp=.5, hair='#17110f', smooth=.3, blush=.3, beard=.9, mous=.9)
     return B, [m, p, W.shoes(B, 'loafer'), beard(B, .26, 260, mous=90), W.chain(B, m, 1.7, .055), W.watch(B), W.shades(B, style=1), W.eyes(B, '#3b2314'), *W.face_bits(B, 'eyebrow003')], sk, dict(dye=dye(bottom='#e6dfd0', shoes='#e6dfd0', hair='#17110f', brow='#17110f', metal='#f2b636'), bake=dict(budgets=(22000, 6000, 1600, 420)))
 
+# ---- Venice
+def cloth(alb, x0, y0, x1, y1, col, k=.55): # a part of an outfit's picture in another colour, weave kept
+    H, W_ = alb.shape[:2]; q = alb[int(y0 * H):int(y1 * H), int(x0 * W_):int(x1 * W_)]; l = q[..., :3].mean(2, keepdims=True); m = np.median(l); q[..., :3] = np.clip(np.array(paint.hexc(col)) * (1 + (l - m) / max(m, .12) * k), 0, .96)
+@who
+def dot(): # Dot Larkspur, eighty-one, keeps the shark tooth museum
+    B = mk(_npc(0, age=.92, muscle=.42, weight=.46, height=.34, prop=.5, race=(0, .05, .95), cup=.5, firm=.3), dict(head=1.10, hands=1.04, feet=1.04), {'nose/nose-scale-vert': .25, 'cheek/cheek-bones': .4, 'eyes/eye-scale': .5, 'mouth/mouth-scale-horiz': .25, 'ears/ear-scale': .4})
+    t = W.tee(B, 1, .50, decal=(W.decal('word', '#f4efe2', '#e8b04a', '#f4efe2', '#23313a', 'ASK ME/ABOUT/TEETH'), (-.98, 2.25, .98, 4.2), 1), color='#2f6f74'); p = W.jeans(B, 1, None, .9)
+    sk = _look(B, '#dca98a', {'old_caucasian_female': 1}, scalp=.6, hair='#d8d4cc', smooth=.08, blush=.45, lips='#b5525a', freckles=.35)
+    return B, [t, p, W.shoes(B, 'runner'), W.library_hair(B, 'toigo_curled_under_bob'), W.cap(B, 'visor', .19), W.hoops(B, .13), W.chain(B, t, 1.2, .034), W.watch(B), W.eyes(B, '#5b8fa8'), *W.face_bits(B, 'eyebrow006')], sk, dict(dye=dye(bottom='#cfc3a6', shoes='#e9e4d8', hair='#a9a49b', brow='#8f897f', hat='#d9643a', metal='#e8e2d2'), sex='f', bake=dict(budgets=(22000, 6000, 1600, 420)))
+@who
+def vale(): # Preston Vale, developer: a cream suit, a tan and a plan for your pier
+    B = mk(_npc(1, age=.62, muscle=.55, weight=.50, height=.62, prop=.85, race=(0, .05, .95)), dict(head=1.08, hands=1.04, feet=1.04), {'chin/chin-height': .3, 'chin/chin-width': .35, 'chin/chin-cleft': .3, 'cheek/cheek-bones': .5, 'nose/nose-scale-vert': .15, 'eyes/eye-scale': .3, 'mouth/mouth-scale-horiz': .5})
+    m = W.whole(B, 'toigo_male_double-breasted_suit'); a = m.alb[..., :3]; tie = a[int(.18 * a.shape[0]):int(.305 * a.shape[0]), int(.475 * a.shape[1]):int(.56 * a.shape[1])].copy(); cloth(a, 0, 0, 1, 1, '#d8c9a6', .7); cloth(a, .43, .06, .77, .20, '#efece4', .3); a[int(.18 * a.shape[0]):int(.305 * a.shape[0]), int(.475 * a.shape[1]):int(.56 * a.shape[1])] = np.clip(tie[..., [1, 0, 2]] * [.95, .62, .60], 0, 1); cloth(a, .81, .04, .96, .20, '#6a4a30', .8)
+    sk = _look(B, '#cf8c62', {'middleage_caucasian_male': .75, 'old_caucasian_male': .25}, scalp=.9, hair='#a08a5e', smooth=.25, blush=.35)
+    return B, [m, W.shoes(B, 'loafer'), W.library_hair(B, 'short04'), W.watch(B), W.eyes(B, '#4b86c2'), *W.face_bits(B, 'eyebrow009')], sk, dict(dye=dye(shoes='#8a5a36', hair='#9c8a66', brow='#6d5a3c', metal='#f2b636'), bake=dict(budgets=(22000, 6000, 1600, 420)))
+@who
+def dix(): # the Commodore of the yacht club
+    B = mk(_npc(1, age=.84, muscle=.45, weight=.80, height=.50, prop=.4, race=(0, 0, 1)), dict(head=1.10, hands=1.06, feet=1.05), {'stomach/stomach-pregnant': .55, 'nose/nose-scale-horiz': .4, 'nose/nose-volume': .4, 'cheek/cheek-volume': .5, 'neck/neck-double': .5, 'eyes/eye-scale': .3})
+    m = W.whole(B, 'toigo_suit_with_jacket_and_bowtie'); a = m.alb[..., :3]; bow = a[int(.23 * a.shape[0]):int(.44 * a.shape[0]), int(.80 * a.shape[1]):int(.97 * a.shape[1])].copy(); st = a[0:int(.23 * a.shape[0]), int(.73 * a.shape[1]):].copy(); cloth(a, 0, 0, 1, 1, '#1f2a4c', .6); cloth(a, .535, 0, .73, .507, '#e2dccb', .5); cloth(a, .30, .463, .48, .98, '#e2dccb', .5); a[0:int(.23 * a.shape[0]), int(.73 * a.shape[1]):] = st; a[int(.23 * a.shape[0]):int(.44 * a.shape[0]), int(.80 * a.shape[1]):int(.97 * a.shape[1])] = np.clip(bow[..., [2, 1, 0]] * [1.1, .55, .35], 0, 1); cloth(a, .83, .575, .92, .735, '#c9973a', .8)
+    sk = _look(B, '#d9907a', {'old_caucasian_male': 1}, scalp=.7, hair='#e6e2da', smooth=.15, blush=.9, mous=.9)
+    return B, [m, W.shoes(B, 'loafer'), W.cap(B, 'captain'), W.under_hat(B, W.library_hair(B, 'short01')), beard(B, .34, 0, mous=170), W.watch(B), W.eyes(B, '#5b7f96'), *W.face_bits(B, 'eyebrow009')], sk, dict(dye=dye(shoes='#e9e4d8', hair='#c9c4ba', brow='#b9b4aa', hat='#d9d5cb', accent='#141a30', metal='#f2b636'), bake=dict(budgets=(22000, 6000, 1600, 420)))
+
 # ---- townspeople. dyes = list of alternatives the game picks from
 NB = dict(bake=dict(budgets=(9500, 3300, 1100, 340)))
 MA, MC, MS = ({f'young_{r}_male': 1} for r in ('african', 'caucasian', 'asian')); FA, FC, FS = ({f'young_{r}_female': 1} for r in ('african', 'caucasian', 'asian'))

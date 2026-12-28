@@ -3,7 +3,7 @@ import { THREE, U, clamp, damp, wrap } from './core.js';
 import { G, on, emit } from './state.js';
 import { RX, RZ, NX, NZ, J0, groundH, near, terrain, SEA } from './world.js';
 import { Car } from './vehicles.js';
-import { Ped } from './ai.js';
+import { Ped, VN } from './ai.js'; import { VENICE } from './place.js';
 import { Foe, shoot } from './combat.js';
 import { toss } from './crumple.js';
 import { clearShot } from './heli.js';
@@ -24,15 +24,17 @@ let SM; function strip(len) { // two crossing rows of bars with spikes, unrolls 
 }
 
 export class Chase {
-  constructor() { this.next = 9; this.block = this.strip = this.air = null; this.left = []; this.airT = 0; this.pads = []; this.told = {}; this.pad(352, 150, Math.PI, 1); this.pad(-415, -795, 0, 1); }
+  constructor() { this.next = 9; this.block = this.strip = this.air = null; this.left = []; this.airT = 0; this.pads = []; this.told = {}; if (VENICE) for (const q of G.city.pads) this.pad(...q); else { this.pad(352, 150, Math.PI, 1); this.pad(-415, -795, 0, 1); } }
   tell(k, a, b) { if (this.told[k]) return; this.told[k] = 1; G.ui.toast(a, b); }
-  city() { const p = G.player; return p.x > -324 && p.x < 324 && p.z > RZ(J0) && p.z < 366; }
+  city() { if (VENICE) return 1; const p = G.player; return p.x > -324 && p.x < 324 && p.z > RZ(J0) && p.z < 366; }
   ahead(lo, hi) { // the middle of a block further along the street you are driving down
+    if (VENICE) { const c = G.player.car, a = VN.ahead(c.x, c.z, c.vx, c.vz, lo, hi); return a && { x: a.x, z: a.z, f: a.f, l: [-a.f[1], a.f[0]], w: a.w, yaw: Math.atan2(-a.f[0], -a.f[1]) }; }
     const p = G.player, c = p.car, ew = Math.abs(c.vx) > Math.abs(c.vz), v = ew ? c.vx : c.vz, q = Math.sign(v), along = ew ? p.x : p.z, side = ew ? p.z : p.x, n = Math.round((side + (ew ? 360 : 315)) / 90), mid = ew ? RZ(n) : RX(n); if (Math.abs(v) < 11 || Math.abs(side - mid) > 9) return null;
     for (let i = 0; i < 16; i++) { const k = ew ? RX(q > 0 ? i : NX - 1 - i) + 45 : RZ(q > 0 ? J0 + i : NZ - 1 - i) + 45, d = (k - along) * q; if (d < lo) continue; if (d > hi || ew && Math.abs(k) > 316 || !ew && (k < RZ(J0) || k > 366)) return null; return { ew, q, mid, k, x: ew ? k : mid, z: ew ? mid : k, yaw: ew ? (q > 0 ? -Math.PI / 2 : Math.PI / 2) : (q > 0 ? Math.PI : 0) }; } return null;
   }
-  at(A, u, l) { return A.ew ? [A.x + u * A.q, A.z + l] : [A.x + l, A.z + u * A.q]; } // u metres further on, l across
-  past(A, x, z) { return ((A.ew ? x - A.x : z - A.z)) * A.q; }
+  at(A, u, l) { return A.f ? [A.x + u * A.f[0] + l * A.l[0], A.z + u * A.f[1] + l * A.l[1]] : A.ew ? [A.x + u * A.q, A.z + l] : [A.x + l, A.z + u * A.q]; } // u metres further on, l across
+  side(A, x, z) { return (x - A.x) * A.l[0] + (z - A.z) * A.l[1]; }
+  past(A, x, z) { if (A.f) return (x - A.x) * A.f[0] + (z - A.z) * A.f[1]; return ((A.ew ? x - A.x : z - A.z)) * A.q; }
   sweep(A, r) { for (const c of [...G.cars]) if (c.traffic && c !== G.player.car && Math.hypot(c.x - A.x, c.z - A.z) < r) c.kill(); }
   // ---- roadblock
   setBlock() {
@@ -50,12 +52,12 @@ export class Chase {
   knock(L) { const near1 = G.cars.filter(c => c.live && (c.speed > 1.5) && !c.parked); for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; if (q.gone) { L.splice(i, 1); continue; } for (const c of near1) { const dx = q.x - c.x, dz = q.z - c.z; if (dx * dx + dz * dz > 30) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), u = dx * s + dz * k - c.mid, l = dx * k - dz * s; if (Math.abs(u) > c.len / 2 + q.r * .5 || Math.abs(l) > c.r + q.r) continue; q.gone = 1; L.splice(i, 1); toss(q.o, c.vx * 1.1 + (R() - .5) * 3, 3 + c.speed * .13, c.vz * 1.1 + (R() - .5) * 3, .2, 0); Audio.fx(q.m ? 'sign' : 'planks', .7, { x: q.x, z: q.z, ref: 14 }); if (q.m) G.fx.spark(q.x, .8, q.z, 5); c.vx *= .985; c.vz *= .985; break; } const P = G.player; if (!q.gone && !P.car) { const dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz), r = (q.m ? .7 : .25) + .3; if (d < r && d > .01 && P.y < q.o.position.y + .8) { P.x += dx / d * (r - d); P.z += dz / d * (r - d); } } } }
   // ---- spike strip: an officer on the pavement throws it across your side of the road
   setStrip() {
-    const A = this.ahead(78, 190); if (!A) return 0; const p = G.player, mine = Math.sign((A.ew ? p.z : p.x) - A.mid) || 1, sd = R() < .78 ? mine : -mine, len = 8.6, [ox, oz] = this.at(A, .4, sd * 9.2), q = new Ped(ox, oz, { folk: R() < .5 ? 'cop1' : 'cop2', role: 'cop', mission: 1, brave: 1, st: 'act', h: A.yaw }), o = strip(len), [x, z] = this.at(A, 0, sd * 7.5); q.t = 1e9;
-    o.position.set(x, groundH(x, z, 1) + .01, z); o.rotation.y = A.ew ? (sd > 0 ? Math.PI / 2 : -Math.PI / 2) : (sd > 0 ? Math.PI : 0); o.scale.x = .02; o.visible = false; G.scene.add(o); this.strip = { A, o, q, sd, len, k: 0, t: 0, old: new Map(), hits: 0 }; return 1;
+    const A = this.ahead(78, 190); if (!A) return 0; const p = G.player, mine = Math.sign(A.f ? this.side(A, p.x, p.z) : (A.ew ? p.z : p.x) - A.mid) || 1, sd = R() < .78 ? mine : -mine, len = 8.6, [ox, oz] = this.at(A, .4, sd * 9.2), q = new Ped(ox, oz, { folk: R() < .5 ? 'cop1' : 'cop2', role: 'cop', mission: 1, brave: 1, st: 'act', h: A.yaw }), o = strip(len), [x, z] = this.at(A, 0, sd * 7.5); q.t = 1e9;
+    o.position.set(x, groundH(x, z, 1) + .01, z); o.rotation.y = A.f ? Math.atan2(sd * A.l[1], -sd * A.l[0]) : A.ew ? (sd > 0 ? Math.PI / 2 : -Math.PI / 2) : (sd > 0 ? Math.PI : 0); o.scale.x = .02; o.visible = false; G.scene.add(o); this.strip = { A, o, q, sd, len, k: 0, t: 0, old: new Map(), hits: 0 }; return 1;
   }
   stripStep(dt) {
-    const S = this.strip; if (!S) return; const p = G.player, u = this.past(S.A, p.x, p.z), v = p.car ? p.car.speed : 4; S.t += dt; if (!S.on && u > -Math.max(46, v * 2.1) && u < 0) { S.on = 1; S.o.visible = true; if (!S.q.dead && !S.q.gone) S.q.a.play('throw', { fade: .06, speed: 1.4 }); Audio.fx('debris', .35, { x: S.o.position.x, z: S.o.position.z, ref: 10, r: 1.3 }); const left = (S.sd > 0) == (S.A.ew ? S.A.q < 0 : S.A.q > 0); G.ui.toast('Spike strip', left ? 'Go right' : 'Go left'); }
-    if (S.on) { S.k = Math.min(1, S.k + dt / .42); S.o.scale.x = Math.max(.02, 1 - (1 - S.k) ** 2); for (const c of G.cars) { if (!c.q || c.held) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), a = this.past(S.A, c.x, c.z), b = S.old.get(c); S.old.set(c, a); if (b === undefined || Math.abs(a) > 6 && Math.sign(a) == Math.sign(b) || c.speed < 1.5 || c.cop && !c.spk && (c.spk = R() < .3 ? 1 : 2) == 2 || c.cop && c.spk == 2) continue; for (const w of c.m.wheels) { if (w.flat || w.gone) continue; const wx = c.x + k * w.x + s * w.z, wz = c.z - s * w.x + k * w.z, m = this.past(S.A, wx, wz), l = ((S.A.ew ? wz - S.A.z : wx - S.A.x)) * S.sd; if (Math.abs(m) < Math.max(.35, c.speed * dt * .75) && l < 7.5 && l > 7.5 - S.len * S.o.scale.x) { c.puncture(w); if (c.player) S.hits++; } } } }
+    const S = this.strip; if (!S) return; const p = G.player, u = this.past(S.A, p.x, p.z), v = p.car ? p.car.speed : 4; S.t += dt; if (!S.on && u > -Math.max(46, v * 2.1) && u < 0) { S.on = 1; S.o.visible = true; if (!S.q.dead && !S.q.gone) S.q.a.play('throw', { fade: .06, speed: 1.4 }); Audio.fx('debris', .35, { x: S.o.position.x, z: S.o.position.z, ref: 10, r: 1.3 }); const left = S.A.f ? S.sd < 0 : (S.sd > 0) == (S.A.ew ? S.A.q < 0 : S.A.q > 0); G.ui.toast('Spike strip', left ? 'Go right' : 'Go left'); }
+    if (S.on) { S.k = Math.min(1, S.k + dt / .42); S.o.scale.x = Math.max(.02, 1 - (1 - S.k) ** 2); for (const c of G.cars) { if (!c.q || c.held) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), a = this.past(S.A, c.x, c.z), b = S.old.get(c); S.old.set(c, a); if (b === undefined || Math.abs(a) > 6 && Math.sign(a) == Math.sign(b) || c.speed < 1.5 || c.cop && !c.spk && (c.spk = R() < .3 ? 1 : 2) == 2 || c.cop && c.spk == 2) continue; for (const w of c.m.wheels) { if (w.flat || w.gone) continue; const wx = c.x + k * w.x + s * w.z, wz = c.z - s * w.x + k * w.z, m = this.past(S.A, wx, wz), l = (S.A.f ? this.side(S.A, wx, wz) : (S.A.ew ? wz - S.A.z : wx - S.A.x)) * S.sd; if (Math.abs(m) < Math.max(.35, c.speed * dt * .75) && l < 7.5 && l > 7.5 - S.len * S.o.scale.x) { c.puncture(w); if (c.player) S.hits++; } } } }
     if (u > 26 || G.heat <= 0 || S.t > 40 || G.dist(S.A.x, S.A.z) > 230) { if (!S.hits && u > 26 && u < 60 && S.on && p.car && p.car.speed > 8) { G.money += 100; G.ui.toast('Dodged the spikes', '+$100'); } if (!S.q.dead) { S.q.o.mission = 0; S.q.o.brave = 0; S.q.st = 'idle'; S.q.t = 1; } this.left.push({ o: S.o, x: S.A.x, z: S.A.z }); this.strip = null; }
   }
   // ---- helicopter: arrives at three stars, circles, lights you up, and shoots at four
