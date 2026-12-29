@@ -60,7 +60,7 @@ export const JOBS = [
         ms = Bo.nearest(P().x, P().z, ms, 16).s; while (i < gates.length - 1 && ms < gates[i]) { i++; next(); G.nitro = Math.min(100, (G.nitro ?? 60) + 14); Audio.check(); } const ahead = riv.filter(r => !r.dead && r.ai && r.ai.s < ms).length, u = (S0 - ms) / len; if (say[said] && u > say[said][0]) chat(M, say[said++][1]); if (P().car != b && !G.boats.hop) { if ((off += dt) > 9) M.fail('You left the race'); } else off = 0; if (b.hp <= 0) M.fail('The loaner sank');
         if (ms <= S1 + 6) return 1; if (riv.some(r => !r.dead && r.ai && r.ai.s <= S1)) M.fail('The club keeps the cup'); if (ahead != last) { if (ahead < last) Audio.fx('ping', .5, { r: 1.2 }); last = ahead; } M.text(`Position ${ahead + 1} of 4 · ${Math.max(0, Math.round(ms - S1)).toLocaleString()} m to the bridge`); return 0;
       });
-      if (m) M.drop(m); M.note = (G.t - t0).toFixed(1) + 's'; for (const r of riv) if (r.ai) r.ai.race = null; G.slow = .5; G.fx.confetti(P().x, P().y + 1.5, P().z); P().hero.express('shout', 1, 2); M.text('You won the cup'); await M.say('The Commodore', 'Well. That was almost sailing.');
+      if (m) M.drop(m); M.note = (G.t - t0).toFixed(1) + 's'; for (const r of riv) if (r.ai) r.ai.race = null; G.slow = .5; P().hero.express('shout', 1, 2); M.text('You won the cup'); await M.say('The Commodore', 'Well. That was almost sailing.');
     } },
 
   { id: 'yacht', duo: 1, need: 'cup', name: 'The Deductible', who: 'Dot', kind: 'Boat chase', at: [-1004, 122], pay: 3200, blurb: 'Forty-two feet of bad taste, one glass dish, and a tooth next to the shrimp.', prep: day(15.8, 1),

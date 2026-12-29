@@ -41,6 +41,8 @@
 - Explosions are fire, smoke and debris. Smoke in front of the camera thins out, so you can see.
 - People bump, stumble, hesitate, shake hands, walk in pairs, carry things, sit down and lean on walls (`meet.js`, `carry.js`, `rag.js`).
 - 28 new recorded sounds for all of it. New checks: `npm run falls`, `npm run meet`.
+- Found by the long random run and fixed: somebody who walked off into the far crowd and was needed again at once had no position, which spread to everybody near them until the street was empty (`back()` in `throng.js`); a gunman whose own shot blew something up beside him stopped the game (`combat.js`); people no longer sit down in the middle of a high five.
+- New title picture `guns`, shot in the game (`tools/art.mjs`). The old one showed a burst.
 - **Astra:** `gen/guns.py` and `guns.js` are gone. If you want to improve a weapon, change its profile in `DEF` in `arms.js`; `part` names must stay.
 
 **2026-12-28, Claude: how everybody moves.** On `main`. Andrew wants movement and the way people deal with each other to be the best part of the game. Read "How people move" and the four points after it in `HANDOFF.md`; `npm run gait` and `npm run crowd` check it.
