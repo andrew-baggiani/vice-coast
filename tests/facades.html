@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/"><title>Last Resort • Facade studies</title>
+<style>
+body{margin:0;background:#13363a;color:white;font:16px sans-serif}canvas{display:block;touch-action:none;cursor:grab}
+nav{position:fixed;bottom:12px;display:flex;justify-content:center;flex-wrap:wrap;width:100%}
+button{border:1px solid #fff3;padding:12px;background:#103339ed;color:white;text-transform:capitalize}
+button[aria-pressed=true]{background:#ffdb98;color:#103339}
+</style>
+<nav></nav>
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+<script type="module">
+import {THREE as T} from '/js/core.js';
+if(document.readyState!=='complete')await new Promise(done=>window.addEventListener('load',done,{once:true}));
+const {facadeKeys,facadeGeo,facadeMat}=await import('/js/facades.js').catch(e=>{
+  document.body.append('Run python3 gen/facade_bake.py to generate the facade assets before opening the viewer.');
+  throw e;
+});
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.02,60);
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+document.body.append(r.domElement);
+r.shadowMap.enabled=true;
+r.shadowMap.type=T.PCFSoftShadowMap;
+const sun=new T.DirectionalLight(0xffe4be,3.45);
+sun.position.set(-6,10,7);
+sun.target.position.set(0,3,0);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:25});
+sun.shadow.normalBias=.006;
+sun.shadow.bias=-.0001;
+scene.background=new T.Color(0xaecddc);
+scene.add(sun,sun.target,new T.HemisphereLight(0xe2efff,0xffcfaa,1.65));
+
+const loaded=new Promise((resolve,reject)=>{
+  T.DefaultLoadingManager.onLoad=resolve;
+  T.DefaultLoadingManager.onError=reject;
+});
+const material=facadeMat();
+function mesh(geo,mat,x,y,z){
+  const m=new T.Mesh(geo,mat);
+  m.position.set(x,y,z);
+  m.castShadow=m.receiveShadow=true;
+  scene.add(m);
+  return m;
+}
+function kit(key,x,y){mesh(facadeGeo(key),material,x,y,0)}
+kit('portal',-1.94,0);
+kit('awning',.77,2.39);
+kit('condenser',3.52,1.82);
+kit('downpipe',2.65,.1);
+for(let i=0;i<3;i++)kit('ladder',-3.55,i*3);
+kit('balcony',.32,3.51);
+
+// The display wall and its windows are for review only.
+const cream=0xffedca,jade=0x23605e,gold=0xbc8745;
+function box(x,y,z,w,h,d,color){
+  return mesh(new T.BoxGeometry(w,h,d),color.isMaterial?color:new T.MeshStandardMaterial({color}),x,y,z);
+}
+function masonry(id,x,y,color){
+  const map=new T.TextureLoader().load('tex/t'+id+'_1024.webp');
+  map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.repeat.set(x,y);
+  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.045,color});
+}
+box(0,4.5,-.21,24,9,.42,masonry(3,8,3,0xffae8e));
+const paving=masonry(1,1,4,0xffedda);
+for(let i=-6;i<=6;i++)box(i*1.55,-.06,3,1.544,.12,6,paving);
+for(const [y,h,d,c] of [[3.37,.12,.41,cream],[3.28,.05,.14,jade],[6.93,.2,.22,cream],[7.12,.13,.29,jade],[7.26,.15,.38,cream]]){
+  box(.85,y,d/2,7.9,h,d,c);
+}
+for(const x of [-4.7,4.49]){
+  box(x,3.51,.085,.46,7.02,.17,cream);
+  for(const offset of [-.12,0,.12])box(x+offset,3.5,.177,.051,6.96,.04,jade);
+}
+for(const [x,w] of [[-4.27,.35],[-3.12,.39],[3.32,1.89]]){
+  box(x,.135,.037,w,.27,.074,jade);
+  box(x,.294,.049,w,.048,.098,cream);
+}
+box(.76,.26,.054,3.04,.52,.108,jade);
+for(let i=0;i<16;i++)box(-.68+i*.192,.25,.118,.017,.49,.024,0x174345);
+box(.76,.53,.09,3.15,.095,.18,cream);
+box(2.65,3.31,.37,.25,.12,.24,0x754334);
+function paint(w,h,draw){
+  const canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  draw(canvas.getContext('2d'));
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  return map;
+}
+const street=new T.TextureLoader().load('tex/title/pair.webp');
+street.colorSpace=T.SRGBColorSpace;
+const glass=new T.ShaderMaterial({
+  uniforms:{street:{value:street}},
+  vertexShader:`
+    varying vec3 world;
+    void main(){
+      world=(modelMatrix*vec4(position,1.)).xyz;
+      gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+    }`,
+  fragmentShader:`
+    varying vec3 world;
+    uniform sampler2D street;
+    void main(){
+      vec3 ray=normalize(world-cameraPosition);
+      vec2 uv=vec2(.208,.43)+vec2(-.032,.063)*world.xy+vec2(-.132,.26)*ray.xy;
+      uv.x=.4-abs(.4-abs(uv.x));
+      vec3 sky=texture2D(street,uv,.7).rgb;
+      vec3 tint=mix(vec3(.007,.019,.022),vec3(.01,.044,.064),smoothstep(0.,6.,world.y));
+      gl_FragColor=vec4(sky*vec3(.28,.43,.52)+tint,1.);
+      #include <colorspace_fragment>
+    }`
+});
+function windowFrame(x,y,w,h,n,c){
+  box(x,y,.017,w,h,.034,glass);
+  for(let i=0;i<=n;i++)box(x-w/2+i*w/n,y,.058,.062,h,.065,c);
+  for(const t of [-.5,.35,.5])box(x,y+t*h,.06,w+.065,.071,.075,c);
+}
+windowFrame(.77,1.61,2.88,2.1,1,jade);
+windowFrame(.32,5.39,2.36,2.32,4,cream);
+for(const x of [-2.16,3.36,-5.02,5.74]){
+  windowFrame(x,5.41,1.18,1.92,2,jade);
+  box(x,4.41,.1,1.42,.12,.2,cream);
+  for(let j=0;j<3;j++)box(x,6.45+j*.09,.08,1.36,.052,.16,cream);
+}
+box(-1.94,.31,.04,1.22,.62,.08,jade);
+for(const x of [-2.51,-1.37])box(x,1.48,.04,.08,1.74,.08,jade);
+box(-1.94,2.394,.04,1.22,.092,.08,jade);
+windowFrame(-1.94,1.48,1.01,1.7,1,jade);
+box(-1.94,.34,.087,1,.395,.023,0x153e3e);
+box(-1.94,.34,.104,.948,.343,.018,jade);
+box(-1.49,1.03,.134,.042,.36,.056,gold);
+const lights=paint(1024,240,g=>{
+  for(const x of [130,512,894]){
+    g.fillStyle='#191a1a';g.fillRect(x-2,0,4,146);
+    const glow=g.createRadialGradient(x,146,9,x,146,89);
+    glow.addColorStop(0,'#ffdc98dc');glow.addColorStop(1,'#ee893500');
+    g.fillStyle=glow;g.fillRect(x-95,55,190,190);
+    g.fillStyle='#ffedc4';g.beginPath();g.arc(x,146,15,0,7);g.fill();
+    g.fillStyle='#452f24';g.beginPath();g.arc(x,138,38,Math.PI,2*Math.PI);g.fill();
+  }
+});
+mesh(new T.PlaneGeometry(2.79,.65),new T.MeshBasicMaterial({map:lights,transparent:true}),.77,2.24,.04).castShadow=false;
+const sign=paint(1024,512,g=>{
+  g.textAlign='center';g.fillStyle='#ffe4a4';g.shadowColor='#102325';g.shadowBlur=8;g.shadowOffsetY=5;
+  g.font='bold 142px serif';g.fillText('MIRAMAR',512,271);
+  g.font='bold 46px sans-serif';g.fillText('C O F F E E    •    B A K E R Y',512,362);
+  g.fillRect(190,300,644,4);
+});
+mesh(new T.PlaneGeometry(1.76,.88),new T.MeshBasicMaterial({map:sign,transparent:true}),.77,1.57,.1).castShadow=false;
+
+await loaded;
+const views={
+  street:[0,3.07,.46,10.48,7.46,-.28,-.16],
+  portal:[-1.94,1.52,.1,2.53,3.51,.31,.04],
+  awning:[.77,2.78,.51,4.25,1.65,.48,.33],
+  balcony:[.32,4.49,.59,4.48,2.64,-.46,.16],
+  condenser:[3.52,2.32,.24,1.63,1.32,-.48,.18],
+  ladder:[-3.55,1.6,.12,1.8,3.46,.59,.17],
+  downpipe:[2.65,1.69,.2,1.6,3.68,-.51,-.15]
+};
+let current,angle;
+function draw(){
+  const [x,y,z,w,h,,e]=views[current];
+  const d=Math.max(w/camera.aspect,h)/(2*Math.tan(camera.fov*Math.PI/360));
+  camera.position.set(x+d*Math.sin(angle),y+d*e,z+d*Math.cos(angle));
+  camera.lookAt(x,y,z);r.render(scene,camera);
+}
+window.show=key=>{
+  current=key;angle=views[key][5];
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===key);
+  draw();
+};
+for(const key of ['street',...facadeKeys]){
+  const b=document.createElement('button');
+  b.textContent=key;b.onclick=()=>window.show(key);
+  document.querySelector('nav').append(b);
+}
+r.domElement.onpointerdown=e=>r.domElement.setPointerCapture(e.pointerId);
+r.domElement.onpointermove=e=>{
+  if(!r.domElement.hasPointerCapture(e.pointerId))return;
+  angle=T.MathUtils.clamp(angle-e.movementX*.007,-1,1);draw();
+};
+window.onresize=()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);
+  if(current)draw();
+};
+window.onresize();
+window.show('street');
+</script></html>
