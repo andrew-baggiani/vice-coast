@@ -18,6 +18,6 @@ Vice Coast's story, characters, city, vehicles, weapons, effects, music and code
 | Streets, buildings, shore and water of Venice, Florida (`site/js/venice/data.js`, `site/tex/venice/land.webp`) | © OpenStreetMap contributors, [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright) | Open Database License 1.0. The two files are derived from the map and carry the same licence. The credit must stay on the title screen and the Map page in Venice |
 | 3D engine | three.js 0.180 | MIT |
 | Mesh simplifier (build tool) | meshoptimizer, Arseny Kapoulkine | MIT |
-| Lettering | Outfit, Oswald (screen); Archivo Black, Bebas Neue, Lobster, Josefin Sans, Playfair Display, Alfa Slab One (shop signs); Anton, Bangers, Inter (cars, posters) | SIL Open Font License 1.1 |
+| Lettering | Barlow, Barlow Condensed (screen); Outfit, Oswald (older signs); Archivo Black, Bebas Neue, Lobster, Josefin Sans, Playfair Display, Alfa Slab One (shop signs); Anton, Bangers, Inter (cars, posters) | SIL Open Font License 1.1 |
 
 No real person's voice is cloned, and nothing comes from an existing game, film or brand. Venice has its real street names and shoreline; every shop, restaurant and boat name in it is made up.

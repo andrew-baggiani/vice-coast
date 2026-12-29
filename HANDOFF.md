@@ -79,7 +79,14 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `missions.js`, `story.js`, `script.js`, `voice/` | Jobs; scenes, lip-sync and phone calls; all dialogue; recorded lines |
 | `cam.js` | Follow, aim, cinematic, kill, photo and stunt cameras, and the shot list `SHOTS` |
 | `fun.js` | Rides, clerks, till robbery, snacks, arcade, fishing, hoops, benches, photo mode |
-| `ui.js`, `fx.js`, `state.js` | Screen, small particles, the shared `G` object |
+| `ui.js`, `fx.js`, `state.js` | What lies over the picture while you play (words, prompts, money, weapon, dial, the receipt after a job); small particles and the markers in the world; the shared `G` object |
+| `chart.js`, `venice/map.js` | The map. Both towns paint any piece of themselves at any size (`coast()`, `paint()`), so there is no stored picture: the instrument in the corner (`corner()`), the map page you can drag and zoom (`page()`), and `spots()`, the places people and jobs can name |
+| `menu.js` | The pages of the menu. `TABS` is the rail, `PAGE` has one function per page that returns HTML, `tap()` answers every button by its `data-` name |
+| `talk.js` | Saying anything to anybody in your own words (see "Your own words") |
+| `be.js` | Being anybody: their body (`Hero.wearBody`), name and words are yours, your old body stays as a townsperson with `sid: 'self'` |
+| `yours.js` | A job from your own description: `write()` turns Claude's JSON into steps, `DO` plays them |
+| `rules.js` | The World page: jetpack, first person, gravity (`G.grav`), time, crowds, traffic, police, ramps you put down |
+| `rewind.js` | Time running backwards for ten seconds. `G.rew.F` holds fifteen frames a second |
 | `audio.js`, `sfx.js`, `sfx/` | Sound: what plays when, the sample player, the packed recordings (see "Sound") |
 
 ## Venice, Florida (`site/js/venice/`)
@@ -212,6 +219,13 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - The two officers are people like the others: `cop1` is Pruitt, `cop2` is Salgado, 72 lines each in `lines.js`, also when you meet them on foot. If Cal or Wren sits next to you they have an opinion (`law`, `lawok`, `lawno` in `duo.js`).
 - `SHOTS.law` has the cameras. Cars with a roof are filmed from outside, because the roof is in the way inside.
 
+### Your own words (`talk.js`, `yours.js`)
+The page may ask Claude (`claude.use('sample')`) and speak (`claude.use('tts')`) when it runs as Andrew's artifact. Anywhere else (this repository, a local server, somebody without permission) both are `null`, the buttons do not show, and everything works as before. **Never assume they are there, and never put an answer on the page as HTML.** It costs the player's own Claude usage, so nothing asks by itself: only a press does.
+- **A conversation.** `scene()` writes who the person is (`ROLE`, temper, how they feel about you, what they remember), what is going on round them and who you are. The answer is plain text: the words, then `@` one thing they do (`ACTS`), `#` how their feeling changes, `*` something to remember. `read()` takes it apart, `act()` does it. A new thing people can do: a line in `ACTS`, a branch in `act()`.
+- **Phone calls** to people you have met: `call(sid)`, with `CALL` and `hung()`. **An officer at your window:** `plead()`, called from `law.js`.
+- **Jobs.** `prompt()` lists the steps, places, cars and people that exist. `write()` reads the JSON field by field and only keeps what it knows; unknown places become real ones. A new kind of step: its line in `STEPS`, its case in `step()`, its player in `DO`. The last twelve are kept in the browser (`vicecoast_yours`).
+- `npm run more` checks all of it with a stand-in for Claude.
+
 ### On the beach (`together.js`)
 - **A Scene owns a few ordinary pedestrians** in state `follow`. Each frame it tells every one of them where to go and which way to face (`guide()` returns `[heading, speed]`; `go()` turns the last two metres into side steps). `p.gm` holds what the game needs to know about a person, `p.scn` keeps the crowd from sending them home. Greet, scare, rob or hit one of them and they leave the scene like anybody else (`loose()` takes every trace of it off them); once they are calm they come back.
 - **Places** are in `G.city.scenes`, made while the town is built: `sands()` in `world.js`, `beach()` in `venice/sights.js`, the piers in `sands()` and `things()` in `venice/town.js`. `C.spot(kind, x, z, angle)` adds one, `C.taken(x, z)` tells whether a spot is reserved, `clearSand()` removes what stood there. A scene starts within 80 m, out of sight if it can, and ends beyond 98 m; one to four at a time, depending on the graphics level. Not at night (except the party and the anglers), in the rain, during a job or a chase.
@@ -253,6 +267,7 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 - **Something to do:** `this.use(x, z, reach, title, detail, fn)` in `fun.js`.
 - **A crime:** `G.police.crime(amount, 'What happened')`. Under 1.15 it only counts if a witness finishes the phone call; pass a third argument of 1 to skip that.
 - **Text that names a button:** never write a key into a string. Use `G.ui.say(touch, keys, pad)`; `{A}`, `{B}`, `{X}`, `{Y}` in the pad text turn into the right symbol for Xbox, PlayStation or Switch.
+- **The look of the screen:** `css/game.css` starts with the idea and the few colours: a boat's instruments and a chart, letters like Florida road signs, one signal colour (`--hot`) for what matters now, sea green for you and yours. Words that have not changed for a while step back (`.quiet`). Menu pictures come from `node tools/pictures.mjs`, the name of the game from `gen/ui/logo.py`.
 - **Anything new on screen:** messages go inside `#msg` in `index.html`, which stacks them. A new overlay with buttons goes in `ROOTS` in `nav.js`. Then add it to `SC` in `tools/screens.mjs` and run `npm run screens`.
 - **A touch button:** one line in `PADS` and one icon in `ICON` (`controls.js`), its place in `game.css` as `#pad .b-name`. Hold buttons set `G.input`, tap buttons call `action()` in `ui.js`.
 - **A sound:** see "Sound". For something you can already hear in the game, `Audio.fx('name', .5, { x, z })` is all it takes; `npm run sound` fails if the name does not exist.

@@ -23,7 +23,7 @@ export class Police {
   }
   // ---- crimes and witnesses. Small crimes only count if somebody sees them and finishes the phone call.
   crime(k, why, sure) {
-    if (G.noHeat || k <= 0) return; const p = G.player;
+    if (G.noHeat || k <= 0 || G.rules && !G.rules.law && !G.mission) return; const p = G.player;
     if (G.heat > 0 || G.mission || sure || k >= 1.15 || this.cars.some(c => c.hp > 0 && G.dist(c.x, c.z) < 45)) return this.raise(k, why);
     if (this.wit) { this.wit.k = Math.min(2.6, this.wit.k + k); this.wit.why = why; return; }
     const q = this.pick(); if (q) return this.call(q, k, why); if (!(this.nt > G.t)) { this.nt = G.t + 14; G.ui.toast('Nobody saw that', ''); }

@@ -18,8 +18,15 @@ try {
   await p.setViewportSize({width:390,height:844});
   await p.evaluate(() => G.ui.setMode('touch'));
   await capture('phone-jobs');
-  assert.equal(await p.locator('#tabs button').count(),8);
-  assert.ok(await p.locator('#tabs').evaluate(e => e.scrollWidth <= e.clientWidth));
+  assert.equal(await p.locator('#tabs button').count(),10);
+  // every page opens, holds something, never scrolls sideways, and the rail shows where you are
+  for (const t of ['map','feed','people','wardrobe','garage','arsenal','world','settings','pause']) {
+    await p.locator(`#tabs [data-t=${t}]`).click();
+    await p.waitForTimeout(120);
+    const r = await p.evaluate(() => { const P = document.querySelector('#pbody'), b = document.querySelector('#tabs [aria-current]').getBoundingClientRect();
+      return {page:document.querySelector('#panel').dataset.page, words:P.innerText.trim().length, sideways:P.scrollWidth - P.clientWidth, seen:b.left >= -2 && b.right <= innerWidth + 2}; });
+    assert.ok(r.page == t && r.words > 20 && r.sideways < 2 && r.seen, t + ' ' + JSON.stringify(r));
+  }
   await p.locator('[data-t=settings]').click();
   await capture('phone-settings');
   const sound = p.locator('#o-vol');

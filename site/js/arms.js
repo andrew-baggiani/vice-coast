@@ -82,6 +82,10 @@ const DEF = {
     p.slab([[-4, 58, 3], [12, 58, 7], [24, 44, 9], [38, 6, 12], [37, -20, 4], [34, -20, 4], [34.6, 5, 12], [21, 41, 8], [11, 54.6, 5], [-4, 54.6]], 11, 'steel', { b: 1 }).add(new THREE.TorusGeometry(13, 1.3, 7, 22).rotateY(1.2).translate(-17, 44, 2), 'bare').pin(-8, 8, 50, 0, 1.4, 'bare');
     return { k, parts: { pin: [p] }, muzzle: [0, 0, 0], hand: [0, 0, 0] };
   },
+  jetpack() { // two tanks on a frame. Not a weapon, but made of the same stuff: units still millimetres, the origin between the shoulder blades
+    const k = new Kit(), up = (r, h, x, y, z, m, r2 = r, n = 22) => k.add(new THREE.CylinderGeometry(r2, r, h, n).translate(x, y, z), m); for (const s of [-1, 1]) { const x = s * 96; up(68, 330, x, -60, -190, 'olive'); k.add(new THREE.SphereGeometry(68, 20, 8, 0, 6.2832, 0, Math.PI / 2).translate(x, 105, -190), 'olive'); up(69.5, 16, x, 60, -190, 'black'); up(69.5, 16, x, -170, -190, 'black'); up(69.2, 34, x, 20, -190, 'white'); up(44, 30, x, -240, -190, 'steel', 66); up(58, 46, x, -276, -190, 'bare', 36); up(50, 2, x, -300, -190, 'bore'); up(9, 60, x, 185, -190, 'bare', 9, 10); k.slab([[-120, 150], [-60, 158, 20], [40, 118, 40], [96, 20, 40], [88, -60], [76, -60], [82, 14, 34], [32, 106, 34], [-60, 144, 20], [-120, 138]], 40, 'dark', { b: 3, x: s * 92 }); up(7, 300, s * 30, -40, -140, 'steel', 7, 8); }
+    k.box(-150, -110, -190, 120, 170, 'black', { b: 6 }).box(-206, -150, -60, 40, 60, 'steel', { b: 5 }).box(-212, -206, -40, 20, 44, 'led', { b: 1 }); return { k };
+  },
   charge() {
     const k = new Kit(), l = new Kit(); k.box(-62, 62, -18, 18, 82, 'paper', { b: 5, seg: 2 }).box(-40, -20, -18.8, 18.8, 83.6, 'tape', { b: 5.4 }).box(26, 46, -18.8, 18.8, 83.6, 'tape', { b: 5.4 }).box(-14, 20, 17, 34, 46, 'poly', { b: 3 }).add(new THREE.CylinderGeometry(1.4, 1.4, 62, 6).translate(17, 60, -8), 'black');
     for (const [x, m] of [[-14, 'wire'], [-20, 'band']]) k.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[x + 8, 26, 18], [x + 4, 34, 30], [x - 4, 27, 44], [x - 6, 18, 52]].map(q => new THREE.Vector3(...q))), 12, 1.5, 6), m);

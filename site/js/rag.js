@@ -1,7 +1,7 @@
 // Bodies that are thrown: hit by a car, caught by a blast, off a roof. Seventeen points and what holds them together, let go in the world as it is: ground, walls, cars.
 // Joints only bend the way joints bend, muscles keep a little tension, and the pose is read back from where the points end up. Getting up starts from exactly there.
 import { clamp } from './core.js';
-import { BI, NC, PAR, CL } from './motion.js';
+import { BI, NC, PAR, CL } from './motion.js'; import { G } from './state.js';
 import { GROUND } from './feet.js';
 const PT = ['pelvis', 'neck_01', 'head', 'upperarm_l', 'lowerarm_l', 'hand_l', 'upperarm_r', 'lowerarm_r', 'hand_r', 'thigh_l', 'calf_l', 'foot_l', 'ball_l', 'thigh_r', 'calf_r', 'foot_r', 'ball_r'], N = PT.length, RAD = [.12, .09, .10, .07, .05, .04, .07, .05, .04, .10, .06, .06, .025, .10, .06, .06, .025], IM = [.45, .55, .9, .75, 1.3, 1.7, .75, 1.3, 1.7, .6, 1, 1.3, 1.8, .6, 1, 1.3, 1.8];
 export const WALLS = { near: null, touch: null, cars: () => [], sea: -99, n: 0 }; // main.js puts these in
@@ -15,7 +15,7 @@ export class Rag {
   // body: a Person or the hero. v: how it is thrown (m/s), spin: how much faster the legs go than the head (a bumper takes the legs away), at: where it was hit,
   // jab: how hard just there (a bullet), buckle: how fast the knees give way, tone: how long the legs still try (seconds), g: how hard it is pulled down
   constructor(body, v, { spin = 0, at = null, lift = 0, jab = null, buckle = 0, tone = 0, g: gr = 15.5 } = {}) {
-    this.gr = gr; this.tone = tone;
+    this.gr = gr * (G.grav ?? 1); this.tone = tone;
     const R = this.R = body.R, g = R.group, s = this.s = g.scale.x, C = Math.cos(g.rotation.y), S = Math.sin(g.rotation.y), J = this.J = PT.map(b => { const i = BI[b] * 3; return [R.J[i] * s, R.J[i + 1] * s, R.J[i + 2] * s]; }); J[2][1] += .09 * s; this.id = PT.map(b => BI[b]);
     this.p = PT.map((b, i) => { const k = BI[b] * 3, x = R.P[k] * s, y = (R.P[k + 1] + (i == 2 ? .09 : 0)) * s, z = R.P[k + 2] * s; return [g.position.x + x * C + z * S, g.position.y + y, g.position.z + z * C - x * S]; }); const lo = this.p[0][1] - .9, dv = un([v[0], 0, v[2]]); this.o = this.p.map((p, i) => { const h = clamp((p[1] - lo) / 1.7), k = 1 + spin * (.5 - h) * 1.6, near = at ? Math.exp(-((p[0] - at[0]) ** 2 + (p[1] - at[1]) ** 2 + (p[2] - at[2]) ** 2) / .18) : 0, j = jab || [v[0] * .5, 0, v[2] * .5], kn = buckle * (i == 10 || i == 14 ? 1 : i < 3 ? -.12 : 0); return [p[0] - (v[0] * k + j[0] * near + S * kn) * this.H, p[1] - (v[1] + lift * h + j[1] * near - (i < 9 ? buckle * .35 : 0)) * this.H, p[2] - (v[2] * k + j[2] * near + C * kn) * this.H]; });
     const L = (a, b) => Math.hypot(...sub(J[a], J[b])), E = this.E = []; const eq = (a, b, k = 1, r = L(a, b)) => E.push([a, b, r, r, k]), lim = (a, b, lo, hi, k = 1) => { const r = L(a, b); E.push([a, b, r * lo, r * hi, k]); };

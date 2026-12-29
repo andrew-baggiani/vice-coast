@@ -40,7 +40,8 @@
     "portraits": "node tools/portraits.mjs",
     "street": "node tools/street.mjs",
     "streetvoices": "cd gen/voice && python3 street.py && python3 listen.py",
-    "mocap": "cd gen/mocap && python3 build.py"
+    "mocap": "cd gen/mocap && python3 build.py",
+    "more": "node tools/more.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

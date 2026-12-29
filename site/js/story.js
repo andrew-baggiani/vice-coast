@@ -2,7 +2,7 @@
 import { THREE, clamp, lerp, wrap } from './core.js';
 import { G } from './state.js'; import { groundH, near, rayBlock, terrain, onRoad, SEA } from './world.js'; import { loadCast, loadMate, dropCast, FOLK, LEADS } from './humans.js'; import { lead } from './lead.js'; import { Audio } from './audio.js'; import { FILM, CALL } from './script.js';
 export const WHO = { Coral: 'coral', Juno: 'juno', Marlowe: 'marlowe', 'DJ Halogen': 'halogen', 'Old Salt': 'salt', 'Tía Pilar': 'pilar', 'Stunt Sal': 'sal', 'Lifeguard Bo': 'bo', 'Chrome Club': 'nacho', Nacho: 'nacho', Cal: 'cal', Wren: 'wren', Dot: 'dot', Vale: 'vale', 'The Commodore': 'dix' };
-export const me = () => LEADS[G.player.hero.who].n; // the name of whoever you are right now
+export const me = () => LEADS[G.player.hero.who]?.n || lead.name; // the name of whoever you are right now
 const busy = {}; export const ready = who => { const id = WHO[who] || who; if (FOLK[id]) return Promise.resolve(id); return busy[id] ||= (LEADS[id] ? loadMate(id, lead.worn[id]) : loadCast(id, 8, 1024)).then(() => { delete busy[id]; return id; }, e => { delete busy[id]; console.warn(e); return null; }); };
 // ---- mouth shapes from spelling, stretched to the length of the line
 const SH = { a: ['jaw', .62, 1.3], e: ['ee', .55, 1.15], i: ['ee', .65, 1.1], o: ['oo', .62, 1.35], u: ['oo', .75, 1.2], y: ['ee', .5, .9], m: ['press', 1, .9], b: ['press', 1, .7], p: ['press', 1, .7], f: ['teeth', .8, .8], v: ['teeth', .7, .8], w: ['oo', .8, .8] };
@@ -14,7 +14,7 @@ export async function voices(id) { if (seen[id]) return; seen[id] = 1; try { Obj
 const body = a => a?.hero || a?.p;
 export function hush() { try { vo?.stop?.(); } catch (e) { } vo = null; }
 export async function line(who, text, actor, o = {}) { // speak one line; resolves with its length in seconds
-  let dur = o.dur || 1.0 + text.length * .052; hush(); const d = VO[vkey(who, text)]; if (d) { const v = await Audio.voice?.(d, o.radio); if (v) { vo = v; dur = v.dur + .12; } } if (!vo) Audio.babble((who.length * 7 % 10) / 10, 0, .10);
+  let dur = o.dur || 1.0 + text.length * .052; hush(); const d = VO[vkey(who, text)]; if (d) { const v = await Audio.voice?.(d, o.radio); if (v) { vo = v; dur = v.dur + .12; } } const said = !vo && G.talk?.aloud(who, text, body(actor)); if (said) dur = said; else if (!vo) Audio.babble((who.length * 7 % 10) / 10, 0, .10);
   const b = body(actor); if (b) { b.lip = lip(text, dur); const m = /[!]/.test(text) ? (/(no|don’t|stop|never|run)\b/i.test(text) ? 'angry' : 'smile') : /\?/.test(text) ? 'surprise' : null; if (o.mood || m) b.express(o.mood || m, .55, Math.min(dur, 2.2)); } return dur; }
 // ---- somewhere to stand with room for a camera
 const free = (x, z, y, r = .45) => { if (terrain(x, z) < SEA + .15) return 0; const g = groundH(x, z, y + .5); if (Math.abs(g - y) > .5) return 0; for (const c of near(x, z, r)) if (c.y1 > y + .5 && c.y0 < y + 1.6) return 0; for (const c of G.cars) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 90) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw); if (Math.abs(dx * s + dz * k - c.mid) < c.len / 2 + r + .3 && Math.abs(dx * k - dz * s) < c.r + r + .3) return 0; } return 1; };

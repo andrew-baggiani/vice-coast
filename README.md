@@ -13,7 +13,7 @@ npm run dev
 ```
 Open http://localhost:5173 in Chrome. Any static file server pointed at `site/` works too.
 
-**Keyboard:** WASD and mouse, Shift sprint, Space jump (in a long fall it opens the parachute), F enter or leave a car, E interact, left click shoot, right click lock on, 1 to 7 weapons. In a car: Shift nitro, Space drift, C hop. In a helicopter: Space up, Shift down. Everything else is in Settings.
+**Keyboard:** WASD and mouse, Shift sprint, Space jump (in a long fall it opens the parachute), F enter or leave a car, E interact, left click shoot, right click lock on, 1 to 8 weapons, hold Tab for the weapon wheel, Y say something, U be them, V first person, Backspace rewind. In a car: Shift nitro, Space drift, C hop. In a helicopter: Space up, Shift down. Everything else is in Settings.
 On the water: Shift nitro, C hop, E to jump across to a boat beside you. **Phone:** one thumb is enough. The left stick walks, sprints at the edge, and in a car it steers, drives and brakes. The right thumb looks, shoots, and has nitro, drift and hop. Tap a person to shoot them.
 
 ## What is in it
@@ -25,6 +25,11 @@ On the water: Shift nitro, C hop, E to jump across to a boat beside you. **Phone
 - People you can talk to, shake hands with, insult, rob or hold up. They walk in pairs, carry things, sit down, lean on walls, and fall, stumble and run the way people do
 - Police that rely on witnesses, search where they last saw you, box you in, and use roadblocks, spike strips and a helicopter. Lose them by hiding, changing clothes, swapping cars or driving into a garage for a respray
 - A pistol, SMG, pump shotgun, rifle and rocket launcher that look and handle like real ones, hand grenades, remote charges that stick to what you put them on, and a parachute
+- **Say anything to anybody** in your own words and they answer in character, remember it and act on it; call them up later; talk your way out of a ticket (in the published game, with Claude)
+- **Describe a job and play it:** it is written, cast and played with scenes, chases, choices and pay (same)
+- **Be anybody** on the street: take over their body, name and voice, while the police go on looking for the old you
+- **Rewind** the last ten seconds, even your own end
+- A jetpack, first person, moon gravity, monster ramps you put down yourself, crowds, traffic, time and weather to order
 - Two helicopters to fly, and to jump out of
 - Nitro, drift boosts, car hops, flips and near misses that build a mayhem combo
 - Eight vehicles with sprung wheels, gears, burnouts, doors that swing and bodywork that crumples, plus carjacking and a driver's seat view with working dials

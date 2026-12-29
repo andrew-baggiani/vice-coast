@@ -11,7 +11,7 @@ const get = async w => { const old = hero().who == w; await loadLead(w, G.Q.lite
 export const lead = {
   worn, get key() { return want + Object.values(worn[want] || {}).join(); },
   dress(p, c) { const w = want; if (!worn[w] || (worn[w][p] || '') == c) return ink; worn[w][p] = c; return ink = ink.then(() => wear(w, worn[w])).catch(e => console.warn(e)).then(() => { if (G.started) G.save(); }); },
-  get all() { return Object.entries(LEADS); }, get who() { return want; }, get lent() { return lent; }, get name() { return LEADS[want].n; },
+  get all() { return Object.entries(LEADS); }, get who() { return want; }, get lent() { return lent; }, get name() { return G.be?.name || LEADS[want].n; },
   async pick(w) { // -> 1 when you are that person now
     if (!LEADS[w]) return 0; const k = ++asked; if (w != want) { try { await get(w); } catch (e) { console.warn(e); if (k == asked) G.ui?.toast('Couldn’t load ' + LEADS[w].n, 'Check the connection and try again'); return 0; } if (k != asked) return 0; }
     want = w; if (!lent && hero().who != w) { swap(w); fresh = G.started ? 1 : 0; } if (G.started) G.save(); emit('who', w); return 1;
