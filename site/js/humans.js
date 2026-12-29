@@ -67,7 +67,7 @@ let PHG; const PHM = new THREE.MeshStandardMaterial({ color: '#15161a', roughnes
 // ---- the lead
 let HK; const LK = {};
 // who you play as: Miko is always loaded (the jobs are his, in his voice), the other two when they are picked
-export const LEADS = { miko: { n: 'Miko', t: 'Vice Coast born. The jobs are his.', rest: { smile: .22, browUp: .10 } }, cal: { n: 'Cal', t: 'Sun tattoo, no plan.', sit: .93, rest: { squint: .45, smile: .12 } }, wren: { n: 'Wren', t: 'Two swallows, one long look.', f: 1, rest: { squint: .25, smile: .08 } } };
+export const LEADS = { miko: { n: 'Miko', t: 'Born in Last Resort. The jobs are his.', rest: { smile: .22, browUp: .10 } }, cal: { n: 'Cal', t: 'Sun tattoo, no plan.', sit: .93, rest: { squint: .45, smile: .12 } }, wren: { n: 'Wren', t: 'Two swallows, one long look.', f: 1, rest: { squint: .25, smile: .08 } } };
 export async function loadLead(w, lite) { if (LK[w]) return LK[w]; const [k, t] = await Promise.all([kit(w, undefined, 1), layers([w], lite ? 1024 : 2048, 8)]); k.mat = skinMat(t); k.tex = t; k.size = lite ? 1024 : 2048; k.sit = LEADS[w].sit; return LK[w] = k; }
 const s2l = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, LN = Float32Array.from({ length: 256 }, (_, i) => s2l(i / 255)), SR = Uint8Array.from({ length: 4097 }, (_, i) => Math.round(255 * (i < 13 ? i / 4096 * 12.92 : 1.055 * (i / 4096) ** (1 / 2.4) - .055)));
 export async function wear(w, W, k = LK[w]) { // Cal and Wren in other colours: their picture is repainted where that part's triangles lie

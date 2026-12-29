@@ -1,7 +1,7 @@
 // Police: who saw what, where they think you are, how they hunt and box you in, and how you shake them off.
 // Roadblocks, spike strips, the helicopter and respray garages are in chase.js.
 import { THREE, clamp, wrap } from './core.js';
-import { G, on, emit } from './state.js'; import { lead } from './lead.js';
+import { G, on, emit } from './state.js'; import { lead } from './lead.js'; import { FLAGS } from './ui.js';
 import { RX, RZ, NX, NZ, J0, P, rayBlock } from './world.js';
 import { Car } from './vehicles.js';
 import { steerTo, streetPath, VN } from './ai.js';
@@ -31,7 +31,7 @@ export class Police {
   raise(k, why, at) {
     const h0 = Math.ceil(G.heat), p = G.player; G.heat = Math.min(5, G.heat + k); this.seen = Math.max(this.seen, 9); this.lost = 0;
     if (!this.known) this.known = { x: at?.x ?? p.x, z: at?.z ?? p.z, car: at ? at.car : p.car, look: at?.look ?? lookKey() };
-    if (!at) this.eye = Math.max(this.eye, .6); if (Math.ceil(G.heat) > h0) { G.ui.toast(why, 'Heat level ' + Math.ceil(G.heat)); Audio.fx('squelch', .5, { gap: 1 }); }
+    if (!at) this.eye = Math.max(this.eye, .6); if (Math.ceil(G.heat) > h0) { G.ui.toast(why, FLAGS[Math.min(5, Math.ceil(G.heat))]); Audio.fx('squelch', .5, { gap: 1 }); }
   }
   pick() {
     const p = G.player; let b = null, m = 36;

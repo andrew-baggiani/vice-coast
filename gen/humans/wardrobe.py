@@ -26,7 +26,7 @@ def shirt_tex(m, print_=None, scale=150, cols=None, decal=None, base=.5, seed=3,
         img, box, side = decal; pos, mk = paint.uvmap(m.UV, m.V[m.F], s, s); N = m.normals(); nz = paint.uvmap(m.UV, N[m.F], s, s)[0][..., 2]; x0, y0, x1, y1 = box; h, w = img.shape[:2]; u = (pos[..., 0] - x0) / (x1 - x0) * side; u = u if side > 0 else u + 1; v = 1 - (pos[..., 1] - y0) / (y1 - y0); ok = mk & (u > 0) & (u < 1) & (v > 0) & (v < 1) & (nz * side > .05); q = cv2.remap(img, (u * (w - 1)).astype(np.float32), (v * (h - 1)).astype(np.float32), cv2.INTER_LINEAR); al = (q[..., 3] * ok)[..., None]; a = a * (1 - al) + paint.lin(q[..., :3]) * al * (1 if not m.tint else .5)
     m.alb = np.clip(paint.srgb(a), 0, 1).astype(np.float32); return m
 def font(n, s): return ImageFont.truetype(f'/tmp/fonts/{n}.ttf', s)
-def decal(kind, c1='#ffd23d', c2='#ff5a7a', c3='#17a69a', ink='#1c1430', text='VICE COAST'): # original chest graphics
+def decal(kind, c1='#ffd23d', c2='#ff5a7a', c3='#17a69a', ink='#1c1430', text='LAST RESORT'): # original chest graphics
     im = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     if kind == 'sunset':
         for i in range(260): t = i / 260; a = [int(int(c1[j:j + 2], 16) * (1 - t) + int(c2[j:j + 2], 16) * t) for j in (1, 3, 5)]; y = 170 + i * 2; w = int((max(0, 260 ** 2 - (y - 430) ** 2)) ** .5); (i // 14 % 5 != 4 or i < 120) and d.rectangle([512 - w, y, 512 + w, y + 2], fill=(*a, 255))

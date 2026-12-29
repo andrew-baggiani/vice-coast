@@ -6,7 +6,7 @@ export const BOX = VENICE ? [-1400, -1060, 2200, 3740] : [-1040, -1150, 1080, 97
 export const CH = { deep: [16, 42, 53], shoal: [33, 77, 86], sand: [138, 122, 92], hot: '#ff5b32', sea: '#7fe3dc', sun: '#f3c56b', ink: '#0b0d10', road: ['#46535e', '#5b6975', '#70808c', '#8595a1'], mid: '#d8ab55', house: '#434f5a', pier: '#b08a5e' };
 const rgb = ([r, g, b]) => 0xff000000 | b << 16 | g << 8 | r, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], css = a => `rgb(${a.map(Math.round)})`;
 
-// ---- Vice Coast
+// ---- Last Resort
 const LAND = [30, 37, 43], GRASS = [38, 50, 45], MARSH = [36, 54, 47], PARK = '#2f4f3e', TINT = { ocean: '#3c3a40', port: '#2f363c', marina: '#2b3d43', suburb: '#2f3f38', downtown: '#33394a', night: '#3b3446', shops: '#3d3831', fin: '#2e3b4a', condo: '#2b3e42', old: '#3f342f', villa: '#2f4138' };
 function coast(g, x0, z0, x1, z1) {
   const q = Math.max(2.8, (x1 - x0) / 240), n = Math.ceil((x1 - x0) / q), m = Math.ceil((z1 - z0) / q), im = new ImageData(n, m), d = new Uint32Array(im.data.buffer);
@@ -69,4 +69,4 @@ export class Chart {
 }
 // places worth telling somebody about: [name, x, z], the nearest of each kind first and then the parts of town
 export const spots = () => { const P = G.player, near = L => L.filter(Boolean).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z))[0], hall = k => near(G.city.halls.filter(h => k.test([h.kind, h.plan, h.trade, h.name].join(' '))).map(h => h.door || [h.x, h.z])); return [['The respray garage', hall(/garage/)], ['The gun shop', hall(/arms|guns/i)], ['The clothes shop', hall(/clothes|fashion|boutique/)], ['A place to eat', hall(/diner|cafe|food|restaurant|bar\b|taco/i)], ['The bank', hall(/bank/)], ['The police station', hall(/police/)], ['The arcade', hall(/arcade/)], ['The helicopter', near((G.chase?.pads || []).map(p => [p.x, p.z]))], ['The boats', VENICE ? near(G.city.docks.filter(d => d.k > .3).map(d => [d.x, d.z])) : [420, 300]]].filter(q => q[1]).map(([n, q]) => [n, q[0], q[1]]).concat((VENICE ? G.city.places : NAMES).map(([n, x, z]) => [n, x, z])); };
-const NAMES = [['Airport', -690, -830], ['Sawgrass Swamp', -700, -250], ['Bayside Financial', 45, -640], ['Old Town', -182, -610], ['Canal Estates', -182, -980], ['Crescent Heights', 215, -1010], ['Vice Beach', 445, 90], ['Starfish Pier', 455, -585], ['Industrial Port', -225, 285], ['Palm Grove', -182, -330], ['Neon Downtown', 45, -60], ['Heron Marina', 420, 300], ['Flamingo Key', 720, -90]];
+const NAMES = [['Airport', -690, -830], ['Sawgrass Swamp', -700, -250], ['Bayside Financial', 45, -640], ['Old Town', -182, -610], ['Canal Estates', -182, -980], ['Crescent Heights', 215, -1010], ['Mañana Beach', 445, 90], ['Starfish Pier', 455, -585], ['Industrial Port', -225, 285], ['Palm Grove', -182, -330], ['Neon Downtown', 45, -60], ['Heron Marina', 420, 300], ['Flamingo Key', 720, -90]];

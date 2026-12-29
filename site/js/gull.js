@@ -8,7 +8,7 @@ const nap = s => new Promise(r => { let t = 0; const k = dt => { if ((t += dt) >
 export class Gull {
   constructor(sv) {
     this.fans = sv?.f || 0; this.L = []; try { this.L = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { } this.last = {}; this.cool = 0; this.rec = null; this.sel = 0; this.air = 0; this.sT = 0; this.fT = 40; this.cam = null; this.new = 0; this.el = $('#ping'); this.jobs = 0; this.v = new V(); this.at = new V();
-    on('popped', (p, by) => { if (by === G.player && !p.room && p !== G.player) this.shoot('boom', p); }); on('crash', v => { if (v > 13) this.shoot('crash'); }); this.el?.addEventListener('click', () => { this.el.hidden = true; G.ui.open('feed'); });
+    on('popped', (p, by) => { if (by === G.player && !p.room && p !== G.player) this.shoot('boom', p); }); on('crash', v => { if (v > 13) this.shoot('crash'); }); this.el?.addEventListener('click', () => { if (this.el.dataset.k == 'paper') return G.paper.open(); this.el.hidden = true; G.ui.open('feed'); });
   }
   pack() { return { f: Math.round(this.fans) }; }
   get fame() { return clamp(Math.log10(Math.max(this.fans, 1) / 400) / 3.4); } // 0 nobody, 1 everybody
@@ -54,7 +54,7 @@ export class Gull {
   store() { try { localStorage.setItem(KEY, JSON.stringify(this.L)); } catch (e) { for (let n = 5; n >= 0; n--) try { localStorage.setItem(KEY, JSON.stringify(this.L.map((p, i) => i < n ? p : { ...p, img: '' }))); break; } catch (e2) { } } }
   views(p) { const s = (Date.now() - p.t) / 1000; return p.V * Math.pow(1 - Math.exp(-(s + 4) / 95), 1.25) * (1 + Math.log1p(s / 3600) * .12); }
   ping(p) { // your phone buzzes
-    const e = this.el; if (!e || !G.started) return; this.new++; e.innerHTML = `<i class="clip" style="${this.bg(p, 1)}"></i><span><b>${p.k == 'mine' ? 'Your photo is up' : p.k == 'till' ? '@' + esc(p.by) + ' has you on camera' : '@' + esc(p.by) + ' posted you'}</b><small>${esc(p.cap)}</small></span><kbd>N</kbd>`; e.hidden = false; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); Audio.fx('buzz', .35, { jit: 0 }); G.buzz?.([18, 50, 18]); clearTimeout(this.pt); this.pt = setTimeout(() => e.hidden = true, 7000); G.save?.(); }
+    const e = this.el; if (!e || !G.started) return; this.new++; e.dataset.k = ''; e.innerHTML = `<i class="clip" style="${this.bg(p, 1)}"></i><span><b>${p.k == 'mine' ? 'Your photo is up' : p.k == 'till' ? '@' + esc(p.by) + ' has you on camera' : '@' + esc(p.by) + ' posted you'}</b><small>${esc(p.cap)}</small></span><kbd>N</kbd>`; e.hidden = false; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); Audio.fx('buzz', .35, { jit: 0 }); G.buzz?.([18, 50, 18]); clearTimeout(this.pt); this.pt = setTimeout(() => e.hidden = true, 7000); G.save?.(); }
 
   // ---- the page in the menu
   bg(p, still) { return p.img ? `background-image:url(${p.img});background-size:${p.one ? 'cover' : `${COL * 100}% ${N / COL * 100}%`};${still || p.one ? '' : `animation:gull ${(p.len * 1.1).toFixed(2)}s step-end infinite`}` : ''; }

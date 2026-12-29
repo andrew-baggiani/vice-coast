@@ -1,6 +1,9 @@
-# Vice Coast
+# No Lifeguard on Duty
+*Swim at your own risk.*
 
-An original third-person cartoon crime game that runs in a web browser, on a phone or a PC. No install, no build step. Just HTML, CSS and JavaScript on three.js.
+An original open-world crime game that runs in a web browser, on a phone or a PC. No install, no build step. Just HTML, CSS and JavaScript on three.js. (Called Vice Coast until 28 December 2026; the repository, the save game and some file names still are.)
+
+The place is **Last Resort, Florida**.
 
 You play Miko, who lost a yacht and now works for everybody. Or be **Cal** or **Wren**: pick a face on the title screen, or change over any time under Menu, Style. The city has a beach, a skyline, an Old Town, a port, a swamp with alligators, an airport and a pier with a coaster. One hit is enough: whoever is shot drops the way a body does, and stays down. There is no blood.
 
@@ -27,6 +30,8 @@ On the water: Shift nitro, C hop, E to jump across to a boat beside you. **Phone
 - A pistol, SMG, pump shotgun, rifle and rocket launcher that look and handle like real ones, hand grenades, remote charges that stick to what you put them on, and a parachute
 - **Say anything to anybody** in your own words and they answer in character, remember it and act on it; call them up later; talk your way out of a ticket (in the published game, with Claude)
 - **Describe a job and play it:** it is written, cast and played with scenes, chases, choices and pay (same)
+- **The Daily Sunburn:** what you really did, on the front page of the town's tabloid, with a photo taken while you did it. One picture, made to be sent to somebody
+- **Beach flags instead of a wanted meter:** yellow, red, double red, double red and purple, hurricane warning. Go down and the sign tells you why nobody came
 - **Be anybody** on the street: take over their body, name and voice, while the police go on looking for the old you
 - **Rewind** the last ten seconds, even your own end
 - A jetpack, first person, moon gravity, monster ramps you put down yourself, crowds, traffic, time and weather to order

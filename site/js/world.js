@@ -1,4 +1,4 @@
-// Vice Coast: layout, terrain, districts, props, colliders, street-light map.
+// Last Resort: layout, terrain, districts, props, colliders, street-light map.
 import { north, northDist, tube } from './north.js'; import { strip, room } from './shops.js'; import { atlas, rect } from './art.js'; import { dress } from './street.js'; import { THREE, WORLD, U, mat, GL_BUMP, GL_COMMON, GL_MAT, clamp, lerp, sstep, rng, pick, lin } from './core.js';
 import { VENICE } from './place.js'; import { trim } from './trim.js'; import { LAND, lay, layDisc } from './turf.js'; import { verge } from './verge.js';
 let V = null; export const setTown = v => { V = v; }; // the other town, when it is the one that is loaded: venice/land.js

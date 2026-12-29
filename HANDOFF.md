@@ -86,7 +86,9 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `be.js` | Being anybody: their body (`Hero.wearBody`), name and words are yours, your old body stays as a townsperson with `sid: 'self'` |
 | `yours.js` | A job from your own description: `write()` turns Claude's JSON into steps, `DO` plays them |
 | `rules.js` | The World page: jetpack, first person, gravity (`G.grav`), time, crowds, traffic, police, ramps you put down |
-| `rewind.js` | Time running backwards for ten seconds. `G.rew.F` holds fifteen frames a second |
+| `rewind.js` | Time running backwards for ten seconds. `G.rew.F` holds fifteen frames a second. `show()` plays them forwards from any side (`G.film`) and can record that as a video |
+| `paper.js` | The Daily Sunburn: notes what you do, takes a photo when it matters, prints the front page |
+| `signart.js` | The beach sign as triangles, made by `gen/ui/sign_mesh.py` |
 | `audio.js`, `sfx.js`, `sfx/` | Sound: what plays when, the sample player, the packed recordings (see "Sound") |
 
 ## Venice, Florida (`site/js/venice/`)
@@ -169,7 +171,7 @@ Built by `gen/humans/build.py` from MakeHuman parts, painted and packed to `site
 
 ### Who you play as: Miko, Cal and Wren
 - `G.player.hero` is one object whoever you are. `become('wren')` swaps the mesh, the material and the rest joints and keeps everything else, so guns, seats, clips and cameras need to know nothing about it. `hero.who` is the body on screen, `G.lead.who` the one the player picked. Use `await G.lead.pick(name)`; it loads what is needed, saves, and says so if there is no connection.
-- **Vice Coast's jobs are Miko's**, Venice's are for Cal and Wren (`duo: 1`: whoever of the two you picked plays, the other comes along; Miko players get Cal). `Missions.start` calls `lead.lend()`, `Run.go` calls `lead.back()` once the job, the phone call and the Try again offer are over. Jobs with `free: 1` (taxi) leave you as you are.
+- **Last Resort's jobs are Miko's**, Venice's are for Cal and Wren (`duo: 1`: whoever of the two you picked plays, the other comes along; Miko players get Cal). `Missions.start` calls `lead.lend()`, `Run.go` calls `lead.back()` once the job, the phone call and the Try again offer are over. Jobs with `free: 1` (taxi) leave you as you are.
 - **Another person to play as:** a kit in `folk/`, `<name>_a` and `<name>_n` pictures at 1024 and 2048 in `tex/p/`, a line in `LEADS` (`rest` is the resting face, `f` a narrower stance, `sit` scales a tall figure in closed cars), a line in `WARDROBE` in `lead.js`, then `npm run portraits` for the small picture and `npm run leads`.
 - **Outfits** for Cal and Wren repaint the picture where that part's triangles lie (`wear()` in `humans.js`), so any colour works, folds and prints stay.
 - **From a Rodin model to the game** (`gen/rodin/`, `sh make.sh`, two and a half minutes, needs `gen/humans/setup.sh` and `pip install bpy`): Rodin gives one closed skin with painted eyes and no skeleton. `who.py` holds the joints measured on the model, `rig.py` lays our base body and face over it and takes weights and face shapes from there, then undoes the arms-out pose. `skin.py` paints out smudges on the unrolled head and brings hands, arms and face to one tone. `eyes.py` cuts the lids open and puts in eyeballs, a wet rim, lashes and lids that close along the ball. `build.py` rounds the mesh for close-ups (42k and 46k triangles), makes three lighter levels and packs it. `pose.py cal` draws test poses without starting the game.
@@ -213,11 +215,17 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 
 ### Traffic stops (`law.js`)
 - **Patrols.** `beat()` turns an ordinary traffic car nearby into a patrol car now and then (two at most, white on the minimap). They drive like everybody else and only see what is in front of them and not behind a building.
-- **What for.** `watch()`: more than 60 mph, a red light (Vice Coast), driving on the beach. Bumping into the patrol car itself counts too. Never during a job, with stars, or in a tank.
+- **What for.** `watch()`: more than 60 mph, a red light (Last Resort), driving on the beach. Bumping into the patrol car itself counts too. Never during a job, with stars, or in a tank.
 - **A stop** is `s.k`: `tail` (lights behind you; slow down and stop, or keep going and you have a star), `walk` (the officer gets out and comes round to your side; `door()` finds the way round the cars), `talk`, `back`. In a stolen car they may read the plate first: `plate`.
 - **Four answers** (`ask()`): say sorry (usually a warning, else a fine), make a joke (works or doubles the fine), offer $200 (one of the two officers takes it, and it can go wrong), or floor it. The odds are in `talk()`. Tests set `G.law.pick` and `G.law.dice`.
 - The two officers are people like the others: `cop1` is Pruitt, `cop2` is Salgado, 72 lines each in `lines.js`, also when you meet them on foot. If Cal or Wren sits next to you they have an opinion (`law`, `lawok`, `lawno` in `duo.js`).
 - `SHOTS.law` has the cameras. Cars with a roof are filmed from outside, because the roof is in the way inside.
+
+### The front page (`paper.js`)
+- `G.paper.saw(kind, sentence, {w, now, out, one})` is all it takes to make something news. The sentence is plain and true; it is what the headline is written from. `NEWS` says how big a kind is and when the picture is best, `HEAD` and `SUBS` are the drawer of ready headlines.
+- `take()` looks for the best free angle round you and lets `R.peep(cam, 1080, 1080, 1)` draw one large picture; the lens is shifted so that you stand in the upper half and the headline below. `print()` sets the page on a canvas, 1080 x 1350; `fit()` tries every way to break the headline and takes the block that fills its room best.
+- With Claude (`G.talk.ask_`) the headline is written about the last few minutes, but only once the player opens the page. Everywhere else the drawer is used. After going down, an arrest, a job or something big, a note on the screen offers it; in photo mode the button is "Front page".
+- Everything on it is made to be shared: the name of the game is at the bottom of every page.
 
 ### Your own words (`talk.js`, `yours.js`)
 The page may ask Claude (`claude.use('sample')`) and speak (`claude.use('tts')`) when it runs as Andrew's artifact. Anywhere else (this repository, a local server, somebody without permission) both are `null`, the buttons do not show, and everything works as before. **Never assume they are there, and never put an answer on the page as HTML.** It costs the player's own Claude usage, so nothing asks by itself: only a press does.
@@ -244,6 +252,12 @@ The page may ask Claude (`claude.use('sample')`) and speak (`claude.use('tts')`)
 - **Scenes** (`scene()` in `story.js`) take up to four people: `with` is who stands opposite, `M.mate` stands beside you, `also: { Vale: ped }` brings more, `at: [x, z, y]` moves the spot, `pre()` runs in the dark. The street waits while they talk. `post(x, z)` finds a place off the road with room for a camera and never indoors.
 - Voices: `python3 gen/voice/make.py martha`, then `python3 gen/voice/make.py --check martha` has a speech recogniser listen to them.
 - **Cameras for people:** when you talk or box, `G.social.wq` is the other person and `cam.js` goes over the shoulder. At night `light()` in `cam.js` gives people, and only people, a soft light (`uKey` in `core.js`).
+
+## The name, the sign and the flags
+- **The game is called No Lifeguard on Duty** (28 December 2026, before that Vice Coast), the town is Last Resort, Florida, its paper is The Daily Sunburn, the beach in front is Mañana Beach. Tagline: Swim at your own risk. "Vice" must not turn up anywhere a player can see or hear it.
+- **The sign is the logo.** `gen/ui/sign.py` draws what is printed on it (`print.svg`) and the flat mark for the screen (`mark.svg`, inline in `index.html` as `.lgc`). `sign_wear.py` ages it: chips, rust, sun. `sign_render.py` builds the sheet with real holes in Blender (Cycles) and renders `tex/title/sign.webp`, transparent, so the picture behind shows through the bullet holes. `sign_mesh.py` turns the same drawing into 630 triangles for the signs on both beaches (`warn` in `nature.js`), which can be driven over like everything else. Order: sign.py, `rsvg-convert` print.svg and ink.svg to PNG, sign_wear.py, sign_render.py, sign_mesh.py.
+- **How badly you are wanted** is shown in Florida's beach warning flags (`FLAGS`, `HOIST` in `ui.js`): yellow, red, double red, double red and purple, and two square ones with a black middle for a hurricane. No stars.
+- **Going down** shows the mark (`G.ui.lights()`), an arrest says "Beach closed".
 
 ## Title pictures and headlights
 - **Loading screen** (`title.js`, `#art` in `game.css`): three pictures per town, 1600x900 and 900x1600, fading into each other until `main.js` calls `artOff()`. All of them are real frames of the game: a scene in `tools/art.mjs` places people, cars and camera with the game's own code. A new one: add a scene there, run it, add its name to `L` in `title.js`. Keep the bottom left free for the lettering (upright: the lower third).

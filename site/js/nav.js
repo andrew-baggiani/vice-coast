@@ -1,5 +1,5 @@
 // Menus without a mouse: a controller or the arrow keys move a highlight between whatever buttons are on top.
-const ROOTS = ['#clip', '#snap', '#film', '#photo', '#plan', '#panel', '#wheel', '#title'], $ = s => document.querySelector(s);
+const ROOTS = ['#paper', '#clip', '#snap', '#film', '#photo', '#plan', '#panel', '#wheel', '#title'], $ = s => document.querySelector(s);
 export const menu = () => ROOTS.map($).find(e => e && !e.hidden && !e.closest('[hidden]') && !e.classList.contains('gone')) || null;
 const items = r => [...r.querySelectorAll('button,select,input')].filter(e => !e.disabled && e.offsetParent !== null || e.getClientRects().length && !e.disabled);
 export const focus = e => { if (!e) return; document.body.classList.add('nav'); e.focus({ focusVisible: true }); e.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); };

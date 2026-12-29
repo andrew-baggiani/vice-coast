@@ -1,4 +1,4 @@
-// Who you play as. Miko, Cal or Wren: same controls, same money, same city. Vice Coast's jobs are written and voiced for Miko, Venice's for Cal and Wren,
+// Who you play as. Miko, Cal or Wren: same controls, same money, same city. Last Resort's jobs are written and voiced for Miko, Venice's for Cal and Wren,
 // so whoever a job belongs to steps in for it and hands back afterwards.
 import { G, emit } from './state.js'; import { LEADS, loadLead, dropLead, wear } from './humans.js';
 const nap = s => new Promise(r => { let t = 0; const k = dt => { if ((t += dt) >= s) { G.tick.delete(k); r(); } }; (G.tick ||= new Set()).add(k); }), hero = () => G.player.hero;

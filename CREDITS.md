@@ -1,6 +1,6 @@
 # Credits
 
-Vice Coast's story, characters, city, vehicles, weapons, effects, music and code are original. These free resources went into it:
+The game's story, characters, city, vehicles, weapons, effects, music and code are original. These free resources went into it:
 
 | What | From | Licence |
 |---|---|---|

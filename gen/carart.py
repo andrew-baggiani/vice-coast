@@ -69,7 +69,7 @@ class Art:
         s.fill(np.maximum(k, d + .002), col, .32, 1, h=0)
     def plate(s, x, y, words, z=-1, col='#1c5fae'):
         u = s.sx * z; d = np.maximum(rbox2(u - x * 0, s.y - y, .158, .052, .012), 0 if 0 else np.where(s.z * z > 0, -9, 9)); s.fill(d - .012, '#1a1c1f', .4, h=2); s.fill(d, '#f4efe0', .45, h=3); lim = d + .004; s.fill(np.maximum(d, np.abs(d + .006) - .0012), col, .4)
-        s.text('VICE COAST', u, s.y, 0, y + .033, .012, col, .4, 0, 'Inter-Bold.otf', lim, sp=.06, h=3); s.text(words, u, s.y, 0, y - .011, .047, '#12305c', .4, 0, 'Inter-ExtraBold.otf', lim, sp=.04, h=4)
+        s.text('LAST RESORT', u, s.y, 0, y + .033, .012, col, .4, 0, 'Inter-Bold.otf', lim, sp=.05, h=3); s.text(words, u, s.y, 0, y - .011, .047, '#12305c', .4, 0, 'Inter-ExtraBold.otf', lim, sp=.04, h=4)
     def seal(s, chrome=0, frame='#08090a'):  # rubber round the windows, only where the glasshouse is the surface
         d = s.win; g = s.sh.ghs(s.P); s.fill(np.maximum(np.maximum(d - .017, -d - .03), g - .010), frame, .55, h=-1)
         if chrome: s.fill(np.maximum(np.abs(d - .021) - .0045, g - .013), '#dfe3e6', .12, 1, h=2)

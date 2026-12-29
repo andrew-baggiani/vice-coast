@@ -47,7 +47,7 @@ export const Audio = {
 };
 // ---- recordings. Everything above this line is the stand-in for the one below with the same name.
 const old = { ...Audio }, was = (n, ...a) => old[n].apply(Audio, a), at = (x, z, ref, o) => x === undefined ? { ...o } : { x, z, ref, ...o }, R = Math.random, later = (t, f) => setTimeout(f, t * 1000);
-const PROP = {}; for (const [n, L] of [['planks', 'bench crate table cafe board boards lounger planter bed cabana'], ['sign', 'meter lamp pole post bollard hydrant flag umbrella'], ['cone', 'cone cooler'], ['ball', 'ball'], ['sand', 'castle']]) for (const t of L.split(' ')) PROP[t] = n; // everything else is a tin can
+const PROP = {}; for (const [n, L] of [['planks', 'bench crate table cafe board boards lounger planter bed cabana'], ['sign', 'meter lamp pole post bollard hydrant flag umbrella warn'], ['cone', 'cone cooler'], ['ball', 'ball'], ['sand', 'castle']]) for (const t of L.split(' ')) PROP[t] = n; // everything else is a tin can
 const SIR = [], ROT = []; let gullT = 6, burnT = 0, burning = null, liftT = 0, lastGas = 0;
 const SUB = { // stand-ins for the small sounds, from before there were recordings
   draw: a => a.tone(300, .05, .08, 'square', 520), reload: a => { a.burst(900, .06, .3); later(.42, () => a.burst(1400, .06, .3)); }, swing: a => a.burst(900, .07, .18), punch: a => a.burst(240, .12, .9, 'lowpass'), blowout: a => { a.burst(420, .12, 1, 'lowpass'); a.burst(3000, .5, .3, 'highpass'); }, exhaust: a => a.burst(420, .05, .22, 'lowpass'), carshut: a => a.burst(120, .09, .5, 'lowpass'), caropen: a => a.burst(900, .04, .25), spray: a => a.burst(5200, .8, .3, 'highpass'),

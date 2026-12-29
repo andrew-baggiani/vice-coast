@@ -16,7 +16,7 @@ export const OUTRO = {
 };
 // The opening film: camera moves plus lines, played once before the first Play.
 export const FILM = [
-  { T: 6.4, from: [560, 9, 210], to: [430, 7, 120], look: [300, 26, 40], look2: [280, 30, -40], fov: 46, fov2: 40, say: ['DJ Halogen', 'Goooood morning, Vice Coast! It’s eighty-four degrees, the water’s warm, and nobody here is who they say they are.'], title: 1 },
+  { T: 6.4, from: [560, 9, 210], to: [430, 7, 120], look: [300, 26, 40], look2: [280, 30, -40], fov: 46, fov2: 40, say: ['DJ Halogen', 'Goooood morning, Last Resort! It’s eighty-four degrees, the water’s warm, and nobody here is who they say they are.'], title: 1 },
   { T: 5.4, from: [135, 2.2, -290], to: [135, 9, -400], look: [135, 34, -620], look2: [135, 62, -640], fov: 52, say: ['DJ Halogen', 'Traffic downtown is terrible, on account of somebody driving through a fountain.'] },
   { T: 5.2, from: [352, 7, -612], to: [414, 13, -604], look: [470, 16, -640], look2: [486, 20, -640], fov: 48, say: ['DJ Halogen', 'The Riptide is open again, and they promise the last car stays on this time.'] },
   { T: 4.6, from: [-226, 2.2, -452], to: [-226, 3.4, -494], look: [-220, 4, -560], look2: [-216, 6, -580], fov: 44, say: ['DJ Halogen', 'And remember: if you see something, you probably didn’t.'] }

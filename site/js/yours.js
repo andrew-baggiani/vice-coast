@@ -2,7 +2,7 @@
 // and the job runs like any other: somebody hires you in a staged scene, markers, timers, crews, chases, a choice, a call afterwards, pay.
 // Nothing Claude sends is ever run as code or put on the page as HTML. write() goes through the answer field by field and only keeps what it understands.
 import { clamp, wrap } from './core.js'; import { G, on } from './state.js'; import { VENICE } from './place.js'; import { RX, RZ, J0, groundH, SEA } from './world.js'; import { cruise, routeTo, VN } from './ai.js'; import { CARS } from './automodels.js'; import { Foe, GUNS } from './combat.js'; import { scene, post, WHO, me } from './story.js'; import { ROLE } from './talk.js'; import { spots } from './chart.js'; import { FOLK } from './humans.js'; import { Audio } from './audio.js'; import { WX } from './render.js';
-const R = Math.random, KEY = 'vicecoast_yours', $ = s => document.querySelector(s), str = (v, n = 90) => String(v ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n), num = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? clamp(Math.round(n), a, b) : d; };
+const R = Math.random, KEY = 'vicecoast_yours', $ = s => document.querySelector(s), str = (v, n = 90) => String(v ?? '').replace(/<[^>]*>|[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n), num = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? clamp(Math.round(n), a, b) : d; };
 const HOUR = { dawn: 6.6, morning: 9, noon: 12.5, afternoon: 15.5, sunset: 18.3, evening: 20, night: 22.6 }, ARMS = ['fists', 'pistol', 'smg', 'shotgun', 'rifle'];
 const cars = () => Object.keys(CARS).filter(k => !CARS[k].boat && !CARS[k].heli), boats = () => Object.keys(CARS).filter(k => CARS[k].boat), norm = s => String(s || '').toLowerCase().replace(/^the /, '').replace(/[^a-z0-9 ]/g, '');
 const pickOf = (L, v, d) => { const n = norm(v); return L.find(k => norm(k) == n) || L.find(k => norm(CARS[k]?.name) == n || n && norm(CARS[k]?.name).includes(n)) || L.find(k => n.includes(norm(k)) && norm(k)) || d; };
@@ -27,7 +27,7 @@ const STEPS = `{"do":"talk","with":"NAME","lines":[["NAME","..."],["YOU","..."]]
 {"do":"blow","what":"CAR","at":"PLACE","guards":0-4,"text":"..."} blow up a parked car with the charges you are given
 {"do":"escape","stars":1-4,"text":"..."} lose the police
 {"do":"choose","ask":"question","a":{"say":"...","steps":[...]},"b":{"say":"...","steps":[...]}} one real decision, each side 1 to 3 steps, no choose inside`;
-const prompt = t => `You write one playable job for an open-world crime game set in ${VENICE ? 'Venice, Florida (beach town, fishing pier, waterway, drawbridges, shark teeth in the sand)' : 'Vice Coast, an invented beach city in Florida'}. The player says what they feel like doing. Turn it into a job with a hook, a complication and an ending they did not see coming. Dry humour, sharp dialogue, no clichés.
+const prompt = t => `You write one playable job for an open-world crime game set in ${VENICE ? 'Venice, Florida (beach town, fishing pier, waterway, drawbridges, shark teeth in the sand)' : 'Last Resort, an invented beach city in Florida'}. The player says what they feel like doing. Turn it into a job with a hook, a complication and an ending they did not see coming. Dry humour, sharp dialogue, no clichés.
 
 THE PLAYER WANTS: ${t}
 
