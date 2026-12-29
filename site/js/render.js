@@ -33,7 +33,7 @@ void main(){vec3 r=normalize(d);float y=max(r.y,0.);float s=max(dot(r,real),0.);
   if(e<H&&r.y>=0.){vec3 n=normalize(vec3(-r.x,0.,-r.z));vec3 al=mix(vec3(.62,.47,.36),vec3(.40,.50,.55),h2(vec2(q,5.)));c=al*(sunC*.318*max(dot(n,real),0.)*(1.-over)+sky*.8);vec2 w=vec2(a*20.,e*46.);float win=step(.35,fract(w.x))*step(.40,fract(w.y));c=mix(c,sky*.5,win*.7);c+=win*step(.55,h2(floor(w)))*uNight*vec3(1.5,.95,.45);}
   if(r.y<0.){float k=smoothstep(0.,-.12,r.y);c=mix(g*.9,g,k);c+=uNight*vec3(.10,.07,.045)*k;}}
 #else
- if(r.y<0.)c=mix(hor,hor*.22,smoothstep(0.,-.25,r.y));
+ if(r.y<0.)c=mix(c,hor*.22,smoothstep(0.,-.25,r.y));
 #endif
  gl_FragColor=vec4(c,1.);}`;
 // a small wind sea that tiles: red and green = slope, blue = height. Sums of sines, so close up it stays smooth and far off the mipmaps calm it down

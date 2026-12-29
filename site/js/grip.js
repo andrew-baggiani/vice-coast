@@ -54,6 +54,8 @@ function reload(g, u, hip, size) {
   g.away = L.applyQuaternion(g.q).add(g.p).clone();
 }
 // ---- after the body has moved: the mesh goes where the hands are
+// a fist round an upright stick at G (in the body's own space), which is turned by q: where the wrist goes and how the hand is turned
+export const fist = (left, G, q) => { W.copy(left ? FW : RW).applyQuaternion(q).add(G); return [W.x, W.y, W.z, Q.copy(q).multiply(left ? HF : HR).toArray([])]; };
 export function place(g, rig, h, a, dt) {
   if (!g.d) return; const m = g.m; g.since += dt; g.t -= dt; const Rq = rig.group; Rq.getWorldQuaternion(QT);
   if (LONG[g.k] && !g.free && !a.rag) { m.position.copy(g.p).applyMatrix4(Rq.matrixWorld); m.quaternion.copy(QT).multiply(g.q); } else {

@@ -1,6 +1,6 @@
 // The weapons as things: what they are made of, how big they are, which pieces move. Built from side profiles when they are first needed, so there is no model file.
 // Invented designs with ordinary proportions, no maker and no maker's name. Units here are millimetres: z towards the muzzle, y up, x to the left. The origin is the middle of the right palm on the grip.
-import { THREE, mat } from './core.js';
+import { THREE, mat, clamp } from './core.js';
 // what a surface is: colour, roughness, metal, kind (0 plain, 1 stippled plastic, 2 wood), how much paler its worn edges are
 const M = {
   black: ['#212326', .50, .42, 0, .05], steel: ['#33373b', .38, .62, 0, .08], bare: ['#8d9297', .30, 1, 0, .1], bore: ['#050505', .9, 0, 0, 0], poly: ['#1f2022', .70, .03, 0, .02], grip: ['#18191a', .92, 0, 1, .01], dark: ['#0b0c0d', .85, .1, 0, 0],
@@ -82,9 +82,16 @@ const DEF = {
     p.slab([[-4, 58, 3], [12, 58, 7], [24, 44, 9], [38, 6, 12], [37, -20, 4], [34, -20, 4], [34.6, 5, 12], [21, 41, 8], [11, 54.6, 5], [-4, 54.6]], 11, 'steel', { b: 1 }).add(new THREE.TorusGeometry(13, 1.3, 7, 22).rotateY(1.2).translate(-17, 44, 2), 'bare').pin(-8, 8, 50, 0, 1.4, 'bare');
     return { k, parts: { pin: [p] }, muzzle: [0, 0, 0], hand: [0, 0, 0] };
   },
-  jetpack() { // two tanks on a frame. Not a weapon, but made of the same stuff: units still millimetres, the origin between the shoulder blades
-    const k = new Kit(), up = (r, h, x, y, z, m, r2 = r, n = 22) => k.add(new THREE.CylinderGeometry(r2, r, h, n).translate(x, y, z), m); for (const s of [-1, 1]) { const x = s * 96; up(68, 330, x, -60, -190, 'olive'); k.add(new THREE.SphereGeometry(68, 20, 8, 0, 6.2832, 0, Math.PI / 2).translate(x, 105, -190), 'olive'); up(69.5, 16, x, 60, -190, 'black'); up(69.5, 16, x, -170, -190, 'black'); up(69.2, 34, x, 20, -190, 'white'); up(44, 30, x, -240, -190, 'steel', 66); up(58, 46, x, -276, -190, 'bare', 36); up(50, 2, x, -300, -190, 'bore'); up(9, 60, x, 185, -190, 'bare', 9, 10); k.slab([[-120, 150], [-60, 158, 20], [40, 118, 40], [96, 20, 40], [88, -60], [76, -60], [82, 14, 34], [32, 106, 34], [-60, 144, 20], [-120, 138]], 40, 'dark', { b: 3, x: s * 92 }); up(7, 300, s * 30, -40, -140, 'steel', 7, 8); }
-    k.box(-150, -110, -190, 120, 170, 'black', { b: 6 }).box(-206, -150, -60, 40, 60, 'steel', { b: 5 }).box(-212, -206, -40, 20, 44, 'led', { b: 1 }); return { k };
+  jetpack() { // two tanks on a frame, two arms with a stick on each. Not a weapon, but made of the same stuff: units still millimetres, the origin between the shoulder blades
+    const k = new Kit(), c = new Kit(), up = (r, h, x, y, z, m, r2 = r, n = 22) => k.add(new THREE.CylinderGeometry(r2, r, h, n).translate(x, y, z), m), way = (L, r, m, q = c, n = 26) => q.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.map(v => new THREE.Vector3(...v))), n, r, 10), m);
+    for (const s of [-1, 1]) {
+      const x = s * 96; up(68, 330, x, -60, -190, 'olive'); k.add(new THREE.SphereGeometry(68, 20, 8, 0, 6.2832, 0, Math.PI / 2).translate(x, 105, -190), 'olive'); up(69.5, 16, x, 60, -190, 'black'); up(69.5, 16, x, -170, -190, 'black'); up(69.2, 34, x, 20, -190, 'white'); up(69.3, 9, x, -8, -190, 'band'); up(44, 30, x, -240, -190, 'steel', 66); up(58, 46, x, -276, -190, 'bare', 36); up(50, 2, x, -300, -190, 'bore'); for (const y of [-262, -276, -290]) up(56 + (-262 - y) * .12, 3, x, y, -190, 'steel'); up(9, 60, x, 185, -190, 'bare', 9, 10); up(7, 300, s * 30, -40, -140, 'steel', 7, 8);
+      way([[s * 96, 205, -190], [s * 70, 232, -178], [s * 34, 214, -160], [s * 30, 120, -140]], 6, 'bare', k, 20); way([[s * 30, -186, -140], [s * 46, -226, -150], [s * 76, -238, -160]], 7, 'black', k, 14);
+      // the arm: out past the ribs, forward under the elbow, a stick at the end
+      way([[s * 60, 0, 0], [s * 190, -20, 10], [s * 266, -16, 90], [s * 288, 4, 210], [s * 286, 10, 360], [s * 281, 38, 470], [s * 280, 60, 545]], 11.5, 'steel', c, 40); c.box(222, 380, 27, 42, 66, 'dark', { b: 6, x: s * 286 }).box(232, 370, 17, 28, 40, 'steel', { b: 2, x: s * 286 });
+      c.add(new THREE.CylinderGeometry(20, 24, 20, 18).translate(s * 280, 72, 548), 'steel'); c.add(new THREE.CylinderGeometry(15.5, 16.5, 108, 18).rotateX(.24).translate(s * 280, 130, 562), 'grip'); c.add(new THREE.CylinderGeometry(19, 18, 16, 18).rotateX(.24).translate(s * 280, 188, 576), 'black'); c.add(new THREE.CylinderGeometry(6.5, 6.5, 7, 12).rotateX(.24).translate(s * 280, 198, 578), 'band'); c.box(576, 590, 128, 164, 9, 'bare', { b: 2, x: s * 280 });
+    }
+    k.box(-150, -110, -190, 120, 170, 'black', { b: 6 }).box(-206, -150, -60, 40, 60, 'steel', { b: 5 }).box(-212, -206, -40, 20, 44, 'led', { b: 1 }).box(-140, -96, -206, -170, 230, 'black', { b: 5 }); c.pin(-128, 128, 0, 0, 13, 'bare', 14); return { k, parts: { ctl: [c, [0, 0, 0]] } };
   },
   charge() {
     const k = new Kit(), l = new Kit(); k.box(-62, 62, -18, 18, 82, 'paper', { b: 5, seg: 2 }).box(-40, -20, -18.8, 18.8, 83.6, 'tape', { b: 5.4 }).box(26, 46, -18.8, 18.8, 83.6, 'tape', { b: 5.4 }).box(-14, 20, 17, 34, 46, 'poly', { b: 3 }).add(new THREE.CylinderGeometry(1.4, 1.4, 62, 6).translate(17, 60, -8), 'black');
@@ -92,6 +99,26 @@ const DEF = {
     l.add(new THREE.SphereGeometry(4.2, 12, 8).translate(-8, 35, 4), 'led'); return { k, parts: { led: [l] }, muzzle: [0, 0, 0], hand: [0, 0, 0] };
   }
 };
+// ---- what holds the jetpack on somebody: straps cut to their own shoulders, chest and waist. geo and J: their body and its rest joints, B: bone numbers. back: where their back is
+const hull = (V, q, d) => { let m = -1e9, b = null; const c = Math.cos(q), s = Math.sin(q); for (const v of V) { const e = v[0] * c + v[1] * s; if (e > m) { m = e; b = v; } } return [b[0] + c * d, b[1] + s * d, c, s]; }; // the point of a flat shape that lies furthest that way, and d more
+export function harness(geo, J, B) {
+  const { position: p, skinIndex: si, skinWeight: sw } = geo.attributes, on = new Set(['pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'neck_01'].map(b => B[b])), o = B.spine_03 * 3, V = [], k = new Kit();
+  for (let i = 0; i < p.count; i++) { let m = 0, b = 0; for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c); if (w > m) { m = w; b = si.getComponent(i, c); } } if (on.has(b)) V.push([(p.getX(i) - J[o]) * 1000, (p.getY(i) - J[o + 1]) * 1000, (p.getZ(i) - J[o + 2]) * 1000]); }
+  const band = (L, w, t, m) => { // a flat strap along L (points, the way they face, the way across), w wide
+    const n = L.length, P = [], I = [], ax = L[0][2]; for (const [a, d, x] of L) for (const [u, h] of [[-w / 2, t], [w / 2, t], [w / 2, -3], [-w / 2, -3]]) P.push(a[0] + x[0] * u + d[0] * h, a[1] + x[1] * u + d[1] * h, a[2] + x[2] * u + d[2] * h); const [a, d] = L[0], b = L[1][0], D = b.map((v, i) => v - a[i]), c = [ax[1] * D[2] - ax[2] * D[1], ax[2] * D[0] - ax[0] * D[2], ax[0] * D[1] - ax[1] * D[0]], f = c[0] * d[0] + c[1] * d[1] + c[2] * d[2] < 0;
+    for (let i = 0; i + 1 < n; i++) for (const [q, r] of [[0, 1], [1, 2], [3, 0]]) { const A = i * 4 + q, A2 = i * 4 + r, C = A2 + 4, E = A + 4; I.push(...f ? [A, C, A2, A, E, C] : [A, A2, C, A, C, E]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); k.add(g, m, { crease: .5 });
+  };
+  const cut = (f, a, b) => V.filter(f).map(v => [v[a], v[b]]), low = -196, mid = 96; let zc = 0; // z ahead and y up for the shoulders, x and z for what goes round
+  for (const s of [-1, 1]) { // over the shoulder: each edge follows its own line, so the strap lies on the slope instead of standing up beside the neck
+    const X = [81, 115], S = X.map(x => cut(v => Math.abs(v[0] - s * x) < 11 && v[1] > -250, 2, 1)), L = [], was = [null, null]; if (S.some(q => q.length < 6)) continue; let end = 0;
+    for (let a = 172; a > -88 && !end; a -= 5) { const E = S.map((q, i) => { let [z, y, nz, ny] = hull(q, a / 57.3, 6); if (y < low) { const w = was[i]; if (w) { const u = clamp((low - w[1]) / (y - w[1] || 1)); z = w[2] + (z - w[2]) * u; } y = low; end++; } return was[i] = [s * X[i], y, z, ny, nz]; }); if (end == 1) { end = 0; } const [p, q] = E, x = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...x) * s, ax = x.map(v => v / l), n = [0, p[3], p[4]], d = n[0] * ax[0] + n[1] * ax[1] + n[2] * ax[2], o = n.map((v, i) => v - ax[i] * d), m = Math.hypot(...o); L.push([[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], o.map(v => v / m), ax]); }
+    band(L, 46, 5, 'dark'); const e = L.reduce((m, q) => Math.abs(q[0][1] + 20) < Math.abs(m[0][1] + 20) && q[1][2] > .6 ? q : m, L[L.length - 2]); k.box(e[0][2] - 2, e[0][2] + 9, e[0][1] - 9, e[0][1] + 9, 54, 'steel', { b: 2, x: s * 98 });
+  }
+  { const S = cut(v => Math.abs(v[1] - low) < 18, 0, 2), L = []; if (S.length > 8) { for (let a = 0; a <= 360; a += 7.5) { const [x, z, nx, nz] = hull(S, a / 57.3, 7); L.push([[x, low, z], [nx, 0, nz], [0, 1, 0]]); } band(L, 50, 5, 'dark'); const z = hull(S, Math.PI / 2, 9)[1]; k.box(z, z + 14, low - 24, low + 24, 74, 'steel', { b: 4, seg: 2 }).box(z + 13, z + 17, low - 12, low + 12, 30, 'band', { b: 2 }); } }
+  { const S = cut(v => Math.abs(v[1] - mid) < 14 && Math.abs(v[0]) < 150, 0, 2), L = []; if (S.length > 8) { for (let a = 30; a <= 150; a += 5) { const [x, z, nx, nz] = hull(S, a / 57.3, 8); if (Math.abs(x) < 104) L.push([[x, mid, z], [nx, 0, nz], [0, 1, 0]]); } if (L.length > 2) band(L, 26, 4, 'dark'); zc = hull(S, Math.PI / 2, 10)[1]; k.box(zc, zc + 9, mid - 17, mid + 17, 44, 'black', { b: 3, seg: 2 }); } }
+  let back = 0; for (const v of V) if (Math.abs(v[0]) < 130 && v[1] > -140 && v[1] < 160) back = Math.min(back, v[2]); return { geo: k.done(), back: back * .001 };
+}
+export const strapped = h => { const m = new THREE.Mesh(h.geo, shade()); m.castShadow = true; return m; };
 const made = {}; let PM;
 const shade = () => PM ||= mat({
   key: 'arms', vertexColors: true, ao: true, rim: .05, roughness: 1, metalness: 1, v: { head: 'attribute vec3 aPM;varying vec3 vPM,vOP,vON;', begin: 'vPM=aPM;vOP=position;vON=normal;' },

@@ -85,7 +85,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `talk.js` | Saying anything to anybody in your own words (see "Your own words") |
 | `be.js` | Being anybody: their body (`Hero.wearBody`), name and words are yours, your old body stays as a townsperson with `sid: 'self'` |
 | `yours.js` | A job from your own description: `write()` turns Claude's JSON into steps, `DO` plays them |
-| `rules.js` | The World page: jetpack, first person, gravity (`G.grav`), time, crowds, traffic, police, ramps you put down |
+| `rules.js` | The World page: jetpack, first person, gravity (`G.grav`), time, crowds, traffic, police, ramps you put down. The jetpack model is `DEF.jetpack` in `arms.js`; `harness()` there cuts its straps to whoever wears it (any body with skin weights). The flying pose is `hang()` in `motion.js` (`a.jet` how much, `a.tilt` forward, `a.bank` sideways), the hands are put on the sticks by `sticks()` |
 | `rewind.js` | Time running backwards for ten seconds. `G.rew.F` holds fifteen frames a second. `show()` plays them forwards from any side (`G.film`) and can record that as a video |
 | `paper.js` | The Daily Sunburn: notes what you do, takes a photo when it matters, prints the front page |
 | `signart.js` | The beach sign as triangles, made by `gen/ui/sign_mesh.py` |
