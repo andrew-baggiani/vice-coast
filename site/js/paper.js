@@ -64,9 +64,12 @@ ${L.length ? L.map(q => '- ' + q.s).join('\n') : '- ' + lead.name + ' stood in t
 THE PHOTO shows: ${L.findLast?.(q => q.k == pg.pic.k)?.s || lead.name + ' in the street'}.
 The humour is deadpan Florida headline: absurd facts told straight. Build it on what is listed, pick the best one or two things, do not make up bigger crimes. No real people, brands or places outside this town, no slurs, nothing sexual, no gore, nobody is mocked for who they are.${again ? `\nNot this one again: ${pg.head}` : ''}
 Answer with JSON only: {"headline":"3 to 8 words, no full stop","sub":"one sentence of 8 to 18 words","side":["another tiny headline, 2 to 5 words","2 or 3 words, like Page 4"]}`;
-    try { const r = await G.talk.ask_(ask, { signal: ctl.signal, modelTier: 'default', cache: false }), t = r?.text ?? String(r), j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), h = str(j.headline, 70).replace(/[.]$/, ''); if (h && this.page === pg) { pg.head = h; pg.sub = str(j.sub, 130) || pg.sub; if (Array.isArray(j.side) && str(j.side[0], 40)) pg.side = [str(j.side[0], 40), str(j.side[1], 22) || 'Page 4']; pg.ai = 1; await this.print(1); } }
+    try { const see = await this.show(pg.pic), r = await G.talk.ask_(ask + (see ? '\nThe photo is attached. If it shows something good, use it; describe only what is really in it.' : ''), { signal: ctl.signal, modelTier: 'default', cache: false, ...(see ? { images: [see] } : {}) }), t = r?.text ?? String(r), j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), h = str(j.headline, 70).replace(/[.]$/, ''); if (h && this.page === pg) { pg.head = h; pg.sub = str(j.sub, 130) || pg.sub; if (Array.isArray(j.side) && str(j.side[0], 40)) pg.side = [str(j.side[0], 40), str(j.side[1], 22) || 'Page 4']; pg.ai = 1; await this.print(1); } }
     catch (e) { if (e?.code == 'not_granted') { G.talk.ok = 0; b.hidden = true; } if (again && !ctl.signal.aborted) { const d = this.drawer(); pg.head = d.head; pg.side = d.side; await this.print(1); } } finally { clearTimeout(T); this.busy = 0; b.disabled = false; v.classList.remove('busy'); }
   }
+
+  // the editor gets to see the photo, where that is possible
+  async show(p) { try { if (!(await G.talk.ask_.limits?.())?.images) return null; const c = document.createElement('canvas'); c.width = c.height = 640; c.getContext('2d').drawImage(p.cv, 0, 0, 640, 640); return await new Promise(r => c.toBlob(r, 'image/jpeg', .8)); } catch (e) { return null; } }
 
   // ---- the press
   async print(stamp) {

@@ -35,6 +35,15 @@
 
 # Log (newest first)
 
+**2026-12-28, Claude: a new name, a new look, and things other games don't have.** On `main`. Read "The name, the sign and the flags", "The front page" and "Your own words" in `HANDOFF.md`, and the rows for `chart.js`, `menu.js`, `talk.js`, `be.js`, `yours.js`, `rules.js`, `rewind.js`, `paper.js`.
+- Andrew: "Aim for GTA X... improve UI and style... and full of things you can't even do in GTA VI", then "Game name sucks... be ultra creative with a marketing mind". The game is now **No Lifeguard on Duty**, the town Last Resort, Florida. The sign is the logo, stands on both beaches, and comes up when you go down. Being wanted is shown in Florida's beach flags.
+- **Say anything to anybody** in your own words, call them later, talk your way out of a ticket; **describe a job** and play it; **become anybody** on the street; **rewind** ten seconds; **replay** them from any side and keep a film; a **World** page with jetpack, first person, gravity, clock, crowds, ramps; **The Daily Sunburn**, a front page about what you really did.
+- Everything on the screen is new: map as an instrument, buttons with names until you know them, weapon wheel, receipts, ten menu pages with pictures shot in the game (`tools/pictures.mjs`), two short columns of pages on a phone held sideways.
+- Fixed on the way: on an upright phone the close button of the menu could end up under a picture.
+- New checks: `npm run more` (coast and `TOWN=venice`), `tools/menu-review.mjs` opens all ten pages.
+- Not testable here: what Claude really answers and how the voices sound (the checks use a stand-in), and the frame rate on a phone.
+- **Astra:** "Vice" is gone from every texture, sign and line; please keep it that way. If you bake a car or a shirt again, the text comes from `carart.py` and `wardrobe.py`, both changed.
+
 **2026-12-28, Claude: nobody bursts, real weapons.** On `main`. Read the rows for `arms.js`, `grip.js`, `bodies.js`, `loot.js` in `HANDOFF.md`.
 - Andrew: "remove all the colorful stuff when bodies explode, you can't see anything... just make them get shot, no exploding... and switch to more realistic weaponry." So: goo, fluff, flying limbs, comic words, slow motion and the kill camera are gone. Whoever is hit falls from the pose they were in and stays there; their weapon and cash lie beside them, walk over to take them.
 - Seven weapons built in code (`arms.js`, no files to load): pistol, SMG, pump shotgun, rifle, rocket launcher, hand grenade, remote charge. Both hands are on them, long ones are carried low and shouldered to aim, slides, pumps and magazines move, casings land and clink, bullets leave holes. The magnet, gum, spring boots and the umbrella are gone; a parachute opens with Jump in a long fall. Old saves are converted.
