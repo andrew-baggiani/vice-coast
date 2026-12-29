@@ -30,7 +30,7 @@
 | 25 | More outfits for Cal and Wren as real clothes, not only colours (a jacket, shorts, a hat) | Astra | open | Same bones, same packed format, under 8,000 triangles each |
 | 26 | A pelican that sits in the club's loaner (Wren says one lives there), and Big Martha's glass case at the foot of the pier as a proper model | Astra | open | Real-world size, under 1,500 triangles each, placed with Claude |
 | 27 | Second chapter for Cal and Wren | Claude | open | Bot plays it, lines recorded |
-| 28 | City fronts up close: balconies, air conditioners, drain pipes, ladders, awnings and door frames as real shapes on the generated blocks of Vice Coast, so a street still looks real from two metres | Astra models, Claude places them | open | GLBs through `--kit`, each under 600 triangles, real-world size, back flat against z 0 |
+| 28 | City fronts up close: balconies, air conditioners, drain pipes, ladders, awnings and door frames as real shapes on the generated blocks of Vice Coast, so a street still looks real from two metres | Astra models, Claude places them | doing | GLBs through `--kit`, each under 600 triangles, real-world size, back flat against z 0 |
 | 29 | Things people carry and use: coffee cup, shopping bag, stroller, leash, camera, fishing rod, toolbox, folding chair | Astra models, Claude puts them in hands | open | GLBs through `--kit`, each under 500 triangles, origin where the hand holds it |
 
 # Log (newest first)
