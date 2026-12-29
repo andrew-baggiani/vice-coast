@@ -289,4 +289,5 @@ The page may ask Claude (`claude.use('sample')`) and speak (`claude.use('tts')`)
 - **Damage a person:** `target.bullet(amount, dx, dy, dz, by, weapon)`; anything from the player is one hit. `blast(x, y, z, radius, power, by)` hits people, cars, props and animals.
 
 ## Budgets, measured 26 December
+- **Files:** the page that Andrew plays from may hold 512 files in one version, and the 63 library files count too. Today it is 506. Put small new files together (menu pictures: `gen/ui/cards.py`; sounds and voices are packed by scene already).
 Measured over 38 viewpoints after the graphics rebuild, all passes included. Medium: 0.4 to 1.9 million triangles and 80 to 720 draw calls a frame. High: 0.5 to 2.8 million and 90 to 980. Draw calls are where they were before the rebuild; triangles are up by about a third at worst. Loading takes about 15% longer. Closed rooms skip the city outside (`peek()` in `halls.js`). Car sheets take about 110 MB of graphics memory on High and 27 MB on a phone. These come from a machine with no graphics card, so real frame rates still have to be read on the phone and the PC (Settings, Show frame rate).
