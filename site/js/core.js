@@ -40,7 +40,7 @@ export const U = {
   uFogCol: { value: new THREE.Color(.6, .7, .8) }, uFogSun: { value: new THREE.Color(1, .8, .6) }, uFogD: { value: .0016 },
   uAmb: { value: new THREE.Color(.4, .5, .6) },
   uCloudS: { value: new THREE.Vector2(.57, 0) }, uNoise: { value: noiseTex() }, uLM: { value: blk }, uRefl: { value: blk }, uReflOn: { value: 0 }, uReflM: { value: new THREE.Matrix4() },
-  uGround: { value: blk }, uDist: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk },
+  uGround: { value: blk }, uDist: { value: blk }, uTA: { value: null }, uTN: { value: null }, uShop: { value: blk }, uRooms: { value: blk },
   uRoom: { value: new THREE.Vector4(1e5, 1e5, 1, 1) }, uRoomC: { value: new THREE.Color(1, .93, .82) }, // the shop you are near: centre x, z, half width, half depth, and its light
   uKey: { value: new THREE.Vector4() }, uKeyC: { value: new THREE.Color(1, .87, .72) }, // a light only people feel, set by cam.js: position and strength
   uGap: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uHall: { value: [0, 1].map(() => new THREE.Vector4()) }, uHallY: { value: new THREE.Vector2() }, uRoomD: { value: new THREE.Vector2(1, 0) }, uGapD: { value: [0, 1, 2].map(() => new THREE.Vector2(1, 0)) }, uHallD: { value: [0, 1].map(() => new THREE.Vector2(1, 0)) }, /* which way their fronts run */ uGapY: { value: new THREE.Vector3(.2, .2, .2) }, uRoomH: { value: 3.95 }, // door openings and see-through ground floors near the player
@@ -54,7 +54,7 @@ vec3 tNor(float L,vec2 u){vec3 n=texture(uTN,vec3(u,L)).xyz;return vec3(n.xy*2.-
 vec3 wNor(vec3 vn,vec3 t,float s,bool top,vec3 T){vec3 w=inverseTransformDirection(vn,viewMatrix);return normalize((viewMatrix*vec4(w+(T*t.x+(top?vec3(0.,0.,-1.):vec3(0.,1.,0.))*t.y)*s,0.)).xyz);}
 `;
 export const GL_COMMON = `
-uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround,uDist; uniform mat4 uReflM;uniform vec2 uCloudS;uniform highp sampler2DArray uTA,uTN;uniform sampler2D uShop;
+uniform float uTime,uNight,uWet,uRain,uWind,uFogD,uReflOn; uniform vec3 uSunDir,uSunCol,uFogCol,uFogSun,uAmb; uniform sampler2D uNoise,uLM,uRefl,uGround,uDist; uniform mat4 uReflM;uniform vec2 uCloudS;uniform highp sampler2DArray uTA,uTN;uniform sampler2D uShop,uRooms;
 varying vec3 vWP;uniform vec4 uKey;uniform vec3 uKeyC;uniform vec4 uRoom;uniform vec3 uRoomC;uniform float uRoomH;float gIn=0.;uniform highp sampler2D uFS;uniform mat4 uFSM;uniform vec4 uFSN;
 float farSh(vec3 p){if(uFSN.w<.5)return 1.;vec3 c=(uFSM*vec4(p+uSunDir*.9,1.)).xyz*.5+.5;vec2 e=abs(c.xy-.5);if(max(e.x,e.y)>.497||c.z>1.)return 1.;vec2 d=abs(c.xy-uFSN.xy)/uFSN.z;float k=smoothstep(.84,.97,max(d.x,d.y));if(k<=0.)return 1.;float t=1.1/float(textureSize(uFS,0).x);float s=step(c.z,texture2D(uFS,c.xy+vec2(-t,-.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(.4*t,-t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(t,.4*t)).r)+step(c.z,texture2D(uFS,c.xy+vec2(-.4*t,t)).r);return mix(1.,s*.25,k*smoothstep(.497,.46,max(e.x,e.y)));}
 // shade of the clouds sliding over the city: x = how much sky must be covered, y = depth

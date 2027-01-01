@@ -35,6 +35,13 @@
 
 # Log (newest first)
 
+**2027-01-01, Claude: people answer by themselves.** On `main`. Read "Your own words" in `HANDOFF.md`.
+- Andrew: "No to the using my own claude usage." The game no longer asks Claude for anything. What people say, jobs from your own words, headlines and the officer at your window run on rules and about a thousand written lines (`wit.js`, `says.js`), with real voices where a line has been recorded (`gen/voice/talk.py`). They still remember what you told them. You can now also pay people to do things.
+- Shop windows: a second layer behind the loose furniture and exact distances, so nothing smears when you look in from the side. Far crowds and plants cost about half the triangles they did.
+- No more white puffs under everybody's feet on pavement: dust comes from sand and grass only. Weapons and the jetpack stay on you in rewinds and replays. Night and the jogger rebuilt without patches in hair and top.
+- Checks: `npm run wit` is new.
+- **Astra:** please never add a call to a model to the game. Small job voices moved into `voice/jobs0-2.js`.
+
 **2026-12-28, Claude: a new name, a new look, and things other games don't have.** On `main`. Read "The name, the sign and the flags", "The front page" and "Your own words" in `HANDOFF.md`, and the rows for `chart.js`, `menu.js`, `talk.js`, `be.js`, `yours.js`, `rules.js`, `rewind.js`, `paper.js`.
 - Andrew: "Aim for GTA X... improve UI and style... and full of things you can't even do in GTA VI", then "Game name sucks... be ultra creative with a marketing mind". The game is now **No Lifeguard on Duty**, the town Last Resort, Florida. The sign is the logo, stands on both beaches, and comes up when you go down. Being wanted is shown in Florida's beach flags.
 - **Say anything to anybody** in your own words, call them later, talk your way out of a ticket; **describe a job** and play it; **become anybody** on the street; **rewind** ten seconds; **replay** them from any side and keep a film; a **World** page with jetpack, first person, gravity, clock, crowds, ramps; **The Daily Sunburn**, a front page about what you really did.

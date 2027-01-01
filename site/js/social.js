@@ -5,7 +5,7 @@
 import { U, clamp, damp, wrap, sstep, pick, rng } from './core.js';
 import { G, on } from './state.js'; import { FOLKS, LEADS, NAMES, MIX } from './lines.js'; import { vkey, lip } from './story.js'; import { LIKE } from './humans.js'; import { Foe, GUNS } from './combat.js'; import { groundH, near, touch, rayBlock } from './world.js'; import { VENICE } from './place.js'; import { Audio } from './audio.js';
 const R = () => Math.random(), SHY = 0, EASY = 1, PROUD = 2, HOT = 3, PACK = 4, ALIKE = { cop1: 'bouncer', cop2: 'office', pelican: 'street' }, BUSY = { fly: 1, down: 1, ko: 1, fuse: 1, act: 1, ride: 1, swim: 1, pop: 1 }, CROSS = { tense: 1, square: 1, fight: 1 };
-const VO = {}, job = {}, last = {}, voice = w => { if (VO[w]) return VO[w]; job[w] ||= import(`./voice/st_${w}.js`).then(m => VO[w] = m.default, () => VO[w] = {}); return null; };
+const VO = {}, job = {}, last = {}; export const voice = w => { if (VO[w]) return VO[w]; job[w] ||= import(`./voice/st_${w}.js`).then(m => VO[w] = m.default, () => VO[w] = {}); return null; };
 // nobody says good morning at night or enjoys the sun in the rain
 const fits = t => { const h = G.R?.time ?? 12, dull = U.uNight.value > .5 || U.uRain.value > .3; return !(/\bmorn|nine a\.m|coffee kicked/i.test(t) && (h < 5 || h > 11.5) || /afternoon/i.test(t) && (h < 12 || h > 18) || /\bevening|quiet night/i.test(t) && h > 5 && h < 17 || dull && /sun’s out|sunshine|gorgeous out|beautiful day|water’s perfect|great day|hot one|in my light|blocking the sun/i.test(t)); };
 const line = (T, w, c) => { let L = T[w]?.[c]; if (!L) return ''; const F = L.filter(fits); if (F.length) L = F; const k = w + c; let i = R() * L.length | 0; if (L.length > 1 && i == last[k]) i = (i + 1) % L.length; last[k] = i; return L[i]; };

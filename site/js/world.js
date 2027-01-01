@@ -278,19 +278,22 @@ float pud=0.;if(gWet>0.&&vWN.y>.7){pud=smoothstep(.50,.62,texture2D(uNoise,vWP.x
         out: `if(uReflOn>.5&&gWet>0.&&vWN.y>.7&&vWP.y<1.){float fr=.05+.95*pow(1.-saturate(dot(normalize(vViewPosition),normalize((viewMatrix*vec4(vWN,0.)).xyz))),4.);vec2 o=(texture2D(uNoise,vWP.xz*.6).rg-.5)*mix(.05,.008,pud);vec3 rf=(reflS(vWP,o).rgb+reflS(vWP,o*1.8+vec2(0.,.018)).rgb+reflS(vWP,-o*1.4-vec2(0.,.014)).rgb)/3.;outgoingLight=mix(outgoingLight,rf,clamp(fr*(uWet*.45*gWet+pud*.75),0.,.92));}`
       }
     });
-    const ND = this.Q.lite ? 9 : 18; // steps through a room
+    const ND = this.Q.dpr < 1.5 ? 12 : this.Q.lite ? 22 : 36; // at most this many steps through a room
     this.facade = mat({
       key: 'facade', vertexColors: true, ao: true, roughness: .85, metalness: 0, v: { head: 'attribute vec4 aF;attribute vec4 aW;varying vec4 vF;varying vec4 vW;varying vec3 vWN;', begin: 'vF=aF;vW=aW;', end: 'vWN=normalize(mat3(modelMatrix)*objectNormal);' },
       f: {
         head: GL_BUMP + GL_MAT() + GAP + `vec3 gTN;varying vec4 vF;varying vec4 vW;varying vec3 vWN;float gG,sd;vec3 gRoom;vec2 gId;uniform vec4 uHall[2];uniform vec2 uHallY;` + (VENICE ? 'uniform vec2 uHallD[2];' : '') + `
-// a room behind glass: a picture of a real little set, a map of how far away everything in it is, and the same set empty for what the furniture hides: a chair moves against the wall as you walk by
-float rdep(vec2 q0,vec3 q){vec2 u=clamp(.5+(q.xy-.5)/(1.+q.z),.006,.994);return texelFetch(uShop,ivec2((q0+vec2(u.x,1.-u.y)*256.)*${this.Q.tex > 512 ? '1.' : '.5'}),0).r;}
+// a room behind glass: a picture of a real little set, and the same set without its loose furniture for what a chair or a plant hides. uRooms: how far away everything in both is (red, green), 0 at the glass, 1 at the back wall
+vec2 rdep(vec2 c,vec2 u,int l){u=clamp(u,.002,.998);return texelFetch(uRooms,ivec2((c+vec2(u.x,1.-u.y))*float(512>>l)),l).rg;}
 vec3 room(vec2 f,vec2 sz,float dp,float k,float fl,vec3 V,vec3 T,vec3 N,float lod){vec3 d=vec3(dot(V,T)/sz.x,V.y/sz.y,-dot(V,N)/dp),o=vec3(f,0.);if(fl>.5){d.x=-d.x;o.x=1.-o.x;}
- vec3 t=(step(0.,d)-o)/(abs(d)+1e-4)*sign(d+1e-6);float m=min(min(abs(t.x),abs(t.y)),abs(t.z)),a=0.,b=m;vec2 q0=vec2(mod(k,8.)*256.,2560.+floor(k/8.)*256.);
- float hit=0.;for(int i=1;i<=${ND};i++){float e=m*float(i)/${ND}.;vec3 q=o+d*e;float k_=q.z-rdep(q0,q);if(k_>.012&&k_<${ND > 9 ? '.11' : '.15'}){b=e;hit=1.;break;}a=e;}
- if(hit>.5)for(int i=0;i<${ND > 9 ? 4 : 3};i++){float e=(a+b)*.5;vec3 q=o+d*e;if(q.z-rdep(q0,q)>.012)b=e;else a=e;}
- vec3 q=o+d*b;float g=exp2(lod)*.6/512.;vec2 u=.5+(q.xy-.5)/(1.+q.z);u=clamp(vec2(u.x,1.-u.y),g,1.-g);
- if(hit<.5&&q.z-rdep(q0,q)>.05)return textureLod(uShop,(q0+vec2(0.,768.)+clamp(u,g*2.,1.-g*2.)*256.)/vec2(2048.,4096.),max(0.,lod-1.)).rgb;return textureLod(uShop,(vec2(mod(k,4.),floor(k/4.))+u)*vec2(.25,.125),lod).rgb;}
+ vec3 t=(step(0.,d)-o)/(abs(d)+1e-4)*sign(d+1e-6);vec3 q=o+d*min(min(abs(t.x),abs(t.y)),abs(t.z));
+ // in the picture's own perspective a straight look stays straight: from A at the glass to B, where it meets the wall. The more of the picture it crosses, the more steps
+ vec2 c=vec2(mod(k,4.),floor(k/4.));int l=int(clamp(lod+.3,0.,4.));vec3 A=vec3(o.xy,1.),B=vec3(.5+(q.xy-.5)/(1.+q.z),1./(1.+q.z)),h;int n=int(clamp(ceil(length(B.xy-A.xy)*float(512>>l)/3.),6.,${ND}.)),hit=0;float a=0.,b=1.,r=0.;bool past=false;
+ for(int i=1;i<=n;i++){float s=float(i)/float(n),lo=a,hi=s;h=mix(A,B,s);float z=1./h.z-1.008;vec2 e=rdep(c,h.xy,l);
+  if(!past&&z>e.r){for(int j=0;j<4;j++){float m=(lo+hi)*.5;h=mix(A,B,m);if(1./h.z-1.008>rdep(c,h.xy,l).r)hi=m;else lo=m;}h=mix(A,B,hi);r=1./h.z-1.-rdep(c,h.xy,l).r;if(r<.09){hit=1;b=hi;break;}past=true;lo=a;hi=s;} // r: how far behind the front of a thing the look slips in. A little: that is its side. A lot: it goes past behind it
+  if(past){if(z>e.g){for(int j=0;j<4;j++){float m=(lo+hi)*.5;h=mix(A,B,m);if(1./h.z-1.008>rdep(c,h.xy,l).g)hi=m;else lo=m;}h=mix(A,B,hi);r=1./h.z-1.-rdep(c,h.xy,l).g;hit=2;b=hi;break;}if(z<=e.r)past=false;}a=s;}
+ bool back=hit==2||hit==0&&q.z-rdep(c,B.xy,l).r>.05;float sd=hit>0?smoothstep(.022,.05,r):0.;vec2 u=mix(A,B,b).xy+normalize(B.xy-A.xy+1e-5)*sd*2.5/512.;vec2 g=vec2(1.,back?1.7:1.)*exp2(lod)*.6/512.;u=clamp(vec2(u.x,1.-u.y),g,1.-g);
+ return textureLod(uShop,back?vec2((c.x+u.x)*.25,.625+(c.y+u.y)*.07421875):(c+u)*vec2(.25,.125),lod+sd*2.).rgb*(1.-.4*sd);}
 float bx(vec2 a,vec2 h,vec2 w){vec2 e=smoothstep(h+w*.7,h-w*.7,abs(a));return e.x*e.y;}`,
         color: turned(`if(gap(vWP+vec3(0.,.06,0.)))discard;` + (VENICE ? 'if(vWP.y>.2&&vWP.y<uRoomH-.06&&inRoom(vWP)>.5)discard;' : '') + `vec2 cell=vF.xy;gId=floor(cell);vec3 vC_=vColor;if(vW.w>.5&&vW.w<1.5){float l_=dot(vColor,vec3(.3,.59,.11));vC_=mix(vec3(l_)*vec3(.94,1.,1.04),vColor,vColor.r>vColor.b*1.15?.16:.50);diffuseColor.rgb*=vC_/max(vColor,vec3(.003));}vec2 f=fract(cell);float db=floor(vF.z/200.+.001);sd=floor(vF.z-db*200.+.5);float isD=step(.5,db)*step(abs(gId.x-db+1.),.5)*step(gId.y,.5);float shop=step(1.5,vW.w)*step(vW.w,2.5);float ware=step(2.5,vW.w)*step(vW.w,3.5),lap_=step(3.5,vW.w)*step(vW.w,4.5);float cur=step(.5,vW.w)*step(vW.w,1.5);vec2 sz=vec2(vF.w,vW.x);vec2 hw=vW.yz*.5*sz;vec2 ctr=vec2(.5,shop>.5?.46:.5)*sz;vec2 m=f*sz-ctr;vec2 fw=max(fwidth(cell)*sz,1e-4);float hs=hash1(gId+sd);if(ware>.5)hw*=step(.45,hs);
 vec3 V=normalize(vWP-cameraPosition);vec3 T=normalize(cross(vec3(0.,1.,0.),vWN));float blur=clamp(max(fw.x/sz.x,fw.y/sz.y)*1.6-.35,0.,1.),nr=1.-smoothstep(.02,.10,max(fw.x,fw.y));

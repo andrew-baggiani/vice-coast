@@ -1,6 +1,6 @@
 // The Daily Sunburn, the town's tabloid. It keeps an eye on what you really do, has a photographer near by when it matters, and prints a front page about it.
-// The headline is written by Claude where the page may ask (talk.js), and picked from a drawer everywhere else. One picture, 4:5, made to be sent to somebody.
-import { THREE, clamp } from './core.js'; import { G, on } from './state.js'; import { VENICE, TOWNS, TOWN } from './place.js'; import { rayBlock, groundH } from './world.js'; import { lead } from './lead.js'; import { Audio } from './audio.js'; import { ROLE } from './talk.js'; import { sexOf } from './humans.js';
+// The headline comes out of a drawer, filled in with what really happened; Again takes the next one. One picture, 4:5, made to be sent to somebody.
+import { THREE, clamp } from './core.js'; import { G, on } from './state.js'; import { VENICE, TOWNS, TOWN } from './place.js'; import { rayBlock, groundH } from './world.js'; import { lead } from './lead.js'; import { Audio } from './audio.js'; import { sexOf } from './humans.js';
 const $ = s => document.querySelector(s), R = Math.random, one = L => L[R() * L.length | 0], W = 1080, H = 1350, PIC = 1080, V = THREE.Vector3, A = new V(), B = new V(), INK = '#15181c', RED = '#d1371a', SUN = '#ffd02e', PAPER = '#f1ebdf', esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), str = (v, n) => String(v ?? '').replace(/<[^>]*>|[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 // ---- the drawer. {m} man or woman, {n} the name, {c} the car, {x} a number
 const HEAD = {
@@ -47,29 +47,19 @@ export class Paper {
 
   // ---- words
   fill(t, q = {}) { return t.replaceAll('{m}', sexOf(G.player.hero.who) == 'f' ? 'woman' : 'man').replaceAll('{n}', lead.name).replaceAll('{c}', q.c || 'car').replaceAll('{j}', q.j || 'The plan').replaceAll('{x}', Math.max(40, Math.round(G.player.y * 3.28))); }
-  drawer() { const q = this.pic, L = (HEAD[q.k] || HEAD.photo).filter(t => t != this.lastH), t = one(L.length ? L : HEAD.photo); this.lastH = t; return { head: this.fill(t, q), sub: this.fill(SUBS[q.k] || 'Sources close to the matter were standing right there.', q), side: one(SIDE) }; }
+  // under the headline: the drawer's line, or what else you got up to on the way, told straight
+  sub(q) { const L = this.log.filter(e => e.s && e.k != q.k && G.t - e.t < 260).slice(-5), a = this.fill(SUBS[q.k] || 'Sources close to the matter were standing right there.', q), e = L.length && Math.random() < .6 ? one(L) : null, t = e && e.s.replace(/[.]$/, ''); return !t || t.length > 84 ? a : one([`Earlier, ${t}, and nobody thought to mention it.`, `Minutes before, ${t}. The two are believed to be related.`, `Also this hour: ${t}. Police call it “a full day”.`]); }
+  drawer() { const q = this.pic, L = (HEAD[q.k] || HEAD.photo).filter(t => t != this.lastH), t = one(L.length ? L : HEAD.photo); this.lastH = t; return { head: this.fill(t, q), sub: this.sub(q), side: one(SIDE) }; }
   call() { // it is in the paper: say so
     if (!this.pic) return; if (this.fresh) { this.fresh = 0; this.page = { ...this.drawer(), pic: this.pic, no: ++this.no }; } const e = $('#ping'); if (!e) return; const t = document.createElement('canvas'); t.width = 72; t.height = 128; const s = PIC * 72 / 128; t.getContext('2d').drawImage(this.pic.cv, (PIC - s) / 2, 0, s, PIC, 0, 0, 72, 128); e.dataset.k = 'paper'; e.innerHTML = `<i class="clip" style="background-image:url(${t.toDataURL('image/jpeg', .7)});background-size:cover"></i><span><b>You made the front page</b><small>${esc(this.page.head)}</small></span><kbd>N</kbd>`; e.hidden = false; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); Audio.fx('buzz', .3, { jit: 0 }); G.buzz?.([12, 40, 12]); clearTimeout(this.pt); this.pt = setTimeout(() => { if (e.dataset.k == 'paper') { e.hidden = true; e.dataset.k = ''; } }, 9000);
   }
   async open() {
-    if (!this.pic) return 0; if (this.fresh || !this.page) { this.fresh = 0; this.page = { ...this.drawer(), pic: this.pic, no: ++this.no }; } const e = $('#ping'); if (e.dataset.k == 'paper') { e.hidden = true; e.dataset.k = ''; } document.exitPointerLock?.(); this.was = G.paused; G.paused = true; const v = $('#paper'); v.hidden = false; document.body.classList.add('news'); v.querySelector('[data-n=again]').hidden = !G.talk?.ok; await this.print(); v.querySelector('[data-n=shut]').focus({ preventScroll: true }); if (G.talk?.ok && !this.page.ai) this.write(); return 1;
+    if (!this.pic) return 0; if (this.fresh || !this.page) { this.fresh = 0; this.page = { ...this.drawer(), pic: this.pic, no: ++this.no }; } const e = $('#ping'); if (e.dataset.k == 'paper') { e.hidden = true; e.dataset.k = ''; } document.exitPointerLock?.(); this.was = G.paused; G.paused = true; const v = $('#paper'); v.hidden = false; document.body.classList.add('news'); await this.print(); v.querySelector('[data-n=shut]').focus({ preventScroll: true }); return 1;
   }
-  shut() { $('#paper').hidden = true; document.body.classList.remove('news'); this.stop?.abort(); G.paused = this.was || false; if (!G.paused) G.ui.ctl.lock(); }
-  async write(again) { // the night editor
-    const pg = this.page, v = $('#paper'), b = v.querySelector('[data-n=again]'); if (!pg || this.busy || !G.talk?.ok) return; this.busy = 1; v.classList.add('busy'); b.disabled = true; this.stop?.abort(); const ctl = this.stop = new AbortController(), T = setTimeout(() => ctl.abort(), 25000), L = this.log.filter(q => G.t - q.t < 260).slice(-9), be = G.be?.now, who = G.player.hero.who;
-    const ask = `You are the night editor of The Daily Sunburn, the shameless tabloid of ${VENICE ? 'Venice' : 'Last Resort'}, Florida. Write today's front page about what this person really did.
-WHO: ${lead.name}, ${String(ROLE[who] || 'a local').replace(new RegExp('^' + lead.name + ', '), '')}, ${sexOf(who) == 'f' ? 'a woman' : 'a man'}${be ? '. Until a moment ago this body belonged to somebody else, which nobody can explain' : ''}.
-WHAT HAPPENED, oldest first:
-${L.length ? L.map(q => '- ' + q.s).join('\n') : '- ' + lead.name + ' stood in the street and had a picture taken'}
-THE PHOTO shows: ${L.findLast?.(q => q.k == pg.pic.k)?.s || lead.name + ' in the street'}.
-The humour is deadpan Florida headline: absurd facts told straight. Build it on what is listed, pick the best one or two things, do not make up bigger crimes. No real people, brands or places outside this town, no slurs, nothing sexual, no gore, nobody is mocked for who they are.${again ? `\nNot this one again: ${pg.head}` : ''}
-Answer with JSON only: {"headline":"3 to 8 words, no full stop","sub":"one sentence of 8 to 18 words","side":["another tiny headline, 2 to 5 words","2 or 3 words, like Page 4"]}`;
-    try { const see = await this.show(pg.pic), r = await G.talk.ask_(ask + (see ? '\nThe photo is attached. If it shows something good, use it; describe only what is really in it.' : ''), { signal: ctl.signal, modelTier: 'default', cache: false, ...(see ? { images: [see] } : {}) }), t = r?.text ?? String(r), j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), h = str(j.headline, 70).replace(/[.]$/, ''); if (h && this.page === pg) { pg.head = h; pg.sub = str(j.sub, 130) || pg.sub; if (Array.isArray(j.side) && str(j.side[0], 40)) pg.side = [str(j.side[0], 40), str(j.side[1], 22) || 'Page 4']; pg.ai = 1; await this.print(1); } }
-    catch (e) { if (e?.code == 'not_granted') { G.talk.ok = 0; b.hidden = true; } if (again && !ctl.signal.aborted) { const d = this.drawer(); pg.head = d.head; pg.side = d.side; await this.print(1); } } finally { clearTimeout(T); this.busy = 0; b.disabled = false; v.classList.remove('busy'); }
+  shut() { $('#paper').hidden = true; document.body.classList.remove('news'); G.paused = this.was || false; if (!G.paused) G.ui.ctl.lock(); }
+  async write() { // the night editor has another idea
+    const pg = this.page; if (!pg || this.busy) return; this.busy = 1; const d = this.drawer(); pg.head = d.head; pg.sub = d.sub; pg.side = d.side; try { await this.print(1); } finally { this.busy = 0; }
   }
-
-  // the editor gets to see the photo, where that is possible
-  async show(p) { try { if (!(await G.talk.ask_.limits?.())?.images) return null; const c = document.createElement('canvas'); c.width = c.height = 640; c.getContext('2d').drawImage(p.cv, 0, 0, 640, 640); return await new Promise(r => c.toBlob(r, 'image/jpeg', .8)); } catch (e) { return null; } }
 
   // ---- the press
   async print(stamp) {

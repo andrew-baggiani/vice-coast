@@ -28,8 +28,8 @@ On the water: Shift nitro, C hop, E to jump across to a boat beside you. **Phone
 - People you can talk to, shake hands with, insult, rob or hold up. They walk in pairs, carry things, sit down, lean on walls, and fall, stumble and run the way people do
 - Police that rely on witnesses, search where they last saw you, box you in, and use roadblocks, spike strips and a helicopter. Lose them by hiding, changing clothes, swapping cars or driving into a garage for a respray
 - A pistol, SMG, pump shotgun, rifle and rocket launcher that look and handle like real ones, hand grenades, remote charges that stick to what you put them on, and a parachute
-- **Say anything to anybody** in your own words and they answer in character, remember it and act on it; call them up later; talk your way out of a ticket (in the published game, with Claude)
-- **Describe a job and play it:** it is written, cast and played with scenes, chases, choices and pay (same)
+- **Say anything to anybody** in your own words and they answer in character, remember it and act on it; call them up later; talk your way out of a ticket
+- **Describe a job and play it:** it is written, cast and played with scenes, chases, choices and pay. Both run inside the game: no account, nothing sent anywhere
 - **The Daily Sunburn:** what you really did, on the front page of the town's tabloid, with a photo taken while you did it. One picture, made to be sent to somebody
 - **Beach flags instead of a wanted meter:** yellow, red, double red, double red and purple, hurricane warning. Go down and the sign tells you why nobody came
 - **Be anybody** on the street: take over their body, name and voice, while the police go on looking for the old you

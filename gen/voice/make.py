@@ -27,6 +27,8 @@ v = open(J + 'venice/jobs.js').read(); v = v[v.index('export const JOBS'):]
 for m in re.split(r"\{ id: '", v)[1:]:
     i = m[:m.index("'")]; q = r"'((?:[^'\\]|\\.)*)'"; m = m[:m.index('\nconst beat')] if '\nconst beat' in m else m
     L = re.findall(Q, m) + re.findall(r"M\.say\('([^']+)', '((?:[^'\\]|\\.)*)'", m) + [x for a, b in re.findall(r"\{ Cal: " + q + ", Wren: " + q, m) for x in (('Cal', a), ('Wren', b))]; jobs[i] = [x for x in L if x[0] in VOICE]
+b_ = json.loads(subprocess.run(['node', '--input-type=module', '-e', f"import {{BOSS}} from '{J}says.js';console.log(JSON.stringify(BOSS))"], capture_output=True, text=True, check=True).stdout) # whoever hires you for a job you made up
+me_ = b_.pop('me') + b_.pop('end'); jobs['own'] = [(w, t) for w in VOICE if w not in ('Miko', 'Cal', 'Wren', 'Teller', 'Chrome Club') for v in b_.values() for t in (v if isinstance(v, list) else [v])] + [(w, t) for w in ('Miko', 'Cal', 'Wren') for t in me_]
 if '--list' in sys.argv: print({k: len(v) for k, v in jobs.items()}, sum(map(len, jobs.values()))); sys.exit()
 only = [a for a in sys.argv[1:] if not a.startswith('-')]; jobs = {k: v for k, v in jobs.items() if not only or k in only}
 if '--check' in sys.argv: # listens to the recordings with a small speech recogniser and lists the lines it hears differently
@@ -41,13 +43,13 @@ if '--check' in sys.argv: # listens to the recordings with a small speech recogn
             if q < .8 or r > 24 or r < 6: bad += 1; print(f'  {j:8s} {w:14s} {q:.2f} {r:4.1f}/s  {t}  ->  {h.strip()}')
     print(n, 'lines,', bad, 'to look at'); sys.exit()
 from kokoro_onnx import Kokoro
-K = Kokoro(src + '/kokoro.onnx', src + '/voices.bin'); tot = 0
+K = Kokoro(os.environ.get('KOKORO_MODEL', src + '/kokoro.onnx'), src + '/voices.bin'); tot = 0
 for j, L in jobs.items():
     D = {}
     for w, t in dict.fromkeys(L):
         v, sp, pt = (*VOICE[w], 1)[:3]; v = sum(K.get_voice_style(n) * k for n, k in v.items()) if isinstance(v, dict) else v; txt = t.replace('’', "'").replace('…', '...').replace('—', ', ').replace('Goooood', 'Good')
         a, sr = K.create(txt, voice=v, speed=sp / pt, lang='en-us'); a = np.trim_zeros(np.where(np.abs(a) < .004, 0, a)); a = a / max(1e-6, np.abs(a).max()) * .92
-        with tempfile.TemporaryDirectory() as d: sf.write(d + '/a.wav', a, sr); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', d + '/a.wav', '-af', f'asetrate={round(sr * pt)},aresample=24000,highpass=f=70,acompressor=threshold=-18dB:ratio=2.5:makeup=3dB', '-ac', '1', '-ar', '24000', '-b:a', '40k', d + '/a.mp3'], check=True); b = open(d + '/a.mp3', 'rb').read()
+        with tempfile.TemporaryDirectory() as d: sf.write(d + '/a.wav', a, sr); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', d + '/a.wav', '-af', f'asetrate={round(sr * pt)},aresample=24000,highpass=f=70,acompressor=threshold=-18dB:ratio=2.5:makeup=3dB', '-ac', '1', '-ar', '24000', '-b:a', '24k' if j == 'own' else '40k', d + '/a.mp3'], check=True); b = open(d + '/a.mp3', 'rb').read()
         D[key(w, t)] = base64.b64encode(b).decode(); tot += len(a) / sr
     open(out + j + '.js', 'w').write('// recorded with Kokoro by gen/voice/make.py\nexport default ' + json.dumps(D, separators=(',', ':')) + ';\n'); print(j, len(D), os.path.getsize(out + j + '.js') // 1024, 'KB', flush=True)
 print(round(tot), 'seconds of speech')

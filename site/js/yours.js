@@ -1,7 +1,7 @@
-// A job in your own words. You say what you feel like doing, Claude writes it down as a short list of steps this file knows how to play,
+// A job in your own words. You say what you feel like doing, wit.js turns the sentence into a short list of steps this file knows how to play,
 // and the job runs like any other: somebody hires you in a staged scene, markers, timers, crews, chases, a choice, a call afterwards, pay.
-// Nothing Claude sends is ever run as code or put on the page as HTML. write() goes through the answer field by field and only keeps what it understands.
-import { clamp, wrap } from './core.js'; import { G, on } from './state.js'; import { VENICE } from './place.js'; import { RX, RZ, J0, groundH, SEA } from './world.js'; import { cruise, routeTo, VN } from './ai.js'; import { CARS } from './automodels.js'; import { Foe, GUNS } from './combat.js'; import { scene, post, WHO, me } from './story.js'; import { ROLE } from './talk.js'; import { spots } from './chart.js'; import { FOLK } from './humans.js'; import { Audio } from './audio.js'; import { WX } from './render.js';
+// write() goes through the result field by field and only keeps what it understands, so a saved job that got damaged cannot stop the game either.
+import { clamp, wrap } from './core.js'; import { G, on } from './state.js'; import { VENICE } from './place.js'; import { RX, RZ, J0, groundH, SEA } from './world.js'; import { cruise, routeTo, VN } from './ai.js'; import { CARS } from './automodels.js'; import { Foe, GUNS } from './combat.js'; import { scene, post, WHO, me } from './story.js'; import { spots } from './chart.js'; import { FOLK } from './humans.js'; import { Audio } from './audio.js'; import { WX } from './render.js'; import { job } from './wit.js';
 const R = Math.random, KEY = 'vicecoast_yours', $ = s => document.querySelector(s), str = (v, n = 90) => String(v ?? '').replace(/<[^>]*>|[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n), num = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? clamp(Math.round(n), a, b) : d; };
 const HOUR = { dawn: 6.6, morning: 9, noon: 12.5, afternoon: 15.5, sunset: 18.3, evening: 20, night: 22.6 }, ARMS = ['fists', 'pistol', 'smg', 'shotgun', 'rifle'];
 const cars = () => Object.keys(CARS).filter(k => !CARS[k].boat && !CARS[k].heli), boats = () => Object.keys(CARS).filter(k => CARS[k].boat), norm = s => String(s || '').toLowerCase().replace(/^the /, '').replace(/[^a-z0-9 ]/g, '');
@@ -11,37 +11,6 @@ export const place = v => { const L = spots(), n = norm(v); return L.find(q => n
 const some = (far = 0) => { const L = spots().filter(q => { const d = G.dist(q[1], q[2]); return d > 60 + far && d < 900; }); return L[R() * L.length | 0] || spots()[0]; };
 export const road = (x, z) => { if (VENICE) { const k = VN.kerb?.(x, z); return k || [x, z, 0]; } if (x > 336 || x < -326) { x = clamp(x, -318, 318); } let b = null, m = 1e9; for (let i = 0; i <= 7; i++) { const d = Math.abs(RX(i) - x); if (d < m) { m = d; const s = x > RX(i) || i == 0 ? 1 : -1; b = [RX(i) + s * 4.4, clamp(z, RZ(J0) + 14, RZ(8) - 14), s > 0 ? Math.PI : 0]; } } for (let j = J0; j <= 8; j++) { const d = Math.abs(RZ(j) - z); if (d < m) { m = d; const s = z > RZ(j) ? 1 : -1; b = [clamp(x, RX(0) + 14, RX(7) - 14), RZ(j) + s * 4.4, s > 0 ? Math.PI / 2 : -Math.PI / 2]; } } return b; };
 const near_ = (x, z, r) => { const a = R() * 6.28, d = r * (.35 + R() * .65), q = post(x + Math.sin(a) * d, z + Math.cos(a) * d); return [q.x, q.z, q.h]; };
-
-// ---- what a step may be, for Claude: name, fields, what it is
-const STEPS = `{"do":"talk","with":"NAME","lines":[["NAME","..."],["YOU","..."]]} a staged conversation, 2 to 5 lines
-{"do":"go","to":"PLACE","text":"..."} get there, any way you like
-{"do":"meet","who":"NAME","look":"ROLE","at":"PLACE","lines":[...],"joins":true} somebody new waits there; "joins": they come along
-{"do":"steal","car":"CAR","at":"PLACE","guards":0-4,"text":"..."} take that car
-{"do":"deliver","to":"PLACE","seconds":0 or 40-240,"careful":true,"text":"..."} drive what you have there; "careful": it must not get wrecked
-{"do":"fight","at":"PLACE","crew":"crew name","count":2-8,"weapon":"pistol|smg|shotgun|rifle","text":"..."} beat a crew
-{"do":"grab","what":"thing","at":"PLACE","guards":0-5,"sneak":true,"text":"..."} pick something up; "sneak": unarmed guards who must not see you
-{"do":"collect","what":"things","count":3-6,"around":"PLACE","text":"..."} find several
-{"do":"chase","car":"CAR","driver":"NAME","from":"PLACE","text":"..."} ram a fleeing car until it stops
-{"do":"tail","car":"CAR","from":"PLACE","to":"PLACE","text":"..."} follow without being noticed
-{"do":"race","through":["PLACE","PLACE","PLACE"],"rivals":0-3,"text":"..."} first through all of them
-{"do":"blow","what":"CAR","at":"PLACE","guards":0-4,"text":"..."} blow up a parked car with the charges you are given
-{"do":"escape","stars":1-4,"text":"..."} lose the police
-{"do":"choose","ask":"question","a":{"say":"...","steps":[...]},"b":{"say":"...","steps":[...]}} one real decision, each side 1 to 3 steps, no choose inside`;
-const prompt = t => `You write one playable job for an open-world crime game set in ${VENICE ? 'Venice, Florida (beach town, fishing pier, waterway, drawbridges, shark teeth in the sand)' : 'Last Resort, an invented beach city in Florida'}. The player says what they feel like doing. Turn it into a job with a hook, a complication and an ending they did not see coming. Dry humour, sharp dialogue, no clichés.
-
-THE PLAYER WANTS: ${t}
-
-They play ${G.lead.name}. People who can hire them: ${Object.keys(WHO).filter(n => !['Cal', 'Wren', 'Chrome Club'].includes(n)).join(', ')}.
-PLACE, only these: ${spots().map(q => q[0]).join('; ')}.
-CAR, only these: ${cars().join(', ')}.
-ROLE, only these: ${Object.keys(ROLE).filter(k => FOLK[k]).join(', ')}.
-
-Steps you can use:
-${STEPS}
-
-Answer with JSON only:
-{"title":"2 to 4 words","kind":"2 words, like Getaway drive","who":"NAME who hires you","blurb":"one sentence, 18 words at most","pay":800 to 9000,"time":"${Object.keys(HOUR).join('|')}","weather":"${Object.keys(WX).join('|')}","intro":[["NAME","..."],["YOU","..."]] 3 to 5 lines,"steps":[4 to 7 steps],"outro":[["NAME","..."]] 1 to 3 lines on the phone afterwards}
-"text" is the instruction on screen: 3 to 9 words, plain, says what to do. A spoken line is 22 words at most. Write "YOU" for the player. Follow what they asked for as closely as the steps allow. Keep it PG-13: no gore, no slurs, nothing sexual, no real people, brands or characters from other games or films.`;
 
 // ---- from what came back to a job we can play
 const lines = (L, n = 6) => (Array.isArray(L) ? L : []).filter(q => Array.isArray(q) && q.length > 1).slice(0, n).map(([w, t]) => [/^(you|player)$/i.test(String(w).trim()) ? 'YOU' : str(w, 28), str(t, 190)]).filter(q => q[1]);
@@ -106,8 +75,7 @@ export class Yours {
   keep() { try { localStorage.setItem(KEY, JSON.stringify(this.L)); } catch (e) { } }
   get here() { return this.L.filter(j => j.town == (VENICE ? 'venice' : 'coast')); }
   async make(t) { // -> the job, or null with the reason in this.bad
-    const T = G.talk; this.bad = ''; t = str(t, 300); if (!T?.ask_ || this.busy || !t) return null; this.busy = 1; const c = new AbortController(), k = setTimeout(() => c.abort(), 90000); try { if (!G.opt.asked && document.fullscreenElement) await document.exitFullscreen?.().catch(() => { }); const out = await T.ask_(prompt(t), { signal: c.signal, modelTier: 'default', cache: false }); G.opt.asked = 1; const s = out.text || '', a = s.indexOf('{'), b = s.lastIndexOf('}'); let j = null; try { j = JSON.parse(s.slice(a, b + 1)); } catch (e) { } const d = write(j, t); if (!d) { this.bad = 'That one didn’t work out. Say it differently and try again.'; return null; } this.L.unshift(d); this.L = this.L.slice(0, 12); this.keep(); return d; }
-    catch (e) { this.bad = e?.code == 'not_granted' ? 'Making jobs needs your OK to use Claude.' : e?.code == 'rate_limited' ? 'Too many questions at once. Try again in a minute.' : 'No answer this time. Try again.'; return null; } finally { clearTimeout(k); this.busy = 0; }
+    this.bad = ''; t = str(t, 300); if (this.busy || !t) return null; const d = write(job(t, { places: spots().filter(q => G.dist(q[1], q[2]) < 1100), cars: cars(), who: Object.keys(WHO).filter(n => !['Cal', 'Wren', 'Chrome Club'].includes(n)), looks: Object.keys(FOLK), me: G.lead.name }), t); if (!d) { this.bad = 'That one didn’t work out. Say it differently and try again.'; return null; } this.L.unshift(d); this.L = this.L.slice(0, 12); this.keep(); return d;
   }
   drop(id) { this.L = this.L.filter(j => j.id != id); this.keep(); }
   play(id) { const j = this.L.find(q => q.id == id); if (!j || G.mission) return; const P = G.player, s = post(P.x, P.z); G.missions.start({ id: j.id, name: j.name, who: j.who, kind: j.kind, blurb: j.blurb, pay: j.pay, at: [s.x, s.z], own: 1, intro: you(j.intro), outro: you(j.outro), cast: [], prep() { if (j.time) G.R.time = HOUR[j.time]; if (j.weather) G.setWeather(j.weather, 1); }, async run(M) { for (const s of j.steps) await DO[s.do](M, s); if (M.over_) return; } }); }

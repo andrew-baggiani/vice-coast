@@ -16,6 +16,10 @@ export class Rules {
     const down = I.crouch || I.dn > .4, fast = I.sprint ? 1 : 0, want = I.jump ? 9 + fast * 5 : down ? -9 : 0; P.vy = damp(P.vy, want + (want ? 0 : Math.sin(G.t * 2.1) * .18), I.jump ? 2.6 : 3.4, dt); P.fell = 0; this.thrust = damp(this.thrust || 0, I.jump ? 1 : down ? .15 : .5, 8, dt); Audio.hold('jet', .25 + this.thrust * .4, { id: 'jet', x: P.x, z: P.z, ref: 9, r: .75 + this.thrust * .5 }); if (down && h < .35) { this.flying = 0; I.crouch = 0; P.vy = -1; return 0; } if (h < .02 && P.vy < 0 && !I.jump) { this.flying = 0; return 0; }
     if (R() < dt * 30 * this.thrust && h < 7) { const a = R() * 6.28; G.fx.add(P.x + Math.sin(a) * .4, ground + .1, P.z + Math.cos(a) * .4, { vx: Math.sin(a) * 3, vz: Math.cos(a) * 3, vy: .4, s: .5, g: 1.6, l: .7, r: .8, gg: .78, bb: .74, a: .16, drag: 2 }); } return 1;
   }
+  // for rewinding and replays (rewind.js): how the pack sat a moment ago, and putting it there again
+  snap() { const m = this.m; return m?.visible && m.position.y > -400 ? { p: m.position.clone(), q: m.quaternion.clone(), c: m.parts.ctl.rotation.x, k: this.fire[0].material.uniforms.k.value } : null; }
+  pose(a, b, u) { const m = this.m; if (!m) return; m.visible = !!a; if (!a) return; b ||= a; m.position.lerpVectors(a.p, b.p, u); m.quaternion.slerpQuaternions(a.q, b.q, u); m.parts.ctl.rotation.x = lerp(a.c, b.c, u); this.burn(lerp(a.k, b.k, u)); }
+  burn(k) { const w = .55 + k * .5; for (const f of this.fire) { f.visible = (f.material.uniforms.k.value = k) > .02; f.scale.set(w, (.30 + k * .85) * (1 + (R() - .5) * .12), w); } }
   // hands on the sticks, in the body's own space. Whoever carries a gun keeps that hand for it
   sticks(go, R) { const i = BI.spine_03, p = R.P, w = clamp(G.player.a.jet * 2.2 - 1.2), g = G.player.gun, on = g?.on && g.d; QJ.set(R.O[i * 4], R.O[i * 4 + 1], R.O[i * 4 + 2], R.O[i * 4 + 3]); if (w > 0) for (const l of [1, 0]) { if (on && !l) continue; const f = fist(l, A.set(l ? .28 : -.28, .04, .412 + this.off).applyQuaternion(QJ).add(B.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])), QJ); go(l ? 'hl' : 'hr', f[0], f[1], f[2], w * (1 - G.player.a.aim), f[3]); } }
   update(dt) {
@@ -26,7 +30,7 @@ export class Rules {
     if (!this.jet) { m.visible = false; return; } const on = P.obj.visible && P.st != 'drive' && !(this.eyes && G.camc.first); m.visible = true; if (!on) { m.position.y = -500; return; }
     const H = P.hero, g = H.geos?.[0]; if (g && this.fit !== g) { this.fit = g; let h = FIT.get(g); if (!h && g.attributes.skinWeight) FIT.set(g, h = harness(g, H.R.J, BI)); this.strap?.removeFromParent(); this.off = h ? clamp(h.back + .102, -.10, .03) : 0; if (h) { this.strap = strapped(h); this.strap.position.set(0, -.08, -this.off); m.add(this.strap); } } // the straps are cut to whoever wears it
     P.obj.updateMatrixWorld(true); H.R.quat('spine_03', m.quaternion).premultiply(P.obj.getWorldQuaternion(QJ)); H.R.pos('spine_03', A); m.position.copy(A).add(B.set(0, .08, this.off).applyQuaternion(m.quaternion)); m.parts.ctl.rotation.x = 1.85 * (1 - Math.min(a.jet * 1.7, 1));
-    const k = this.flying ? this.thrust : 0; for (const f of this.fire) { f.visible = (f.material.uniforms.k.value = damp(f.material.uniforms.k.value, k, 12, dt)) > .02; const w = .55 + k * .5; f.scale.set(w, (.30 + k * .85) * (1 + (R() - .5) * .12), w); }
+    const k = this.flying ? this.thrust : 0; this.burn(damp(this.fire[0].material.uniforms.k.value, k, 12, dt));
     if (k > .1 && dt > 0 && R() < dt * 46 * k) { const i = R() < .5 ? 1 : -1; A.set(i * .13, -.95, -.38).applyMatrix4(m.matrixWorld); B.set(i * .5, -6.5, -1.4).applyQuaternion(m.quaternion); G.fx.add(A.x, A.y, A.z, { vx: (P.ux || 0) * .55 + B.x, vy: P.vy * .5 + B.y, vz: (P.uz || 0) * .55 + B.z, s: .10, g: 1.5, l: .75, r: .93, gg: .93, bb: .95, a: .13 * k, drag: 2.6 }); } // what it leaves in the air
   }
   // ---- things to put down. A ramp is as real as those the town came with: whatever drives up it, flies

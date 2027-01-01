@@ -1,6 +1,6 @@
 # No Lifeguard on Duty: rules for every agent (Astra and Claude)
 
-The game was called Vice Coast until 28 December 2026. The town is Last Resort, Florida. Nothing on the screen, in a texture or in a spoken line may say "Vice" anything. The repository, the save key (`vicecoast1`) and file names keep the old name on purpose.
+The game was called Vice Coast until 28 December 2026. The town is Last Resort, Florida. Nothing on the screen, in a texture or in a spoken line may say "Vice" anything. The game must never use anybody's Claude usage or any other paid service while it runs (Andrew, 28 December 2026). The repository, the save key (`vicecoast1`) and file names keep the old name on purpose.
 
 Read this, then `HANDOFF.md` (formats) and `TASKS.md` (who has what). They are the shared memory between agents. Chat history is not.
 

@@ -5,7 +5,7 @@ import rig, eyes, mouth, bake, mh
 from rig import Rig, PI, PARTS
 from fit import BONES, body_faces, base, SHAPES
 from pieces import BI
-from scipy.interpolate import RBFInterpolator
+from scipy.interpolate import RBFInterpolator; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
 from cast import CAST
 from fingers import stiff, bend_hands
 BT = body_faces(); BOX = dict(patch=(4, 4, 248, 184), ball=(258, 4, 184), lashc=(448, 4, 200, 34), mpatch=(448, 44, 250, 132), teeth=(704, 4, 152, 86), tongue=(862, 4, 78, 86), dark=(946, 4, 12, 86))
@@ -42,7 +42,7 @@ class Guest(Rig):
     def kinds(s):
         T = s.T; K, on = s.K, s.K >= 0; D = cv2.GaussianBlur(s.D, (0, 0), 1.2); n = len(T); k = K[on]; ct = np.maximum(np.bincount(k, minlength=n), 1); mean = lambda I: np.stack([np.bincount(k, I[on][:, i], minlength=n) / ct for i in range(I.shape[2])], 1); c = lab(mean(D)); L = s.L; ok = [i for i in (50, 280, 205, 425, 151, 9, 101, 330) if np.isfinite(L[i]).all()]; tr = cKDTree(s.pos[on]); sk = []
         for i in ok: sk.append(D[on][tr.query_ball_point(L[i], .06)])
-        sk = np.median(lab(np.concatenate(sk)), 0); d = np.hypot((c[:, 1] - sk[1]), (c[:, 2] - sk[2])); Lx = c[:, 0] - sk[0]; like = (d < 15) & (Lx > -34) & (Lx < 26); dim = (d < 17) & (Lx > -48) & (Lx < 26); p = s.V[T].mean(1); W = s.W[s.weld][T].mean(1); g = lambda *b: W[:, [BI[x] for x in b if x in BI]].sum(1); hands = sum(g(*(f'{f}_0{i}_{q}' for f in ('thumb', 'index', 'middle', 'ring', 'pinky') for i in (1, 2, 3)), 'hand_' + q) for q in 'lr'); hd = g('head', 'neck_01'); lo = sum(g('lowerarm_' + q) for q in 'lr'); up = sum(g('upperarm_' + q) for q in 'lr'); th = sum(g('thigh_' + q) for q in 'lr'); ca = sum(g('calf_' + q) for q in 'lr'); ft = sum(g('foot_' + q, 'ball_' + q) for q in 'lr'); to = g('pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r')
+        sk = np.median(lab(np.concatenate(sk)), 0); d = np.hypot((c[:, 1] - sk[1]), (c[:, 2] - sk[2])); Lx = c[:, 0] - sk[0]; like = (d < 15) & (Lx > s.c.get('pale', -34)) & (Lx < 26); dim = (d < 17) & (Lx > -48) & (Lx < 26); p = s.V[T].mean(1); W = s.W[s.weld][T].mean(1); g = lambda *b: W[:, [BI[x] for x in b if x in BI]].sum(1); hands = sum(g(*(f'{f}_0{i}_{q}' for f in ('thumb', 'index', 'middle', 'ring', 'pinky') for i in (1, 2, 3)), 'hand_' + q) for q in 'lr'); hd = g('head', 'neck_01'); lo = sum(g('lowerarm_' + q) for q in 'lr'); up = sum(g('upperarm_' + q) for q in 'lr'); th = sum(g('thigh_' + q) for q in 'lr'); ca = sum(g('calf_' + q) for q in 'lr'); ft = sum(g('foot_' + q, 'ball_' + q) for q in 'lr'); to = g('pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r')
         may = hd > .5; b = s.c.get('bare', 'hands').split()
         for w_, a in (('hands', hands + .4 * lo), ('forearms', hands + lo), ('arms', hands + lo + up + .3 * to), ('shins', ca), ('legs', ca + th), ('feet', ft), ('chest', to), ('neck', hd + to * (p[:, 1] > s.tg['spine_03'][1]))): may |= (w_ in b) & (a > .5)
         P = np.full(n, PI['top']); mr = mean(s.sh['m']) if 'm' in s.sh else np.tile([.8, 0.], (n, 1)); low = th + ca + ft > .5; P[low] = PI['bottom']; ar_ = np.linalg.norm(np.cross(s.V[T[:, 1]] - s.V[T[:, 0]], s.V[T[:, 2]] - s.V[T[:, 0]]), axis=1); part_of = np.stack([ft, ca, th, to + up + lo], 1).argmax(1)
@@ -54,6 +54,9 @@ class Guest(Rig):
         A = neighbours(s.XT)
         for _ in range(4): V = np.zeros((n, len(PARTS))); V[np.arange(n), P] += 1.3; [np.add.at(V, (np.where(A[:, k] >= 0)[0], P[A[A[:, k] >= 0, k]]), 1.) for k in range(3)]; P = V.argmax(1)
         if (P == PI['hair']).sum() < .10 * (hd > .5).sum(): P[(hd > .5) & (P == PI['hair'])] = PI['skin'] # nobody has that little hair
+        for _ in range(2): # an island in something else is what is round it: a light strand is hair, a fold in a pink top is no skin
+            on2 = [(np.where(A[:, k] >= 0)[0], A[A[:, k] >= 0, k]) for k in range(3)]; I_, J_ = [np.concatenate(q) for q in zip(*on2)]; e = P[I_] == P[J_]; nc, comp = connected_components(coo_matrix((np.ones(e.sum()), (I_[e], J_[e])), (n, n)), directed=False); size = np.bincount(comp, ar_); lab_ = np.zeros(nc, int); lab_[comp] = P; total = ar_.sum()
+            small = (size < .006 * total) & np.isin(lab_, [PI[q] for q in ('skin', 'hair', 'top', 'bottom')]); keep_ = np.zeros(nc, bool); keep_[np.unique(comp[(oval & (hd > .5)) | (hands > .5)])] = True; small &= ~keep_; vote = np.zeros((nc, len(PARTS))); x = ~e; np.add.at(vote, (comp[I_[x]], P[J_[x]]), np.minimum(ar_[I_[x]], ar_[J_[x]]) ** .5); go = small & (vote.sum(1) > 0); P = np.where(go[comp], vote.argmax(1)[comp], P)
         s.part = P; s.skin = sk; s.say('  made of', {q: int((P == i).sum()) for i, q in enumerate(PARTS) if (P == i).any()}, 'skin Lab', sk.round(0)); return P
     # ---- the painted skin: no red glow in the corners, no black holes round the ears
     def tidy(s):

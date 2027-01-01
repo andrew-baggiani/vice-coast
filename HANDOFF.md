@@ -84,7 +84,8 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `menu.js` | The pages of the menu. `TABS` is the rail, `PAGE` has one function per page that returns HTML, `tap()` answers every button by its `data-` name |
 | `talk.js` | Saying anything to anybody in your own words (see "Your own words") |
 | `be.js` | Being anybody: their body (`Hero.wearBody`), name and words are yours, your old body stays as a townsperson with `sid: 'self'` |
-| `yours.js` | A job from your own description: `write()` turns Claude's JSON into steps, `DO` plays them |
+| `wit.js`, `says.js` | What people answer: the listening and the lines |
+| `yours.js` | A job from your own description: `wit.js` turns the sentence into steps, `write()` checks them, `DO` plays them |
 | `rules.js` | The World page: jetpack, first person, gravity (`G.grav`), time, crowds, traffic, police, ramps you put down. The jetpack model is `DEF.jetpack` in `arms.js`; `harness()` there cuts its straps to whoever wears it (any body with skin weights). The flying pose is `hang()` in `motion.js` (`a.jet` how much, `a.tilt` forward, `a.bank` sideways), the hands are put on the sticks by `sticks()` |
 | `rewind.js` | Time running backwards for ten seconds. `G.rew.F` holds fifteen frames a second. `show()` plays them forwards from any side (`G.film`) and can record that as a video |
 | `paper.js` | The Daily Sunburn: notes what you do, takes a photo when it matters, prints the front page |
@@ -224,15 +225,18 @@ Andrew wants meeting people to work the way the best open-world games do it: no 
 ### The front page (`paper.js`)
 - `G.paper.saw(kind, sentence, {w, now, out, one})` is all it takes to make something news. The sentence is plain and true; it is what the headline is written from. `NEWS` says how big a kind is and when the picture is best, `HEAD` and `SUBS` are the drawer of ready headlines.
 - `take()` looks for the best free angle round you and lets `R.peep(cam, 1080, 1080, 1)` draw one large picture; the lens is shifted so that you stand in the upper half and the headline below. `print()` sets the page on a canvas, 1080 x 1350; `fit()` tries every way to break the headline and takes the block that fills its room best.
-- With Claude (`G.talk.ask_`) the headline is written about the last few minutes, but only once the player opens the page. Everywhere else the drawer is used. After going down, an arrest, a job or something big, a note on the screen offers it; in photo mode the button is "Front page".
+- The headline comes out of the drawer, filled in with what happened; `sub()` adds what else you did on the way, and Again takes the next idea. After going down, an arrest, a job or something big, a note on the screen offers it; in photo mode the button is "Front page".
 - Everything on it is made to be shared: the name of the game is at the bottom of every page.
 
-### Your own words (`talk.js`, `yours.js`)
-The page may ask Claude (`claude.use('sample')`) and speak (`claude.use('tts')`) when it runs as Andrew's artifact. Anywhere else (this repository, a local server, somebody without permission) both are `null`, the buttons do not show, and everything works as before. **Never assume they are there, and never put an answer on the page as HTML.** It costs the player's own Claude usage, so nothing asks by itself: only a press does.
-- **A conversation.** `scene()` writes who the person is (`ROLE`, temper, how they feel about you, what they remember), what is going on round them and who you are. The answer is plain text: the words, then `@` one thing they do (`ACTS`), `#` how their feeling changes, `*` something to remember. `read()` takes it apart, `act()` does it. A new thing people can do: a line in `ACTS`, a branch in `act()`.
-- **Phone calls** to people you have met: `call(sid)`, with `CALL` and `hung()`. **An officer at your window:** `plead()`, called from `law.js`.
-- **Jobs.** `prompt()` lists the steps, places, cars and people that exist. `write()` reads the JSON field by field and only keeps what it knows; unknown places become real ones. A new kind of step: its line in `STEPS`, its case in `step()`, its player in `DO`. The last twelve are kept in the browser (`vicecoast_yours`).
-- `npm run more` checks all of it with a stand-in for Claude.
+### Your own words (`wit.js`, `says.js`, `talk.js`, `yours.js`)
+Andrew does not want the game to use his Claude usage, ever. **Nothing in the game may call a model** (`claude.use('sample')`, `claude.use('tts')`) or anything else that costs somebody something. Everything people answer is written down in the game; `npm run more` fails if a page asks.
+- **`wit.js` listens.** `plain()` evens out spelling and slang, then `answer(t, s, o, c)` goes down a list of things people mean, the serious ones first, until one fits. It returns `say` (the words), `vo` (their pieces for the recordings, `null` where somebody mumbles), `act`/`arg`/`acts` (what they do), `feel` and `fact` (what they remember). To teach it something new: a pattern in the right place and a line in `tools/wit.mjs`. Groups of people get respect, politics a shrug, and talk of hurting oneself a real number to call, without jokes.
+- **`says.js` is what they say.** `SELF` is each kind of person (job, home, family, a secret, what they ask), `SAY` is what anybody might say by occasion, with `{n}`, `{you}`, `{x}` as blanks. Put at least one whole sentence without `{x}` or `{you}` in every line, because only those can be recorded.
+- **Voices:** `gen/voice/talk.py render` records what `voiced()` lists (Kokoro, offline, free), `talk.py pack` puts three kinds of people into one WebM file. `talk.js` asks for just the part it needs. No recording: they mumble, as before.
+- `talk.js`: `scene()` is what whoever answers knows, `think()` asks `wit.js` (checks replace it), `act()` does what they decided, `call()` and `hung()` are phone calls, `plead()` is the officer at your window.
+- **Jobs.** `job()` in `wit.js` turns a sentence into steps, `write()` in `yours.js` checks every field, `DO` plays them. A new kind of step: a row in `ACT_`, its case in `step()`, its player in `DO`. The last twelve are kept in the browser (`vicecoast_yours`).
+- `npm run wit` talks to everybody about everything, thirteen thousand answers in a second, without a browser. `npm run more` does it in the street.
+- One version of the published game may hold **512 files**. That is why small voice files share (`gen/voice/bind.py`) and menu pictures sit on sheets.
 
 ### On the beach (`together.js`)
 - **A Scene owns a few ordinary pedestrians** in state `follow`. Each frame it tells every one of them where to go and which way to face (`guide()` returns `[heading, speed]`; `go()` turns the last two metres into side steps). `p.gm` holds what the game needs to know about a person, `p.scn` keeps the crowd from sending them home. Greet, scare, rob or hit one of them and they leave the scene like anybody else (`loose()` takes every trace of it off them); once they are calm they come back.

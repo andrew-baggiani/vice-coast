@@ -1,4 +1,4 @@
-"""Renders what is behind shop windows: 16 real little sets, lit and photographed from the pavement. usage: python3 shops.py <index ...>
+"""Renders what is behind shop windows: 16 real little sets, lit and photographed from the pavement. usage: python3 shops.py <index ...>, then "depth" and "shell" (the room without its loose furniture, and how far away that is) with the same numbers
 The front of each set fills the picture exactly; the back wall (5.2 m in) takes the middle half. The game undoes that perspective, so the picture has depth."""
 import sys, time, random; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import paths
 from common import *; from PIL import Image, ImageDraw, ImageFont, ImageFilter; import glob, bmesh
@@ -285,25 +285,32 @@ def s19(): # home: dining and desk
     room(pbr(PP, 'PaintedPlaster012', 2, (1.05, .95, .85)), pbr(WF, 'WoodFloor014', 2.4, (.9, .85, .8)), trim='#ece7dc'); sun(1); put('round_wooden_table_01', .2, 2.8, 0, 0, 1.15); [put('dining_chair_02', .2 + math.cos(a) * .85, 2.8 + math.sin(a) * .85, 0, a - math.pi / 2 + math.pi) for a in (.3, 1.7, 3.2, 4.7)]; put('brass_vase_01', .2, 2.8, .8); put('vintage_cabinet_01', -1.4, 4.9, 0); put('mantel_clock_01', -1.4, 4.9, 1.3) if 0 else None; put('Chandelier_02', .2, 2.8, 2.2); bulb(.2, 2.8, 2.35, 60, (1, .8, .56)); frame(.5, 1.5, .8, 1.1, art2(11)); frame(1.6, 1.6, .7, .9, art2(12)); put('potted_plant_01', 2.05, 4.6, 0, 0, 1.4); put('vintage_grandfather_clock_01', -2.2, 3.2, 0, math.pi / 2); put('drawer_cabinet', 1.3, 4.95, 0)
 S = [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19]
 QUICK = bool(os.environ.get('QUICK'))
+def stays(o): # what you see past the furniture: the room, and whatever stands or hangs along its walls
+    if o.type == 'EMPTY' and o.instance_collection: _, lo, hi = next(v for v in lib.values() if v[0] == o.instance_collection); loose = True; P = [o.matrix_world @ mathutils.Vector((x, y, z)) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+    elif o.type == 'MESH' and not o.get('room'): loose = False; P = [o.matrix_world @ mathutils.Vector(q) for q in o.bound_box]
+    else: return True
+    X, Y, Z_ = zip(*[p[:] for p in P]); side = min(X) > W / 2 - .75 or max(X) < .75 - W / 2; return min(Y) > DP - 1 or side and (not loose or min(Z_) > .9)
+def clear(): # takes out everything that stands about in the room: this is what shows when you look past a chair
+    bpy.context.view_layer.update()
+    for o in list(bpy.context.scene.collection.all_objects):
+        if not stays(o): o.hide_render = True
 def shoot(i, spp=90, shell=False):
     if QUICK: spp = 24
     global cache, lib
     t = time.time(); s = reset(); cache, lib = {}, {}; s.render.film_transparent = False; s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[0].default_value = (.5, .6, .7, 1); s.world.node_tree.nodes['Background'].inputs[1].default_value = .12; S[i]()
-    if shell: # the same light and shadows, but the camera sees only the walls, the floor and the ceiling
-        for o in list(bpy.data.objects):
-            if o.type != 'LIGHT' and not o.get('room'): o.visible_camera = False
-    c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); o.location = (0, -CD, H / 2); o.rotation_euler = (math.pi / 2, 0, 0); c.sensor_fit = 'HORIZONTAL'; c.sensor_width = W; c.lens = CD; c.clip_start = CD - .3 if 0 else .1; s.camera = o; rx = 320 if QUICK or shell else 640; s.render.resolution_x = rx; s.render.resolution_y = int(rx * H / W); s.cycles.samples = spp; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .02; s.cycles.max_bounces = 7; s.cycles.diffuse_bounces = 4; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False; s.cycles.sample_clamp_indirect = 4
+    if shell: clear()
+    c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); o.location = (0, -CD, H / 2); o.rotation_euler = (math.pi / 2, 0, 0); c.sensor_fit = 'HORIZONTAL'; c.sensor_width = W; c.lens = CD; c.clip_start = CD - .3 if 0 else .1; s.camera = o; rx = 320 if QUICK else 512 if shell else 640; s.render.resolution_x = rx; s.render.resolution_y = int(rx * H / W); s.cycles.samples = spp; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .02; s.cycles.max_bounces = 7; s.cycles.diffuse_bounces = 4; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False; s.cycles.sample_clamp_indirect = 4
     try: s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'
     except Exception as e: print('no denoiser', e); s.cycles.use_denoising = False
     s.view_settings.view_transform = 'AgX' if 'AgX' in [v.name for v in type(s.view_settings).bl_rna.properties['view_transform'].enum_items] else 'Filmic'; s.view_settings.look = 'None'; s.view_settings.exposure = .55; s.render.image_settings.file_format = 'PNG'; s.render.filepath = f"{OUT}{'w' if shell else 'q' if QUICK else ''}{i:02d}.png"; bpy.ops.render.render(write_still=True); print('shop', i, round(time.time() - t), 's', flush=True)
-def depth(i): # how far away each point is: 0 at the glass, 1 at the back wall
+def depth(i, shell=False): # how far away each point is: 0 at the glass, 1 at the back wall
     global cache, lib
-    s = reset(); cache, lib = {}, {}; S[i](); c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); o.location = (0, -CD, H / 2); o.rotation_euler = (math.pi / 2, 0, 0); c.sensor_fit = 'HORIZONTAL'; c.sensor_width = W; c.lens = CD; s.camera = o; s.render.resolution_x, s.render.resolution_y = 640, 448; s.cycles.samples = 1; s.cycles.max_bounces = 0; s.cycles.pixel_filter_type = 'BOX'; s.cycles.filter_width = .01; s.view_layers[0].use_pass_z = True; im = s.render.image_settings
+    s = reset(); cache, lib = {}, {}; S[i](); shell and clear(); c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); o.location = (0, -CD, H / 2); o.rotation_euler = (math.pi / 2, 0, 0); c.sensor_fit = 'HORIZONTAL'; c.sensor_width = W; c.lens = CD; s.camera = o; s.render.resolution_x, s.render.resolution_y = 640, 448; s.cycles.samples = 1; s.cycles.max_bounces = 0; s.cycles.pixel_filter_type = 'BOX'; s.cycles.filter_width = .01; s.view_layers[0].use_pass_z = True; im = s.render.image_settings
     try: im.media_type = 'MULTI_LAYER_IMAGE'
     except Exception: pass
-    im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '32'; f = tempfile.mktemp(suffix='.exr'); s.render.filepath = f; bpy.ops.render.render(write_still=True); e = OpenEXR.File(f); C = {}; [C.update({(p.name() if callable(p.name) else str(p.name)) + '|' + k: c for k, c in p.channels.items()}) for p in e.parts]; os.remove(f); z = next(c.pixels for n, c in C.items() if 'Depth' in n or n.endswith('.Z')).astype(np.float32); z = np.clip((z - CD) / DP, 0, 1); Image.fromarray((z * 65535).astype(np.uint16)).save(f'{OUT}z{i:02d}.png'); print('depth', i, z.min(), z.max(), z[224, 320], z[300, 100], flush=True)
+    im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '32'; f = tempfile.mktemp(suffix='.exr'); s.render.filepath = f; bpy.ops.render.render(write_still=True); e = OpenEXR.File(f); C = {}; [C.update({(p.name() if callable(p.name) else str(p.name)) + '|' + k: c for k, c in p.channels.items()}) for p in e.parts]; os.remove(f); z = next(c.pixels for n, c in C.items() if 'Depth' in n or n.endswith('.Z')).astype(np.float32); z = np.clip((z - CD) / DP, 0, 1); Image.fromarray((z * 65535).astype(np.uint16)).save(f"{OUT}{'y' if shell else 'z'}{i:02d}.png"); print('depth', i, z.min(), z.max(), z[224, 320], z[300, 100], flush=True)
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'depth': [depth(int(i)) for i in a[1:]]
-    elif a[0] == 'shell': [shoot(int(i), 72, True) for i in a[1:]]
+    elif a[0] == 'shell': [(shoot(int(i), 72, True), depth(int(i), True)) for i in a[1:]]
     else: [shoot(int(i)) for i in a]
