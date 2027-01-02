@@ -16,7 +16,7 @@ export class Police {
     on('pedhit', (p, s) => this.crime(s > 9 ? .8 : .45, 'Pedestrian knocked over'));
     on('carhit', (a, b, v) => {
       const pl = G.player.car; if (a != pl && b != pl) return; const o = a == pl ? b : a;
-      if (o.cop) { if (G.heat > 0 || v > 9) this.crime(.35, 'Hit a patrol car', 1); } else if (o.traffic && v > 9) this.crime(.28, 'Hit and run');
+      if (o.harbor) { const k = Math.hypot(o.x - pl.x, o.z - pl.z) || 1; if (v > 7 && (pl.vx * (o.x - pl.x) + pl.vz * (o.z - pl.z)) / k > (o.vx * (pl.x - o.x) + o.vz * (pl.z - o.z)) / k) this.crime(.3, 'Rammed a police boat', 1); } /* only if you did the ramming */ else if (o.cop) { if (G.heat > 0 || v > 9) this.crime(.35, 'Hit a patrol car', 1); } else if (o.traffic && v > 9) this.crime(.28, 'Hit and run');
       if (o.traffic && o.ai) o.ai.scared = 5;
     });
     on('steal', c => { if (c.owned || c.mine) return; if (c.traffic) this.crime(.7, 'Car taken'); else if (c.S.heli) this.crime(.9, 'Helicopter taken'); else if (c.S.boat) { if (c.river) this.crime(.55, 'Boat taken'); } else if (R() < .35) { this.crime(.4, 'Car alarm'); Audio.fx('caralarm', .5, { x: c.x, z: c.z, ref: 16 }); } });
@@ -86,19 +86,19 @@ export class Police {
     if (job == 2 && (c.x - p.x) * s + (c.z - p.z) * q > 5 + v * .3) mx = Math.max(4, v - 7); steerTo(c, x + s * u + q * l, z + q * u - s * l, dt, { max: mx });
   }
   update(dt) {
-    this.witness(dt); const p = G.player, h = G.heat, want = h > .35 ? Math.min(Math.ceil(h - .01), G.Q.cops) : 0; if (this.cars.length < want && (this.t -= dt) < 0) { this.t = 2.4; this.spawn(); }
+    this.witness(dt); const p = G.player, h = G.heat, want = h > .35 ? Math.min(Math.ceil(h - .01), G.Q.cops, G.harbor?.on ? 1 : 9) : 0; if (this.cars.length < want && (this.t -= dt) < 0) { this.t = 2.4; this.spawn(); }
     const r = this.range(); let see = 0, close = 99; for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i], d = G.dist(c.x, c.z); if (c.dead) { this.cars.splice(i, 1); continue; } this.flash(c, h > 0); if (c.held || c.thrown) { c.gas = 0; continue; } const drop = () => { c.kill(); this.cars.splice(i, 1); };
       if (c.hp <= 0) { c.gas = c.steer = 0; c.brake = 1; if (d > 90) drop(); continue; }
       if (h <= 0) { c.gas = .5; c.brake = 0; if (d > 110) drop(); else { const [x, z] = VN.path ? VN.path(c.x, c.z, ...(c.home ||= (q => q ? [q.x, q.z] : [c.x, c.z])(VN.spot(p.x, p.z, 230, 420)))) : streetPath(c.x, c.z, clamp(c.x * 2 - p.x, -315, 315), clamp(c.z * 2 - p.z, RZ(J0), 360)); steerTo(c, x, z, dt, { max: 14 }); } continue; }
       if (d > 260) { drop(); continue; } if ((c.eT = (c.eT || 0) - dt) < 0) { c.eT = .1 + R() * .1; c.los = this.sees(c.x, c.y + 1.3, c.z, r); } if (c.los) see = 1; if (c.los || d < 9) close = Math.min(close, d); this.hunt(c, i, d, dt); Audio.siren(d, c);
     }
-    if (h > 0) { for (const f of G.foes) if (f.team == 'cop' && f.on && f.los && !f.gone && G.dist(f.x, f.z) < r + 6) { see = 1; break; } if (G.chase?.eye(r)) see = 1; } this.memory(see, dt);
+    if (h > 0) { for (const f of G.foes) if (f.team == 'cop' && f.on && f.los && !f.gone && G.dist(f.x, f.z) < r + 6) { see = 1; break; } if (G.chase?.eye(r) || G.harbor?.see) see = 1; if (G.harbor) close = Math.min(close, G.harbor.close * .8); } this.memory(see, dt);
     if (h > 0) { const slow = p.car ? p.car.speed < 1.3 && !p.car.S.heli : p.v < 5.2, T = p.car ? 7 : 4.6; this.bust = close < (p.car ? 5.5 : 4.2) && slow ? this.bust + dt : Math.max(0, this.bust - dt * 1.5); G.ui.bust(this.bust / T); if (this.bust > T) { this.bust = 0; emit('busted'); } } else if (this.bust || !this.b0) { this.b0 = 1; this.bust = 0; G.ui.bust(0); }
   }
   draw(g, p, z) { // on the minimap: the search area, and which way each unit is looking
     if (G.heat <= 0) return; const k = this.known; if (k && this.eye <= 0) { g.beginPath(); g.arc(k.x - p.x, k.z - p.z, this.rad, 0, 7); g.fillStyle = 'rgba(255,74,74,.22)'; g.fill(); g.lineWidth = 2 / z; g.strokeStyle = 'rgba(255,120,120,.9)'; g.stroke(); }
-    for (const c of this.cars) if (c.hp > 0) { const a = Math.atan2(Math.cos(c.yaw), Math.sin(c.yaw)); g.beginPath(); g.moveTo(c.x - p.x, c.z - p.z); g.arc(c.x - p.x, c.z - p.z, this.hid ? 24 : 46, a - .55, a + .55); g.closePath(); g.fillStyle = c.los ? 'rgba(255,90,90,.42)' : 'rgba(120,170,255,.30)'; g.fill(); }
+    for (const c of [...this.cars, ...(G.harbor?.cars || [])]) if (c.hp > 0) { const a = Math.atan2(Math.cos(c.yaw), Math.sin(c.yaw)); g.beginPath(); g.moveTo(c.x - p.x, c.z - p.z); g.arc(c.x - p.x, c.z - p.z, this.hid ? 24 : 46, a - .55, a + .55); g.closePath(); g.fillStyle = c.los ? 'rgba(255,90,90,.42)' : 'rgba(120,170,255,.30)'; g.fill(); }
   }
-  clear() { for (const c of this.cars) c.kill(); this.cars = []; G.heat = 0; this.bust = 0; this.lost = 0; this.eye = this.rad = 0; this.known = null; this.wit = null; if (this.el) this.el.hidden = true; G.chase?.clear(); }
+  clear() { for (const c of this.cars) c.kill(); this.cars = []; G.heat = 0; this.bust = 0; this.lost = 0; this.eye = this.rad = 0; this.known = null; this.wit = null; if (this.el) this.el.hidden = true; G.chase?.clear(); G.harbor?.clear(); }
 }

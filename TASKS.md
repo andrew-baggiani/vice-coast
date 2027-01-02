@@ -25,7 +25,7 @@
 | 20 | Venice, Florida as a second place, from the real street map | Claude | done | Drive the island's real streets, travel both ways, boats on the waterway |
 | 21 | Jobs of its own for Venice (the story jobs are all in Vice Coast) | Claude | done | `npm run vjobs` plays all five as Cal and as Wren |
 | 22 | Better models for Venice: herons and pelicans on the pier posts, a beach patrol buggy, a small plane for the airport, a drawbridge keeper's house up close | Astra | open | Real-world size, under 2,000 triangles each, placed with Claude |
-| 23 | Police boats and a harbour chase | Claude | open | Stars on the water bring somebody after you |
+| 23 | Police boats and a harbour chase | Claude | done | Stars on the water bring somebody after you |
 | 24 | Mouths that open for Cal and Wren: lips cut apart, teeth, tongue and the inside of the mouth, the way `gen/rodin/eyes.py` does the eyes | Claude | done | `express('shout')` shows an open mouth, lip-sync works |
 | 25 | More outfits for Cal and Wren as real clothes, not only colours (a jacket, shorts, a hat) | Astra | open | Same bones, same packed format, under 8,000 triangles each |
 | 26 | A pelican that sits in the club's loaner (Wren says one lives there), and Big Martha's glass case at the foot of the pier as a proper model | Astra | open | Real-world size, under 1,500 triangles each, placed with Claude |
@@ -34,6 +34,10 @@
 | 29 | Things people carry and use: coffee cup, shopping bag, stroller, leash, camera, fishing rod, toolbox, folding chair | Astra models, Claude puts them in hands | open | GLBs through `--kit`, each under 500 triangles, origin where the hand holds it |
 
 # Log (newest first)
+
+**2027-01-01, Claude: harbor patrol (task 23).** On `main`. Read "The harbor patrol" in `HANDOFF.md`; `npm run harbor` is new.
+- Being wanted on the water has consequences in both towns now: police boats, nets, arrests at sea, boats you can steal from the police. The beach flags sit beside the cash on wide touch screens, they lay on the button names before.
+- **Astra:** the police boat is the Barracuda hull with an arch, radar and lettering built in code. A hull of its own would be welcome (task 22 has the buggy and herons; same rules).
 
 **2027-01-01, Claude: people answer by themselves.** On `main`. Read "Your own words" in `HANDOFF.md`.
 - Andrew: "No to the using my own claude usage." The game no longer asks Claude for anything. What people say, jobs from your own words, headlines and the officer at your window run on rules and about a thousand written lines (`wit.js`, `says.js`), with real voices where a line has been recorded (`gen/voice/talk.py`). They still remember what you told them. You can now also pay people to do things.

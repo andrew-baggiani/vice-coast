@@ -85,6 +85,7 @@ In a test page `window.G` is the whole game. `G.step(dt)` advances it, `G.travel
 | `talk.js` | Saying anything to anybody in your own words (see "Your own words") |
 | `be.js` | Being anybody: their body (`Hero.wearBody`), name and words are yours, your old body stays as a townsperson with `sid: 'self'` |
 | `wit.js`, `says.js` | What people answer: the listening and the lines |
+| `harbor.js` | Police boats, nets, boarding on the coast (see "The harbor patrol") |
 | `yours.js` | A job from your own description: `wit.js` turns the sentence into steps, `write()` checks them, `DO` plays them |
 | `rules.js` | The World page: jetpack, first person, gravity (`G.grav`), time, crowds, traffic, police, ramps you put down. The jetpack model is `DEF.jetpack` in `arms.js`; `harness()` there cuts its straps to whoever wears it (any body with skin weights). The flying pose is `hang()` in `motion.js` (`a.jet` how much, `a.tilt` forward, `a.bank` sideways), the hands are put on the sticks by `sticks()` |
 | `rewind.js` | Time running backwards for ten seconds. `G.rew.F` holds fifteen frames a second. `show()` plays them forwards from any side (`G.film`) and can record that as a video |
@@ -237,6 +238,12 @@ Andrew does not want the game to use his Claude usage, ever. **Nothing in the ga
 - **Jobs.** `job()` in `wit.js` turns a sentence into steps, `write()` in `yours.js` checks every field, `DO` plays them. A new kind of step: a row in `ACT_`, its case in `step()`, its player in `DO`. The last twelve are kept in the browser (`vicecoast_yours`).
 - `npm run wit` talks to everybody about everything, thirteen thousand answers in a second, without a browser. `npm run more` does it in the street.
 - One version of the published game may hold **512 files**. That is why small voice files share (`gen/voice/bind.py`) and menu pictures sit on sheets.
+
+### The harbor patrol (`harbor.js`)
+- Wanted on the water (`G.harbor.on`: in a boat, or swimming) brings boats instead of cars, in both towns. What they know and how you lose them is `police.js`: the boats only add `see` and `close`.
+- `steer()` tries a fan of headings and takes the one nearest to the goal with water ahead, so it needs no map; where there is a channel (`G.boats.route`) `way()` follows it. `hunt()`: one on each side leaning in, the third gets in front and brakes. They shoot from 2.6.
+- `setNet()` strings floats across your way: hop over it (being airborne within 0.4 s counts), or go through the gap between the yellow buoys. Otherwise the propeller drags for four seconds.
+- You can board a police boat in either town (Venice: `venice/boats.js`, the coast: `board()` here) or sink it. `npm run harbor` checks all of it.
 
 ### On the beach (`together.js`)
 - **A Scene owns a few ordinary pedestrians** in state `follow`. Each frame it tells every one of them where to go and which way to face (`guide()` returns `[heading, speed]`; `go()` turns the last two metres into side steps). `p.gm` holds what the game needs to know about a person, `p.scn` keeps the crowd from sending them home. Greet, scare, rob or hit one of them and they leave the scene like anybody else (`loose()` takes every trace of it off them); once they are calm they come back.

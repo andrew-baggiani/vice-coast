@@ -42,7 +42,8 @@
     "streetvoices": "cd gen/voice && python3 street.py && python3 listen.py",
     "mocap": "cd gen/mocap && python3 build.py",
     "more": "node tools/more.mjs",
-    "wit": "node tools/wit.mjs"
+    "wit": "node tools/wit.mjs",
+    "harbor": "node tools/harbor.mjs && TOWN=venice node tools/harbor.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
